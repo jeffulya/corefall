@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="holo">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Jeff Gorovits">
+<meta name="copyright" content="© 2026 Jeff Gorovits. All rights reserved.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Corefall</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#05050D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Corefall">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+<meta name="claude:search" content="Corefall: a two-player tactics board game on a tilted 8 by 8 board, played against a friend or the computer. Each player picks a team of four from seven unit types (Striker, Scout, Guard, Lancer, Shade, Tank, Sniper), at most two of a kind, then moves with four-sided dice and fights with six-sided dice around random barriers and one-use power cells. Win by holding the glowing center squares, called the Core, to reach 15 points or by wiping out the other side. It looks like a neon holographic war table with eight team colors to choose from.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/*
+VOICE: a game table at night.
+IDEA: a neon holographic command table: team-colored light on dark glass over a contour map.
+PICTURE: the board itself, tilted back with real thickness; chips and coins that lift, flash and shake.
+COLOUR and TYPE: one night palette in light and dark themes; 8 team colors, either player may take any. Orbitron + IBM Plex.
+LAYOUT: board left as the hero, side panel right; stacks below 860px.
+*/
+:root {
+  color-scheme: dark;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --tilt: 24deg;
+}
+@media (max-width: 520px) { :root { --tilt: 16deg; } }
+
+/* ---------- Holo: neon war table ---------- */
+:root, :root[data-skin="holo"] {
+  --f-display: "Orbitron", "Chakra Petch", "Arial Narrow", system-ui, sans-serif;
+  --bg: #05050D; --ink: #EAF2FF; --muted: #8E98BC; --line: rgba(120, 140, 255, .2);
+  --surface: rgba(14, 16, 36, .78); --surface-2: rgba(28, 30, 64, .7);
+  --accent: #B8FF3C; --accent-ink: #0A1200; --accent-wash: rgba(184, 255, 60, .12);
+  --cell: #F4F7FF;
+  --danger: #FF4A68; --good: #3CFFC0; --crown: #FFB43A;
+  --w-rgb: 46, 242, 255; --w: rgb(var(--w-rgb)); --w-deep: #052B36; --w-edge: #0B5664;
+  --b-rgb: 255, 61, 190; --b: rgb(var(--b-rgb)); --b-deep: #330A2A; --b-edge: #6E1655;
+  --grout: #0A0B1F; --tile: #10132E; --tile-2: #0C0E25; --tile-line: rgba(90, 130, 255, .28);
+  --die: #0E1030; --pip: #EAF2FF; --scrim: rgba(2, 2, 10, .72);
+  --radius: 4px;
+}
+:root[data-skin="holo"] body {
+  background:
+    radial-gradient(ellipse 60% 45% at 12% 0%, rgba(var(--w-rgb), .16), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 90% 8%, rgba(var(--b-rgb), .16), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgba(120, 80, 255, .12), transparent 70%),
+    var(--bg);
+}
+:root[data-skin="holo"] body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(110, 130, 255, .07) 1px, transparent 1px), linear-gradient(90deg, rgba(110, 130, 255, .07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
+}
+:root[data-skin="holo"] h1 { text-shadow: 0 0 18px rgba(var(--w-rgb), .45); }
+:root[data-skin="holo"] .board {
+  box-shadow: 0 0 0 1px rgba(var(--w-rgb), .55), 0 0 30px rgba(var(--w-rgb), .25), 0 0 60px rgba(var(--b-rgb), .12), 0 50px 70px -20px rgba(0, 0, 0, .9);
+}
+:root[data-skin="holo"] .board::after {
+  background: repeating-linear-gradient(90deg, rgba(var(--w-rgb), .5) 0 1px, transparent 1px 12.5%) 0 40% / 100% 30% no-repeat, linear-gradient(#141846, #06071A);
+  box-shadow: inset 0 -2px 0 rgba(var(--w-rgb), .6), 0 0 18px rgba(var(--w-rgb), .25);
+}
+:root[data-skin="holo"] .board { background: rgba(4, 6, 22, .35); }
+:root[data-skin="holo"] .terrain { display: block; }
+.terrain { display: none; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255, 180, 58, .1), transparent 45%), #070A1E; border-radius: var(--radius); }
+.terrain .ct { fill: none; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.terrain .ct.w { stroke: rgba(var(--w-rgb), .42); } .terrain .ct.b { stroke: rgba(var(--b-rgb), .42); } .terrain .ct.n { stroke: rgba(150, 160, 255, .32); }
+.terrain .ct.major { stroke-width: 1.8; stroke-dasharray: 6 5; }
+.terrain .ring { fill: none; stroke: rgba(255, 180, 58, .38); stroke-width: 1; stroke-dasharray: 3 6; vector-effect: non-scaling-stroke; }
+.terrain .ping { fill: none; stroke: rgba(255, 180, 58, .55); stroke-width: 2; vector-effect: non-scaling-stroke; transform-origin: 400px 400px; animation: ping 3.6s ease-out infinite; }
+@keyframes ping { from { transform: scale(.6); opacity: .9; } to { transform: scale(4); opacity: 0; } }
+/* scanning sweep across the table */
+:root[data-skin="holo"] .board::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2; transform: translateZ(1px); border-radius: var(--radius);
+  background: linear-gradient(to bottom, transparent 0, rgba(var(--w-rgb), .06) 46%, rgba(var(--w-rgb), .32) 50%, transparent 51%) 0 0 / 100% 300% no-repeat,
+              repeating-linear-gradient(to bottom, rgba(255, 255, 255, .025) 0 1px, transparent 1px 4px);
+  animation: sweep 7s linear infinite;
+}
+@keyframes sweep { from { background-position: 0 100%, 0 0; } to { background-position: 0 -100%, 0 0; } }
+/* HUD corner brackets */
+:root[data-skin="holo"] .table::before {
+  content: ""; position: absolute; inset: -12px; pointer-events: none; transform: translateZ(-1px);
+  --k: rgba(var(--w-rgb), .8);
+  background:
+    linear-gradient(var(--k), var(--k)) 0 0 / 28px 2px, linear-gradient(var(--k), var(--k)) 0 0 / 2px 28px,
+    linear-gradient(var(--k), var(--k)) 100% 0 / 28px 2px, linear-gradient(var(--k), var(--k)) 100% 0 / 2px 28px,
+    linear-gradient(var(--k), var(--k)) 0 100% / 28px 2px, linear-gradient(var(--k), var(--k)) 0 100% / 2px 28px,
+    linear-gradient(var(--k), var(--k)) 100% 100% / 28px 2px, linear-gradient(var(--k), var(--k)) 100% 100% / 2px 28px;
+  background-repeat: no-repeat; filter: drop-shadow(0 0 4px var(--k));
+}
+:root[data-skin="holo"] .sq, :root[data-skin="holo"] .sq.dark { background: rgba(14, 20, 54, .26); box-shadow: inset 0 0 0 1px var(--tile-line); }
+:root[data-skin="holo"] .sq.wall, :root[data-skin="holo"] .sq.wall.dark {
+  background: repeating-linear-gradient(45deg, rgba(150, 160, 220, .38) 0 3px, rgba(10, 12, 34, .85) 3px 9px);
+  box-shadow: inset 0 0 0 1.5px rgba(170, 180, 240, .75), inset 0 0 14px rgba(0, 0, 0, .6); }
+:root[data-skin="holo"] .sq.clickable:hover { background: rgba(80, 110, 220, .42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
+:root[data-skin="holo"] .sq.crown {
+  background: repeating-linear-gradient(45deg, rgba(255, 180, 58, .2) 0 5px, transparent 5px 11px), rgba(40, 28, 40, .55);
+  box-shadow: inset 0 0 0 1px rgba(255, 180, 58, .7), inset 0 0 22px rgba(255, 180, 58, .3);
+}
+:root[data-skin="holo"] .sq .crownmark { stroke: var(--crown); filter: drop-shadow(0 0 4px var(--crown)); opacity: .75; }
+:root[data-skin="holo"] .board.held-white .sq.crown { box-shadow: inset 0 0 0 2px var(--w), inset 0 0 26px rgba(var(--w-rgb), .5); }
+:root[data-skin="holo"] .board.held-black .sq.crown { box-shadow: inset 0 0 0 2px var(--b), inset 0 0 26px rgba(var(--b-rgb), .5); }
+:root[data-skin="holo"] .token { border-radius: 30%; }
+:root[data-skin="holo"] .token.white {
+  background: radial-gradient(circle at 50% 30%, rgba(var(--w-rgb), .38), var(--w-deep) 72%); color: var(--w);
+  border: 2px solid var(--w);
+  box-shadow: 0 4px 0 var(--w-edge), 0 0 16px rgba(var(--w-rgb), .65), inset 0 0 12px rgba(var(--w-rgb), .45);
+}
+:root[data-skin="holo"] .token.black {
+  background: radial-gradient(circle at 50% 30%, rgba(var(--b-rgb), .38), var(--b-deep) 72%); color: var(--b);
+  border: 2px solid var(--b);
+  box-shadow: 0 4px 0 var(--b-edge), 0 0 16px rgba(var(--b-rgb), .65), inset 0 0 12px rgba(var(--b-rgb), .45);
+}
+:root[data-skin="holo"] .token svg, :root[data-skin="holo"] .mini svg { filter: drop-shadow(0 0 3px currentColor); }
+:root[data-skin="holo"] .card { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+:root[data-skin="holo"] .btn.primary { box-shadow: 0 0 18px rgba(184, 255, 60, .45); }
+:root[data-skin="holo"] .die { box-shadow: 0 0 0 1px rgba(var(--w-rgb), .4), 0 0 12px rgba(var(--w-rgb), .25); }
+:root[data-skin="holo"] .die i.on { box-shadow: 0 0 6px currentColor; }
+
+/* ---------- shared structure ---------- */
+* { box-sizing: border-box; min-width: 0; }
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; position: relative; overflow-x: clip;
+  background: var(--bg); color: var(--ink);
+  font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 40px;
+}
+button { font: inherit; color: inherit; }
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.app { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(24px, 4vw, 34px); letter-spacing: .03em; margin: 0; line-height: 1.05; text-transform: uppercase; }
+h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-size: 13px; text-transform: none; color: var(--muted); letter-spacing: 0; margin-top: 6px; text-shadow: none; }
+.hdr-btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 6px; min-height: 40px;
+  padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 14px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: .4; cursor: not-allowed; filter: none; box-shadow: none; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 28px; align-items: start; }
+/* Phones: compact header, and the board stays pinned at the top while the turn panel scrolls beneath it */
+@media (max-width: 520px) {
+  body { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+  .app { gap: 10px; }
+  header { flex-wrap: nowrap; }
+  h1 { font-size: 22px; }
+  h1 small { display: none; }
+  .hdr-btns .btn { padding: 8px 12px; font-size: 14px; }
+}
+@media (max-width: 520px) and (min-height: 640px) {
+  .boardwrap { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-bottom: 6px;
+    box-shadow: 0 10px 14px -8px var(--bg); }
+}
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .boardwrap { max-width: 600px; width: 100%; margin: 0 auto; } }
+
+/* Board: tilted back, with a front edge for thickness */
+.stage { perspective: 1150px; perspective-origin: 50% 0%; padding: 1% 2% 7%; }
+.stage.shake { animation: shake .42s cubic-bezier(.36, .07, .19, .97); }
+@keyframes shake {
+  10%, 90% { transform: translate(-1px, 0); } 20%, 80% { transform: translate(3px, 1px); }
+  30%, 50%, 70% { transform: translate(-5px, -1px); } 40%, 60% { transform: translate(5px, 1px); }
+}
+.board {
+  position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  gap: 2px; padding: 2px; width: 100%; height: 100%; background: var(--grout); border-radius: var(--radius);
+  transform-style: preserve-3d; container-type: inline-size;
+  pointer-events: none;   /* only the squares take clicks; the board surface sits in the same 3D plane and would steal them */
+}
+.table { position: relative; width: 100%; aspect-ratio: 1; transform: rotateX(var(--tilt)); transform-origin: 50% 100%; transform-style: preserve-3d; }
+.fxlayer {
+  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  gap: 2px; padding: 2px; pointer-events: none; transform-style: preserve-3d; container-type: inline-size;
+}
+.board::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: clamp(10px, 2.6cqw, 18px); pointer-events: none;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.sq {
+  position: relative; border: 0; padding: 0; margin: 0; border-radius: 2px;
+  display: grid; place-items: center; cursor: default; transform-style: preserve-3d;
+  pointer-events: auto; transform: translateZ(.5px);
+}
+.sq .lbl { position: absolute; font-family: var(--f-mono); font-size: max(9px, 1.6cqw); color: var(--ink); opacity: .45; pointer-events: none; line-height: 1; }
+.sq .lbl.rank { top: 5%; left: 6%; }
+.sq .lbl.file { bottom: 5%; right: 7%; }
+.sq .cell { position: absolute; width: 54%; height: 54%; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
+  color: var(--cell); background: radial-gradient(circle, rgba(244, 247, 255, .16), rgba(244, 247, 255, .03) 70%); box-shadow: 0 0 0 1.5px var(--cell), 0 0 14px rgba(244, 247, 255, .55);
+  animation: cellpulse 2.2s ease-in-out infinite; }
+.sq .cell svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes cellpulse { 50% { box-shadow: 0 0 0 1.5px var(--cell), 0 0 24px rgba(244, 247, 255, .8); } }
+.token .buffs { position: absolute; top: -9%; right: -9%; display: flex; gap: 2px; }
+.token .buffs i { width: max(14px, 3.2cqw); height: max(14px, 3.2cqw); border-radius: 50%; background: #05050D; color: var(--cell); box-shadow: 0 0 0 1.5px var(--cell), 0 0 8px rgba(244, 247, 255, .6); display: grid; place-items: center; }
+.token .buffs svg { width: 70%; height: 70%; margin: 0; fill: none; stroke: currentColor; stroke-width: 3; }
+.unit .st b.up { color: var(--cell); text-shadow: 0 0 6px rgba(244, 247, 255, .7); }
+.sq .crownmark { position: absolute; width: 44%; height: 44%; fill: none; stroke-width: 1.8; stroke-linejoin: round; pointer-events: none; }
+.sq.clickable { cursor: pointer; }
+.sq.place::before { content: ""; position: absolute; inset: 8%; border: 2px dashed var(--accent); border-radius: 4px; }
+.sq.place:hover::before { background: var(--accent-wash); }
+.sq.reach::after {
+  content: ""; width: 30%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, var(--accent) 0 38%, transparent 42%); box-shadow: 0 0 0 2px var(--accent), 0 0 14px var(--accent);
+  animation: beacon 1.3s ease-in-out infinite;
+}
+.sq.reach:hover::after { width: 44%; }
+.sq.reach:hover { background-color: var(--accent-wash); }
+@keyframes beacon { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 24px var(--accent); } }
+.sq.stay::before { content: ""; position: absolute; inset: 5%; border: 2px dashed var(--accent); border-radius: 50%; box-shadow: 0 0 12px var(--accent); }
+
+.token {
+  position: relative; width: 74%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; z-index: 1;
+  transform: translateZ(3px); transition: transform .18s ease;
+  pointer-events: none;   /* clicks go to the square underneath, so a lifted unit never moves out from under the cursor */
+}
+.token svg { width: 52%; height: 52%; margin-top: -10%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* Hit points: a dark readout under the chip; solid white = remaining, hollow = lost, red = last one */
+.token .hp {
+  position: absolute; left: 50%; bottom: -15%; transform: translateX(-50%); display: flex; gap: max(2px, .45cqw);
+  padding: max(2px, .45cqw) max(3px, .6cqw); background: #03040A; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .7);
+}
+.token .hp i { display: block; width: max(9px, 2.3cqw); height: max(7px, 1.6cqw); border-radius: 2px; border: 1.5px solid rgba(255, 255, 255, .38); background: transparent; }
+.token .hp i.on { background: #FFFFFF; border-color: #FFFFFF; }
+.token .hp i.on.low { background: var(--danger); border-color: var(--danger); box-shadow: 0 0 8px var(--danger); }
+.sq.sel .token { transform: translateZ(16px) translateY(-6%); outline: 3px solid var(--accent); outline-offset: 3px; }
+.sq.mine:hover .token { transform: translateZ(10px) translateY(-4%); }
+.sq.mine .token { animation: ready 1.6s ease-in-out infinite; }
+@keyframes ready { 50% { outline: 2px solid var(--accent); outline-offset: 4px; } }
+.sq.target .token { outline: 3px solid var(--danger); outline-offset: 3px; animation: lock 1s ease-in-out infinite; }
+@keyframes lock { 50% { outline-offset: 7px; box-shadow: 0 0 22px var(--danger); } }
+
+/* combat effects */
+.fx { position: relative; margin: -10%; pointer-events: none; transform: translateZ(4px); display: grid; place-items: center; z-index: 3; }
+.fx::before { content: ""; position: absolute; inset: 10%; border-radius: 50%; animation: burst .6s ease-out forwards; }
+.fx.hit::before, .fx.kill::before { background: radial-gradient(circle, rgba(255, 255, 255, .9), var(--danger) 35%, transparent 70%); }
+.fx.kill::before { animation-duration: .9s; }
+.fx.block::before { border: 3px solid var(--good); box-shadow: 0 0 18px var(--good); }
+.fx b {
+  position: relative; font-family: var(--f-display); font-weight: 800; font-size: max(14px, 3.6cqw); letter-spacing: .04em;
+  color: #fff; text-shadow: 0 0 10px var(--danger), 0 2px 0 #000; animation: rise 1.1s ease-out forwards;
+}
+.fx.block b { text-shadow: 0 0 10px var(--good), 0 2px 0 #000; font-size: max(11px, 2.4cqw); }
+@keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+@keyframes rise { 0% { transform: translateY(10%) scale(.6); opacity: 0; } 15% { transform: translateY(-20%) scale(1.15); opacity: 1; } 100% { transform: translateY(-120%) scale(1); opacity: 0; } }
+
+/* Side panel */
+.panel { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.turn { display: flex; align-items: center; gap: 12px; }
+.chip { flex: none; border-radius: 50%; }
+.chip.white { background: var(--w); box-shadow: 0 0 12px var(--w); }
+.chip.black { background: var(--b); box-shadow: 0 0 12px var(--b); }
+.turn .chip { width: 26px; height: 26px; }
+.turn h2 { font-family: var(--f-display); font-size: 21px; margin: 0; text-transform: uppercase; letter-spacing: .03em; line-height: 1.15; }
+.turn.white h2 { color: var(--w); } .turn.black h2 { color: var(--b); }
+.turn .phase { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.action { display: flex; flex-direction: column; gap: 12px; }
+.action p { margin: 0; }
+.buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.buttons:empty { display: none; }
+
+.dice { display: flex; flex-direction: column; gap: 10px; }
+.dice:empty { display: none; }
+.dgroup { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.dgroup .dl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); flex: 1 1 100%; }
+.die { width: 40px; height: 40px; border-radius: 9px; background: var(--die); color: var(--pip); display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: 6px; }
+.die.dim { opacity: .3; }
+.die i { width: 7px; height: 7px; border-radius: 50%; place-self: center; }
+.die i.on { background: currentColor; }
+.dsum { font-family: var(--f-mono); font-weight: 600; font-size: 18px; font-variant-numeric: tabular-nums; }
+.verdict { font-weight: 600; }
+.verdict.hit { color: var(--danger); }
+.verdict.block { color: var(--good); }
+
+.score { display: flex; flex-direction: column; gap: 8px; padding-block: 12px; }
+.score-head { display: flex; align-items: center; gap: 8px; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .05em; font-size: 13px; }
+.score-head svg { width: 18px; height: 18px; fill: none; stroke: var(--crown); stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 0 4px var(--crown)); }
+.score-head span { margin-left: auto; font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); }
+.score-row { display: grid; grid-template-columns: 14px 64px minmax(0, 1fr) 24px; align-items: center; gap: 8px; }
+.score-row .chip { width: 12px; height: 12px; }
+.score-name { font-size: 13px; font-weight: 600; }
+.pips { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.pips i { height: 10px; border-radius: 2px; background: var(--surface-2); }
+.score-row.white .pips i.on { background: var(--w); box-shadow: 0 0 6px var(--w); }
+.score-row.black .pips i.on { background: var(--b); box-shadow: 0 0 6px var(--b); }
+.score-row .num { font-family: var(--f-mono); font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.rosters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 460px) { .rosters { grid-template-columns: 1fr; } }
+.roster h3 { margin: 0 0 8px; font-family: var(--f-display); font-size: 12px; flex-wrap: wrap; text-transform: uppercase; letter-spacing: .05em; display: flex; align-items: center; gap: 8px; }
+#roster-white h3 { color: var(--w); } #roster-black h3 { color: var(--b); }
+.roster h3 .count { white-space: nowrap; font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-left: auto; font-weight: 500; letter-spacing: 0; }
+.unit {
+  display: grid; grid-template-columns: 32px 1fr; gap: 2px 10px; align-items: center;
+  width: 100%; text-align: left; background: transparent; border: 1px solid transparent; border-radius: 8px;
+  padding: 6px; cursor: default;
+}
+.unit + .unit { margin-top: 2px; }
+.draft { display: grid; gap: 4px; margin: 10px 0 4px; }
+.draft .unit { width: 100%; text-align: left; }
+.draft .unit[disabled] { opacity: .45; cursor: not-allowed; }
+.draft .unit .cnt { margin-left: auto; font-family: var(--f-mono); font-size: 12px; color: var(--accent); }
+.team-slots { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 2px; }
+.team-slots .slot { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 10px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink); }
+.team-slots .slot:hover { border-color: var(--danger); }
+.team-slots .slot .mini { width: 26px; height: 26px; display: grid; place-items: center; }
+.team-slots .slot .mini svg { width: 15px; height: 15px; margin: 0; }
+.team-slots .slot.empty { border-style: dashed; color: var(--muted); padding: 4px 12px; cursor: default; font-weight: 500; }
+.draft-note { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.unit.can { cursor: pointer; }
+.unit.can:hover { border-color: var(--line); background: var(--surface-2); }
+.unit.active { border-color: var(--accent); background: var(--accent-wash); }
+.unit .mini { grid-row: span 2; width: 32px; height: 32px; display: grid; place-items: center; }
+.unit .mini.token { width: 32px; transform: none; pointer-events: auto; }
+.unit .mini svg { width: 18px; height: 18px; margin: 0; }
+.unit .nm { font-weight: 600; font-size: 14px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.unit .nm .where { font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-weight: 500; }
+.unit .st { font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.unit .st b { color: var(--ink); font-weight: 600; }
+.unit .st .hpv b { color: var(--danger); }
+.unit.out { opacity: .4; }
+.unit.out .nm { text-decoration: line-through; }
+
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.log { list-style: none; margin: 10px 0 0; padding: 0; max-height: 200px; overflow-y: auto; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
+.log li { padding-left: 14px; position: relative; color: var(--muted); }
+.log li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
+.log li.white::before { background: var(--w); box-shadow: 0 0 5px var(--w); }
+.log li.black::before { background: var(--b); box-shadow: 0 0 5px var(--b); }
+.log li:first-child { color: var(--ink); }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: grid; place-items: center;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.dialog {
+  width: min(660px, 100%); max-height: 100%; overflow-y: auto; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .04), 0 24px 70px rgba(0, 0, 0, .6);
+}
+.dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dlg-head h2 { font-family: var(--f-display); font-size: 24px; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
+.dlg-intro { margin: 0; }
+.rules-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
+.rules-list b { color: var(--ink); }
+.credit { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 12px 22px; letter-spacing: .02em; }
+.dlg-credit { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+.dlg-start { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.dlg-start h3 { margin: 0; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .04em; font-size: 15px; }
+.mode-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .mode-btns { grid-template-columns: minmax(0, 1fr); } }
+.mode {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; min-height: 44px; cursor: pointer;
+  background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; font: inherit;
+}
+.mode:hover, .mode:focus-visible { border-color: var(--accent); }
+.mode b { font-family: var(--f-display); font-size: 16px; text-transform: uppercase; letter-spacing: .03em; }
+.mode span { font-size: 13.5px; color: var(--muted); }
+.mode[data-mode="cpu"] { border-color: var(--accent); background: var(--accent-wash); }
+.dlg-warn { margin: 0; font-size: 13px; color: var(--danger); }
+.thinking { color: var(--muted); font-style: italic; }
+.team-pick { display: flex; flex-direction: column; gap: 8px; }
+.team-pick h3 small { font-family: var(--f-body); text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--muted); font-weight: 500; }
+.tp-row { display: grid; grid-template-columns: 120px minmax(0, 1fr); align-items: center; gap: 10px; }
+@media (max-width: 520px) { .tp-row { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+.tp-label { font-size: 13.5px; color: var(--muted); }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatch {
+  width: 40px; height: 40px; border-radius: 50%; cursor: pointer; padding: 0; border: 2px solid transparent;
+  background: rgb(var(--c)); box-shadow: 0 0 12px rgba(var(--c), .55), inset 0 0 0 3px var(--bg);
+  display: grid; place-items: center; font-family: var(--f-display); font-weight: 800; font-size: 15px; color: #05050D;
+}
+.swatch.rand { background: conic-gradient(var(--g)); box-shadow: inset 0 0 0 3px var(--bg); }
+.swatch[aria-pressed="true"] { border-color: var(--ink); }
+.swatch:hover:not([disabled]) { transform: scale(1.08); }
+.swatch[disabled] { opacity: .25; cursor: not-allowed; }
+.side-w { color: var(--w); font-weight: 600; } .side-b { color: var(--b); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Corefall<small>Two players, one screen. Hold the Core or wipe out the other side.</small></h1>
+    <div class="hdr-btns">
+      <button class="btn" id="rulesBtn" type="button">Rules</button>
+      <button class="btn" id="newGame" type="button">New game</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="boardwrap" aria-label="Game board">
+      <div class="stage" id="stage">
+        <div class="table">
+          <svg class="terrain" id="terrain" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="board" id="board" role="grid"></div>
+          <div class="fxlayer" id="fxlayer" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="turn" id="turn"></div>
+      <div class="card score" id="score"></div>
+
+      <div class="card action">
+        <p id="prompt"></p>
+        <div class="buttons" id="buttons"></div>
+        <div class="dice" id="dice" aria-live="polite"></div>
+      </div>
+
+      <div class="rosters">
+        <div class="card roster" id="roster-white"></div>
+        <div class="card roster" id="roster-black"></div>
+      </div>
+
+      <details class="card" open>
+        <summary>Game log</summary>
+        <ol class="log" id="log"></ol>
+      </details>
+
+    </aside>
+  </main>
+  <footer class="credit">Corefall &copy; 2026 Jeff Gorovits. All rights reserved.</footer>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">How to play</h2>
+      <button class="btn" id="dlgClose" type="button">Close</button>
+    </div>
+    <p class="dlg-intro">Each side picks a team of 4 units. Win by reaching <b>15 points</b> or by wiping out the other side.</p>
+    <ul class="rules-list">
+          <li><b>Pick your team:</b> choose 4 units from the 7 types below, with at most 2 of any type. <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
+          <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
+          <li><b>Barriers:</b> every game has 6 barriers in random places, 3 in each half of the board. Units can&rsquo;t move through or onto them, and a unit knocked back into one takes 1 extra damage.</li>
+          <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
+          <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
+          <li><b>Moving is mandatory.</b> If any of your units can move, you must move one.</li>
+          <li><b>Pinned:</b> if none of your units can move, a unit next to an enemy may attack from where it stands. If none is next to an enemy, the turn passes.</li>
+          <li><b>Tight spots:</b> a unit with no open square beside it can't be chosen to move. If a unit has only one open square beside it and nowhere further to go, it steps back and forth for the full roll. Otherwise, if there's no room to move the full roll, it moves as far as it can.</li>
+          <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper can also attack an enemy 2 squares away in a straight line, if the square between is empty (no unit or barrier). If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point. Ties go to the defender.</li>
+          <li><b>Charge:</b> a unit that moved 3 or more squares this turn adds 1 attack die.</li>
+          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. If the edge of the board or another unit is in the way, it takes 1 extra damage instead.</li>
+          <li><b>The Core:</b> the 4 glowing center squares (d4, e4, d5, e5). End your turn on the Core with no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
+          <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points), Sniper (Move 1, Attack 1, Defense 1, also hits 2 squares away). All units except the Tank have 3 hit points.</li>
+          <li><b>Power cells:</b> 3 glowing cells sit on the outer squares. End a move on one to pick it up: <b>+1 attack die</b> for that unit&rsquo;s next attack, <b>+1 defense die</b> the next time it is attacked, or <b>+1 movement die</b> on its next move. Each is used once. A unit can hold one of each kind. A new cell appears whenever one is taken.</li>
+          <li><b>Guard&rsquo;s first move:</b> the first time one of your Guards moves, it rolls 2 movement dice instead of 1. If you have 2 Guards, only the first one to move gets this.</li>
+          <li><b>Win:</b> be the first to 15 points, or remove all 4 enemy units.</li>
+        </ul>
+    <p class="dlg-credit">Corefall &copy; 2026 Jeff Gorovits. All rights reserved. Game design by Jeff Gorovits.</p>
+    <div class="dlg-start" id="dlgStart">
+      <div class="team-pick">
+        <h3>Team colors <small>pick any, or leave on random</small></h3>
+        <div class="tp-row"><span class="tp-label">First player</span><div class="swatches" id="sw-white" role="group" aria-label="First player color"></div></div>
+        <div class="tp-row"><span class="tp-label">Second player</span><div class="swatches" id="sw-black" role="group" aria-label="Second player color"></div></div>
+      </div>
+      <h3>Choose your opponent</h3>
+      <div class="mode-btns">
+        <button class="mode" type="button" data-mode="cpu"><b>Play the computer</b><span>You are the first player and move first. The computer plays second.</span></button>
+        <button class="mode" type="button" data-mode="pvp"><b>Play a friend</b><span>Two players share this screen and take turns.</span></button>
+      </div>
+      <p class="dlg-warn" id="dlgWarn" hidden>Starting a new game ends the one in progress.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES = {
+  striker: { name: 'Striker', move: 1, atk: 2, def: 1, icon: '<path d="M18.5 5.5 L8.5 15.5 M5.5 12.5 L11.5 18.5 M7 17 L4.5 19.5"/>' },
+  scout:   { name: 'Scout',   move: 2, atk: 1, def: 1, icon: '<path d="M6 12.5 L12 6.5 L18 12.5 M6 18 L12 12 L18 18"/>' },
+  guard:   { name: 'Guard',   move: 1, atk: 1, def: 2, icon: '<path d="M12 3.5 L19 6.2 V11 C19 15.3 16.2 18.6 12 20.5 C7.8 18.6 5 15.3 5 11 V6.2 Z"/>' },
+  lancer:  { name: 'Lancer',  move: 1, atk: 2, def: 1, diag: true, icon: '<path d="M4 20 L20 4 M13 4 H20 V11 M4 13 V20 H11"/>' },
+  shade:   { name: 'Shade',   move: 1, atk: 2, def: 1, diagMove: true, icon: '<path d="M12 3 L21 12 L12 21 L3 12 Z"/>' },
+  tank:    { name: 'Tank',    move: 1, atk: 1, def: 1, hp: 5, icon: '<rect x="4" y="7" width="16" height="10" rx="2"/>' },
+  sniper:  { name: 'Sniper',  move: 1, atk: 1, def: 1, range: 2, icon: '<circle cx="12" cy="12" r="7"/>' },
+};
+const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper'];
+const TEAM_SIZE = 4, MAX_SAME = 2, WALLS_PER_HALF = 3;
+const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: 'Hits 2 squares away' };
+// Strong, varied teams from the playtests; the computer picks one of these at random.
+const CPU_TEAMS = [['scout','scout','shade','sniper'], ['shade','tank','tank','sniper'], ['striker','scout','shade','shade'], ['scout','scout','lancer','shade'],
+  ['lancer','shade','shade','tank'], ['striker','shade','shade','tank'], ['striker','striker','lancer','tank'], ['scout','scout','shade','tank'], ['scout','scout','lancer','lancer']];
+const MAXHP = 3;   // default; the Tank has 5
+const hpMax = p => TYPES[p.type].hp || MAXHP;
+const FILES = 'abcdefgh';
+const DIRS = [[-1,0],[1,0],[0,-1],[0,1]];
+const DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];   // the Lancer attacks and the Shade moves along these
+const PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const $ = id => document.getElementById(id);
+const coord = (r, c) => FILES[c] + (8 - r);
+const backRow = p => (p === 'white' ? 7 : 0);
+const other = p => (p === 'white' ? 'black' : 'white');
+// Side names follow the chosen look.
+const SKINS = { holo: { white: 'Cyan', black: 'Magenta' } };
+const skin = 'holo';   // the Arena look was retired; Holo is the only look
+// Team colors: either player may pick any of these 8 in the New game dialog; the default is random for both.
+const COLORS = { cyan: [46, 242, 255], blue: [77, 141, 255], purple: [170, 110, 255], green: [61, 255, 138],
+                 yellow: [255, 226, 61], orange: [255, 146, 46], red: [255, 74, 74], pink: [255, 61, 190] };
+const TEAM = { white: COLORS, black: COLORS };
+// Random picks keep the two teams easy to tell apart (no orange vs yellow, red vs orange, blue vs purple).
+const colorGap = (a, b) => Math.hypot(...COLORS[a].map((v, i) => v - COLORS[b][i]));
+function randomColor(avoid) {
+  const ks = Object.keys(COLORS).filter(k => !avoid || (k !== avoid && colorGap(k, avoid) >= 100));
+  return ks[Math.floor(Math.random() * ks.length)];
+}
+const colorName = k => k[0].toUpperCase() + k.slice(1);
+const teamOf = side => (S && S.colors && S.colors[side]) || (side === 'white' ? 'cyan' : 'pink');
+let pick = { white: 'random', black: 'random' };
+try { const v = JSON.parse(localStorage.getItem('tud-colors') || 'null'); if (v && v.white && v.black) pick = v; } catch (e) {}
+const cap = side => skin === 'holo' && TEAM[side] ? colorName(teamOf(side))
+  : SKINS[skin][side] || side[0].toUpperCase() + side.slice(1);
+function applyColors() {
+  const st = document.documentElement.style;
+  const props = ['--w-rgb', '--w-deep', '--w-edge', '--b-rgb', '--b-deep', '--b-edge', '--accent', '--accent-wash', '--accent-ink'];
+  if (skin !== 'holo') { props.forEach(p => st.removeProperty(p)); return; }
+  for (const [side, k] of [['white', 'w'], ['black', 'b']]) {
+    const c = COLORS[teamOf(side)] || COLORS[side === 'white' ? 'cyan' : 'pink'];
+    const mix = f => `rgb(${c.map(v => Math.round(v * f)).join(', ')})`;
+    st.setProperty(`--${k}-rgb`, c.join(', '));
+    st.setProperty(`--${k}-deep`, mix(.13));
+    st.setProperty(`--${k}-edge`, mix(.36));
+  }
+  // lime move markers would blur into a green team, so switch them to white
+  if (teamOf('white') === 'green' || teamOf('black') === 'green') { st.setProperty('--accent', '#F2F6FF'); st.setProperty('--accent-wash', 'rgba(255, 255, 255, .12)'); st.setProperty('--accent-ink', '#05050D'); }
+  else ['--accent', '--accent-wash', '--accent-ink'].forEach(p => st.removeProperty(p));
+}
+function renderSwatches() {
+  for (const side of ['white', 'black']) {
+    const keys = Object.keys(COLORS), step = 100 / keys.length, taken = pick[side === 'white' ? 'black' : 'white'];
+    const g = keys.map((k, i) => `rgb(${COLORS[k].join(',')}) ${i * step}% ${(i + 1) * step}%`).join(', ');
+    $('sw-' + side).innerHTML =
+      `<button type="button" class="swatch rand" style="--g:${g}" data-side="${side}" data-color="random" aria-pressed="${pick[side] === 'random'}" aria-label="Random" title="Random">?</button>` +
+      keys.map(k => { const off = k === taken;   // the other player already has this color
+        return `<button type="button" class="swatch" style="--c:${COLORS[k].join(',')}" data-side="${side}" data-color="${k}" aria-pressed="${pick[side] === k}" ${off ? 'disabled' : ''} aria-label="${colorName(k)}${off ? ', taken by the other player' : ''}" title="${colorName(k)}${off ? ' (taken)' : ''}"></button>`; }).join('');
+  }
+}
+document.querySelector('.team-pick').addEventListener('click', e => {
+  const b = e.target.closest('.swatch'); if (!b || b.disabled) return;
+  pick[b.dataset.side] = b.dataset.color;
+  try { localStorage.setItem('tud-colors', JSON.stringify(pick)); } catch (err) {}
+  renderSwatches();
+});
+// Rewrites side names in older log lines so they match the current look.
+const ALL_NAMES = { White: 'white', Black: 'black' };
+for (const k in SKINS) { ALL_NAMES[SKINS[k].white] = 'white'; ALL_NAMES[SKINS[k].black] = 'black'; }
+for (const side of ['white', 'black']) for (const k in TEAM[side]) ALL_NAMES[colorName(k)] = side;
+ALL_NAMES.Magenta = 'black';
+const NAME_RE = new RegExp('\\b(' + Object.keys(ALL_NAMES).join('|') + ')\\b', 'g');
+// Colors are free per game, so map this game's two color names first, then older fixed names.
+const renameSides = txt => txt.replace(NAME_RE, w => {
+  for (const side of ['white', 'black']) if (S && S.colors && colorName(S.colors[side]) === w) return cap(side);
+  return ['White', 'Black', 'Magenta'].includes(w) ? cap(ALL_NAMES[w]) : w;
+});
+const sum = a => a.reduce((x, y) => x + y, 0);
+const MOVE_SIDES = 4;    // movement dice
+const COMBAT_SIDES = 6;  // attack and defense dice
+const rollDie = sides => 1 + Math.floor(Math.random() * sides);
+// Holo look uses tech icons with distinct outlines: reticle (Striker), delta (Scout), hex barrier (Guard).
+const HOLO_ICONS = {
+  striker: '<circle cx="12" cy="12" r="6.2"/><path d="M12 2.2v4.6M12 17.2v4.6M2.2 12h4.6M17.2 12h4.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  scout:   '<path d="M12 2.6 L20.4 20.6 L12 15.8 L3.6 20.6 Z"/><path d="M12 8.6 V12.6" />',
+  guard:   '<path d="M12 2.4 L20.3 7.2 V16.8 L12 21.6 L3.7 16.8 V7.2 Z"/><path d="M12 7.6 L16.2 10 V14 L12 16.4 L7.8 14 V10 Z"/>',
+  lancer:  '<path d="M4.5 19.5 L19.5 4.5"/><path d="M13 4.5 H19.5 V11"/><path d="M4.5 13 V19.5 H11"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  shade:   '<path d="M12 2.5 L21.5 12 L12 21.5 L2.5 12 Z"/><path d="M8.2 8.2 L15.8 15.8 M15.8 8.2 L8.2 15.8"/>',
+  tank:    '<path d="M4 8.5 L8.5 4 H15.5 L20 8.5 V15.5 L15.5 20 H8.5 L4 15.5 Z"/><path d="M8 12 H16 M12 8 V16"/>',
+  sniper:  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5 V6 M12 18 V22.5 M1.5 12 H6 M18 12 H22.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+};
+const svg = type => `<svg viewBox="0 0 24 24" aria-hidden="true">${skin === 'holo' ? HOLO_ICONS[type] : TYPES[type].icon}</svg>`;
+
+// The Core ruleset (the center squares were called the Crown in earlier versions)
+const WIN_POINTS = 15;   // first to this many points wins (4 units per side)
+const KILL_POINTS = 2;   // points for destroying an enemy unit
+const CHARGE_MIN = 3;    // moving this many squares or more adds 1 attack die
+const isCrown = (r, c) => r >= 3 && r <= 4 && c >= 3 && c <= 4;   // d4, e4, d5, e5
+const CROWN_ICON = '<circle cx="12" cy="12" r="8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/>';   // reactor core
+// Power cells: 3 on the outer squares at a time, each a one-use +1 die.
+const CELL_COUNT = 3;
+const CELLS = {
+  atk: { name: '+1 attack die',   short: 'attack',   icon: '<path d="M12 5 V19 M5 12 H19"/>' },
+  def: { name: '+1 defense die',  short: 'defense',  icon: '<path d="M12 4 L19 7 V12 C19 16 16 19 12 20 C8 19 5 16 5 12 V7 Z"/>' },
+  mv:  { name: '+1 movement die', short: 'movement', icon: '<path d="M5 12 H17 M12 7 L17 12 L12 17"/>' },
+};
+// outer squares: not the back rows, not the middle 4x4 (which includes the Core)
+const isCellSquare = (r, c) => r >= 1 && r <= 6 && !(r >= 2 && r <= 5 && c >= 2 && c <= 5);
+const noBuf = () => ({ atk: 0, def: 0, mv: 0 });
+const bufOf = p => p.buf || (p.buf = noBuf());
+
+let S;
+
+function fresh() {
+  return { phase: 'draft', turn: 'white', pieces: [], draft: { white: [], black: [] }, placeId: null, guardUsed: { white: false, black: false }, walls: [], selected: null, roll: null,
+           reach: null, targets: null, lastRoll: null, log: [], winner: null, winBy: null,
+           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [] };
+}
+
+const byId = id => S.pieces.find(p => p.id === id);
+// Guard's first move rolls one extra movement die, to bring it into the fight early.
+const firstGuardMove = p => p.type === 'guard' && !(S.guardUsed && S.guardUsed[p.owner]);
+const moveDiceFor = p => TYPES[p.type].move + (firstGuardMove(p) ? 1 : 0) + bufOf(p).mv;
+const atkDiceFor = (p, charge) => TYPES[p.type].atk + (charge ? 1 : 0) + bufOf(p).atk;
+const defDiceFor = p => TYPES[p.type].def + bufOf(p).def;
+const isPlaced = p => p.r !== null;
+const pieceAt = (r, c) => S.pieces.find(p => p.hp > 0 && p.r === r && p.c === c);
+const isWall = (r, c) => !!(S.walls && S.walls.includes(r * 8 + c));
+const labelOf = p => p.label || TYPES[p.type].name;
+const unitName = p => `${cap(p.owner)} ${labelOf(p)}`;
+// Turn a confirmed pick list into pieces. Two of a type are numbered: Scout 1, Scout 2.
+function buildTeam(owner, picks) {
+  const sorted = picks.slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)), seen = {};
+  for (const type of sorted) {
+    const n = seen[type] = (seen[type] || 0) + 1, twin = sorted.filter(t => t === type).length > 1;
+    S.pieces.push({ id: `${owner}-${type}-${n}`, owner, type, label: TYPES[type].name + (twin ? ' ' + n : ''), r: null, c: null, hp: TYPES[type].hp || MAXHP, buf: noBuf() });
+  }
+}
+// Barriers: the same number in each half, placed at random, never on back rows or the Core; every open square stays reachable.
+function makeWalls() {
+  for (let tries = 0; tries < 200; tries++) {
+    const walls = [];
+    for (const [lo, hi] of [[1, 3], [4, 6]]) {
+      while (walls.filter(i => (i >> 3) >= lo && (i >> 3) <= hi).length < WALLS_PER_HALF) {
+        const r = lo + Math.floor(Math.random() * (hi - lo + 1)), c = Math.floor(Math.random() * 8), i = r * 8 + c;
+        if (!isCrown(r, c) && !walls.includes(i)) walls.push(i);
+      }
+    }
+    const seen = new Set([63]), q = [63];
+    while (q.length) { const i = q.pop(), r = i >> 3, c = i & 7;
+      for (const [dr, dc] of DIRS) { const nr = r + dr, nc = c + dc, j = nr * 8 + nc;
+        if (nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7 && !walls.includes(j) && !seen.has(j)) { seen.add(j); q.push(j); } } }
+    if (seen.size === 64 - walls.length) return walls;
+  }
+  return [];
+}
+function log(msg, who) { S.log.unshift({ msg, who: who || '' }); }
+
+// Open squares a unit can step to: straight for most units, diagonal for the Shade. Units and barriers block.
+const openNeighbors = (r, c, p) => (p && TYPES[p.type].diagMove ? DIAG : DIRS).map(([dr, dc]) => [r + dr, c + dc])
+  .filter(([nr, nc]) => nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7 && !pieceAt(nr, nc) && !isWall(nr, nc));
+const canMove = p => p.hp > 0 && isPlaced(p) && openNeighbors(p.r, p.c, p).length > 0;
+const anyCanMove = owner => S.pieces.some(p => p.owner === owner && canMove(p));
+// When none of a player's units can move, a pinned unit next to an enemy may attack from where it stands.
+const canAttackPinned = p => p.hp > 0 && isPlaced(p) && !anyCanMove(p.owner) && adjacentEnemies(p).length > 0;
+// Can this unit be chosen during the "choose a unit" step?
+const choosable = p => p.owner === S.turn && (canMove(p) || canAttackPinned(p));
+
+function pinnedAttack(p) {
+  S.selected = p.id;
+  S.targets = adjacentEnemies(p);
+  log(`${unitName(p)} is pinned on ${coord(p.r, p.c)} and attacks from where it stands.`, p.owner);
+  S.phase = 'attack'; S.pinned = true; S.moved = 0;
+  if (S.targets.length === 1) doAttack(byId(S.targets[0]));
+}
+
+// Where a unit can end a move for a roll of `steps`. Returns { ends, kind, dist }.
+// 1. 'exact':  paths of exactly `steps` squares; corners allowed, no square twice, no passing through units.
+// 2. 'bounce': the unit is shut in with just one open square beside it, so it steps back and forth.
+// 3. 'short':  no path is long enough, so it moves as far as it can.
+function reachable(p, steps) {
+  const byLen = {};
+  let longest = 0;
+  const visited = new Set([p.r + ',' + p.c]);
+  (function walk(r, c, d) {
+    if (d > 0) { (byLen[d] = byLen[d] || {})[r + ',' + c] = d; longest = Math.max(longest, d); }
+    if (d === steps) return;
+    for (const [nr, nc] of openNeighbors(r, c, p)) {
+      const k = nr + ',' + nc;
+      if (visited.has(k)) continue;
+      visited.add(k);
+      walk(nr, nc, d + 1);
+      visited.delete(k);
+    }
+  })(p.r, p.c, 0);
+
+  if (byLen[steps]) return { ends: byLen[steps], kind: 'exact', dist: steps };
+  if (longest === 0) return { ends: {}, kind: 'none', dist: 0 };
+  if (longest === 1 && Object.keys(byLen[1]).length === 1) {
+    const [nr, nc] = Object.keys(byLen[1])[0].split(',').map(Number);
+    const ownOnlyExit = openNeighbors(nr, nc, p).length === 0; // the start square is occupied by p, so it isn't counted
+    if (ownOnlyExit) {
+      const end = steps % 2 ? nr + ',' + nc : p.r + ',' + p.c;
+      return { ends: { [end]: steps }, kind: 'bounce', dist: steps };
+    }
+  }
+  return { ends: byLen[longest], kind: 'short', dist: longest };
+}
+
+// Enemies this unit can attack from where it stands: beside it (diagonally for the Lancer),
+// and for the Sniper also 2 squares away in a straight line when the square between is empty.
+function adjacentEnemies(p) {
+  const out = (TYPES[p.type].diag ? DIAG : DIRS).map(([dr, dc]) => pieceAt(p.r + dr, p.c + dc));
+  if (TYPES[p.type].range === 2) for (const [dr, dc] of DIRS) {
+    const mr = p.r + dr, mc = p.c + dc, fr = p.r + 2 * dr, fc = p.c + 2 * dc;
+    if (fr < 0 || fr > 7 || fc < 0 || fc > 7 || pieceAt(mr, mc) || isWall(mr, mc)) continue;
+    out.push(pieceAt(fr, fc));
+  }
+  return out.filter(q => q && q.owner !== p.owner).map(q => q.id);
+}
+
+const cellAt = (r, c) => (S.cells || []).find(x => x.r === r && x.c === c);
+function spawnCell() {
+  const open = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++)
+    if (isCellSquare(r, c) && !pieceAt(r, c) && !cellAt(r, c) && !isWall(r, c)) open.push([r, c]);
+  if (!open.length) return;
+  const [r, c] = open[Math.floor(Math.random() * open.length)];
+  const kinds = Object.keys(CELLS);
+  S.cells.push({ r, c, type: kinds[Math.floor(Math.random() * kinds.length)] });
+}
+function pickUpCell(p) {
+  const x = cellAt(p.r, p.c);
+  if (!x) return;
+  S.cells = S.cells.filter(y => y !== x);
+  const b = bufOf(p), had = b[x.type] > 0;
+  b[x.type] = 1;   // one of each kind at most
+  log(`${unitName(p)} picked up a power cell: ${CELLS[x.type].name}${had ? ' (it already had one, so nothing changes)' : ''}.`, p.owner);
+  spawnCell();
+}
+
+/* ---------- dice ---------- */
+let anim = null, busy = false;
+// Computer opponent: plays Black when the mode is 'cpu'.
+const CPU_SIDE = 'black';
+let cpuActing = false, cpuTimer = null;
+const isCpu = side => S.mode === 'cpu' && side === CPU_SIDE;
+const cpuTurn = () => isCpu(S.turn) && S.phase !== 'over';
+const locked = () => busy || (cpuTurn() && !cpuActing) || dialogOpen();
+function rollDice(groups, done) {
+  // groups: [{label, n}]
+  const final = groups.map(g => Array.from({ length: g.n }, () => rollDie(g.sides)));
+  if (reduceMotion) { done(final); return; }
+  busy = true;
+  let ticks = 0;
+  const iv = setInterval(() => {
+    anim = groups.map(g => ({ label: g.label, values: Array.from({ length: g.n }, () => rollDie(g.sides)), rolling: true }));
+    renderDice();
+    if (++ticks >= 9) { clearInterval(iv); anim = null; busy = false; done(final); }
+  }, 60);
+}
+
+function dieHTML(v, dim) {
+  return `<div class="die${dim ? ' dim' : ''}" role="img" aria-label="${v}${dim ? ', not counted' : ''}">${Array.from({ length: 9 }, (_, i) =>
+    `<i class="${PIPS[v].includes(i) ? 'on' : ''}"></i>`).join('')}</div>`;
+}
+
+function renderDice() {
+  const el = $('dice');
+  let groups = anim, verdict = '';
+  const lr = S.lastRoll;
+  if (!groups && lr) {
+    if (lr.kind === 'move') {
+      groups = [{ label: `${cap(lr.who)} ${TYPES[lr.unit].name} &middot; movement`, values: lr.dice }];
+    } else {
+      groups = [
+        { label: `Attack &middot; ${cap(lr.who)} ${TYPES[lr.attacker].name}${lr.charge ? ' (charge +1)' : ''}${lr.aCell ? ' (cell +1)' : ''}`, values: lr.atk },
+        { label: `Defense &middot; ${cap(other(lr.who))} ${TYPES[lr.defender].name}${lr.dCell ? ' (cell +1)' : ''}`, values: lr.def, best: true },
+      ];
+      const def = `${cap(other(lr.who))} ${TYPES[lr.defender].name}`;
+      const pts = lr.killed ? ` ${cap(lr.who)} scores ${KILL_POINTS} points.` : '';
+      if (!lr.hit) verdict = `<div class="verdict block">Blocked. The attack total must beat the defender&rsquo;s best die; ties go to the defender.</div>`;
+      else if (lr.killed) verdict = `<div class="verdict hit">Hit. ${def} is out.${pts}</div>`;
+      else if (lr.knock && lr.knock.to) verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point and is knocked back to ${lr.knock.to}.</div>`;
+      else if (lr.knock && lr.knock.slam) verdict = `<div class="verdict hit">Hit. ${def} slams into ${lr.knock.slam} and loses 2 hit points.</div>`;
+      else verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point.</div>`;
+    }
+  }
+  if (!groups) { el.innerHTML = ''; return; }
+  el.innerHTML = groups.map(g => {
+    const bestIdx = g.best && !g.rolling ? g.values.indexOf(Math.max(...g.values)) : -1;
+    const total = g.rolling ? '…' : g.best ? '= best ' + Math.max(...g.values) : '= ' + sum(g.values);
+    return `
+    <div class="dgroup">
+      <span class="dl">${g.label}</span>
+      ${g.values.map((v, i) => dieHTML(v, bestIdx >= 0 && i !== bestIdx)).join('')}
+      <span class="dsum">${total}</span>
+    </div>`;
+  }).join('') + verdict;
+}
+
+/* ---------- actions ---------- */
+function onSquare(r, c) {
+  if (locked()) return;
+  const occ = pieceAt(r, c);
+  if (S.phase === 'place') {
+    if (r !== backRow(S.turn) || occ) return;
+    const p = byId(S.placeId);
+    if (!p || isPlaced(p) || p.owner !== S.turn) return;
+    p.r = r; p.c = c;
+    log(`${unitName(p)} placed on ${coord(r, c)}.`, p.owner);
+    if (S.pieces.every(isPlaced)) {
+      S.phase = 'select'; S.turn = 'white';
+      log(`All units placed. ${cap('white')} moves first.`);
+    } else {
+      const nxt = other(S.turn);
+      if (S.pieces.some(q => q.owner === nxt && !isPlaced(q))) S.turn = nxt;
+      S.placeId = S.pieces.find(q => q.owner === S.turn && !isPlaced(q)).id;
+    }
+  } else if (S.phase === 'select') {
+    if (occ && occ.owner === S.turn && canAttackPinned(occ)) { pinnedAttack(occ); render(); return; }
+    if (occ && occ.owner === S.turn && canMove(occ)) S.selected = S.selected === occ.id ? null : occ.id;
+  } else if (S.phase === 'move') {
+    if (!((r + ',' + c) in S.reach)) return;
+    doMove(r, c);
+  } else if (S.phase === 'attack') {
+    if (occ && S.targets.includes(occ.id)) { doAttack(occ); return; }
+  }
+  render();
+}
+
+/* ---------- team picking ---------- */
+const countOf = (list, t) => list.filter(x => x === t).length;
+const canAdd = (side, t) => S.draft[side].length < TEAM_SIZE && countOf(S.draft[side], t) < MAX_SAME;
+function draftAdd(t) { if (locked() || S.phase !== 'draft' || !canAdd(S.turn, t)) return; S.draft[S.turn].push(t); render(); }
+function draftRemove(i) { if (locked() || S.phase !== 'draft') return; S.draft[S.turn].splice(i, 1); render(); }
+function draftRandom() {
+  if (locked() || S.phase !== 'draft') return;
+  const pick = [];
+  while (pick.length < TEAM_SIZE) { const t = ORDER[Math.floor(Math.random() * ORDER.length)]; if (countOf(pick, t) < MAX_SAME) pick.push(t); }
+  S.draft[S.turn] = pick; render();
+}
+function draftConfirm() {
+  const side = S.turn;
+  if (S.phase !== 'draft' || S.draft[side].length !== TEAM_SIZE) return;
+  buildTeam(side, S.draft[side]);
+  log(`${cap(side)} picked ${S.draft[side].slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(t => TYPES[t].name).join(', ')}.`, side);
+  if (side === 'white') { S.turn = 'black'; }
+  else { S.phase = 'place'; S.turn = 'white'; S.placeId = S.pieces.find(q => q.owner === 'white').id; log(`Teams are set. ${cap('white')} places first.`); }
+}
+$('prompt').addEventListener('click', e => {
+  const a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
+  if (a) draftAdd(a.dataset.add); else if (d) draftRemove(+d.dataset.del);
+});
+
+function onUnit(id) {
+  if (locked()) return;
+  const p = byId(id);
+  if (S.phase === 'place' && p.owner === S.turn && !isPlaced(p)) S.placeId = p.id;
+  else if (S.phase === 'select' && p.owner === S.turn && canAttackPinned(p)) pinnedAttack(p);
+  else if (S.phase === 'select' && p.owner === S.turn && canMove(p)) S.selected = S.selected === id ? null : id;
+  else return;
+  render();
+}
+
+function rollMove() {
+  const p = byId(S.selected);
+  if (!p || locked()) return;
+  const n = moveDiceFor(p), cellBoost = bufOf(p).mv > 0;
+  rollDice([{ label: `${unitName(p)} &middot; movement${cellBoost ? ' (cell +1)' : ''}`, n, sides: MOVE_SIDES }], ([dice]) => {
+    bufOf(p).mv = 0;   // the movement cell is used up by this roll
+    if (p.type === 'guard') S.guardUsed[p.owner] = true;   // only the first Guard to move gets 2 dice
+    S.roll = sum(dice);
+    S.lastRoll = { kind: 'move', who: p.owner, unit: p.type, dice };
+    const mv = reachable(p, S.roll);
+    S.reach = mv.ends; S.moveKind = mv.kind; S.moveDist = mv.dist;
+    S.phase = 'move';
+    render();
+  });
+  render();
+}
+
+function doMove(r, c) {
+  const p = byId(S.selected);
+  const from = coord(p.r, p.c);
+  const steps = S.reach[r + ',' + c];
+  p.r = r; p.c = c; p.hasMoved = true;
+  const to = coord(r, c);
+  S.moved = S.moveKind === 'short' ? S.moveDist : S.roll;
+  const charge = S.moved >= CHARGE_MIN ? ' Charging: +1 attack die.' : '';
+  if (S.moveKind === 'bounce')
+    log(`${unitName(p)} rolled ${S.roll}, boxed in, stepped back and forth and ended on ${to}.${charge}`, p.owner);
+  else if (S.moveKind === 'short')
+    log(`${unitName(p)} rolled ${S.roll} but only had room for ${S.moveDist}, moved ${from} → ${to}.${charge}`, p.owner);
+  else
+    log(`${unitName(p)} rolled ${S.roll}, moved ${from} → ${to}.${charge}`, p.owner);
+  S.reach = null;
+  pickUpCell(p);
+  S.targets = adjacentEnemies(p);
+  if (S.targets.length === 1) { S.phase = 'attack'; doAttack(byId(S.targets[0])); }
+  else if (S.targets.length > 1) S.phase = 'attack';
+  else endTurn();
+}
+
+// Only used when every one of the player's units is completely surrounded.
+function passTurn() {
+  if (locked()) return;
+  log(`${cap(S.turn)} has no unit that can move. Turn passes.`, S.turn);
+  endTurn(); render();
+}
+
+function doAttack(target) {
+  const p = byId(S.selected);
+  const charge = S.moved >= CHARGE_MIN, aCell = bufOf(p).atk > 0, dCell = bufOf(target).def > 0;
+  const groups = [
+    { label: `Attack &middot; ${unitName(p)}${charge ? ' (charge +1)' : ''}${aCell ? ' (cell +1)' : ''}`, n: atkDiceFor(p, charge), sides: COMBAT_SIDES },
+    { label: `Defense &middot; ${unitName(target)}${dCell ? ' (cell +1)' : ''}`, n: defDiceFor(target), sides: COMBAT_SIDES, best: true },
+  ];
+  rollDice(groups, ([atk, def]) => {
+    bufOf(p).atk = 0; bufOf(target).def = 0;   // combat cells are used up by this fight
+    // Attack dice are added up; defense keeps only its highest die. Ties go to the defender.
+    const aTotal = sum(atk), dBest = Math.max(...def);
+    const hit = aTotal > dBest;
+    let dmg = 0, knock = null;
+    if (hit) {
+      dmg = 1;
+      if (target.hp > dmg) {
+        // Knockback: shove the defender one square straight away. If it can't move, it slams for +1 damage.
+        const nr = target.r + Math.sign(target.r - p.r), nc = target.c + Math.sign(target.c - p.c);
+        const offBoard = nr < 0 || nr > 7 || nc < 0 || nc > 7;
+        if (offBoard || pieceAt(nr, nc) || isWall(nr, nc)) { dmg += 1; knock = { slam: offBoard ? 'the edge of the board' : isWall(nr, nc) ? 'a barrier' : unitName(pieceAt(nr, nc)) }; }
+        else { target.r = nr; target.c = nc; knock = { to: coord(nr, nc) }; }
+      }
+      target.hp -= dmg;
+    }
+    const killed = target.hp <= 0;
+    combatFx(target.r, target.c, killed ? 'kill' : hit ? 'hit' : 'block', killed ? 'KO' : hit ? '&minus;' + dmg : 'BLOCK');
+    S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell };
+    let msg = `${unitName(p)} attacked ${unitName(target)}: ${aTotal} vs best ${dBest}. `;
+    if (!hit) msg += 'Blocked.';
+    else if (knock && knock.to) msg += `Hit, knocked back to ${knock.to}.`;
+    else if (knock && knock.slam) msg += `Hit, slammed into ${knock.slam} for 2 damage.`;
+    else msg += 'Hit.';
+    log(msg, p.owner);
+    if (killed) {
+      S.points[p.owner] += KILL_POINTS;
+      log(`${unitName(target)} is out. ${cap(p.owner)} scores ${KILL_POINTS} points (${S.points[p.owner]}/${WIN_POINTS}).`, target.owner);
+      target.r = null; target.c = null; target.buf = noBuf();
+    }
+    if (!S.pieces.some(q => q.owner === target.owner && q.hp > 0)) gameOver(p.owner, 'elimination');
+    else if (S.points[p.owner] >= WIN_POINTS) gameOver(p.owner, 'points');
+    else endTurn();
+    render();
+  });
+  render();
+}
+
+function gameOver(winner, how) {
+  S.phase = 'over'; S.winner = winner; S.winBy = how; S.selected = null; S.targets = null; S.reach = null;
+  log(how === 'points' ? `${cap(winner)} reaches ${WIN_POINTS} points and wins!` : `${cap(winner)} wins by wiping out the other side!`, winner);
+}
+
+function endTurn() {
+  // The Core: end your turn with a unit on the center squares and no enemy there to score 1 point.
+  const me = S.turn, onCrown = side => S.pieces.some(q => q.owner === side && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c));
+  if (onCrown(me) && !onCrown(other(me))) {
+    S.points[me] += 1;
+    log(`${cap(me)} holds the Core: +1 point (${S.points[me]}/${WIN_POINTS}).`, me);
+    if (S.points[me] >= WIN_POINTS) { gameOver(me, 'points'); return; }
+  }
+  S.turn = other(S.turn);
+  S.phase = 'select'; S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
+}
+
+/* ---------- rules and opponent dialog ---------- */
+const dialogOpen = () => !$('overlay').hidden;
+const inProgress = () => S.log.length > 0 && S.phase !== 'over';
+function openDialog(withStart) {
+  $('dlgStart').hidden = !withStart;
+  $('dlgWarn').hidden = !(withStart && inProgress());
+  // Close is offered whenever there is a game to go back to.
+  const canClose = !withStart || S.log.length > 0;
+  $('dlgClose').hidden = !canClose;
+  $('dlgClose').textContent = withStart ? 'Back to game' : 'Close';
+  $('dlgTitle').textContent = withStart ? 'New game' : 'How to play';
+  $('overlay').hidden = false;
+  (withStart ? document.querySelector('.mode') : $('dlgClose')).focus({ preventScroll: true });
+  document.querySelector('.dialog').scrollTop = 0;
+}
+function closeDialog() {
+  $('overlay').hidden = true;
+  render();   // lets the computer continue if it is its turn
+}
+function newGame(mode) {
+  clearTimeout(cpuTimer); cpuTimer = null;
+  S = fresh(); S.mode = mode;
+  const w = pick.white !== 'random' ? pick.white : randomColor(pick.black !== 'random' ? pick.black : null);
+  const b = pick.black !== 'random' && pick.black !== w ? pick.black : randomColor(w);
+  S.colors = { white: w, black: b };
+  S.terrain = 1 + Math.floor(Math.random() * 2147483000);
+  drawTerrain(S.terrain);
+  S.walls = makeWalls();
+  for (let i = 0; i < CELL_COUNT; i++) spawnCell();
+  log(mode === 'cpu' ? `New game against the computer. You are ${cap('white')}; the computer is ${cap('black')}.` : 'New game for two players.');
+  closeDialog();
+}
+$('rulesBtn').addEventListener('click', () => openDialog(false));
+$('newGame').addEventListener('click', () => openDialog(true));
+$('dlgClose').addEventListener('click', closeDialog);
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => newGame(b.dataset.mode)));
+$('overlay').addEventListener('click', e => { if (e.target === $('overlay') && !$('dlgClose').hidden) closeDialog(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dialogOpen() && !$('dlgClose').hidden) closeDialog(); });
+
+/* ---------- computer player ---------- */
+// Chance that `a` attack dice (added up) beat the best of `d` defense dice.
+const HIT = {};
+for (let a = 1; a <= 4; a++) for (let d = 1; d <= 3; d++) {
+  let win = 0, tot = 0;
+  const rollsA = n => n === 0 ? [0] : rollsA(n - 1).flatMap(x => [1,2,3,4,5,6].map(y => x + y));
+  const rollsD = n => n === 1 ? [1,2,3,4,5,6] : rollsD(n - 1).flatMap(x => [1,2,3,4,5,6].map(y => Math.max(x, y)));
+  for (const x of rollsA(a)) for (const y of rollsD(d)) { tot++; if (x > y) win++; }
+  HIT[a + ',' + d] = win / tot;
+}
+const crownDist = (r, c) => Math.max(0, 3 - r, r - 4) + Math.max(0, 3 - c, c - 4);
+const enemiesOf = side => S.pieces.filter(q => q.owner !== side && q.hp > 0 && isPlaced(q));
+
+// Value of attacking `t` with `p` (charge if it moved far enough).
+function attackValue(p, t, moved) {
+  const a = atkDiceFor(p, moved >= CHARGE_MIN);
+  const ph = HIT[Math.min(a, 4) + ',' + Math.min(defDiceFor(t), 3)];
+  const kill = t.hp <= 1 || (t.hp === 2 && slamSpot(p, t));
+  return ph * (kill ? 7 : 2.5);
+}
+function slamSpot(p, t) {
+  const nr = t.r + Math.sign(t.r - p.r), nc = t.c + Math.sign(t.c - p.c);
+  return nr < 0 || nr > 7 || nc < 0 || nc > 7 || !!pieceAt(nr, nc) || isWall(nr, nc);
+}
+// How good is it for `p` to end on (r, c) after moving `moved` squares?
+function spotValue(p, r, c, moved) {
+  const or = p.r, oc = p.c;
+  p.r = r; p.c = c;              // try the square
+  const me = p.owner, foes = enemiesOf(me);
+  let v = 0;
+  const targets = adjacentEnemies(p).map(byId);
+  if (targets.length) v += Math.max(...targets.map(t => attackValue(p, t, moved)));
+  if (isCrown(r, c)) {
+    const foeOn = foes.some(q => isCrown(q.r, q.c));
+    const friendOn = S.pieces.some(q => q !== p && q.owner === me && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c));
+    v += foeOn ? 1 : friendOn ? 0.5 : 3.5;
+    if (p.type === 'guard' || p.type === 'tank') v += 0.6;   // tough units make the best Core holders
+  }
+  v -= 0.35 * crownDist(r, c);
+  // power cells are worth a detour, especially a kind the unit doesn't already hold
+  const cell = cellAt(r, c);
+  if (cell) v += bufOf(p)[cell.type] ? 0.2 : (cell.type === 'atk' && p.type !== 'guard' ? 3.4 : 2.9);
+  else if (S.cells && S.cells.length) v -= 0.28 * Math.min(...S.cells.map(x => Math.abs(x.r - r) + Math.abs(x.c - c)));
+  if (foes.length) {
+    const near = Math.min(...foes.map(q => Math.abs(q.r - r) + Math.abs(q.c - c)));
+    v -= (p.type === 'striker' ? 0.2 : 0.08) * near;
+    // a hurt unit should not sit right next to enemies
+    if (p.hp === 1) v -= 0.8 * targets.length;
+  }
+  p.r = or; p.c = oc;
+  return v;
+}
+function bestSpot(p, reach, moved) {
+  let best = null, bv = -Infinity;
+  for (const k in reach) {
+    const [r, c] = k.split(',').map(Number);
+    const v = spotValue(p, r, c, moved(k)) + Math.random() * 0.15;
+    if (v > bv) { bv = v; best = [r, c]; }
+  }
+  return { spot: best, value: bv };
+}
+// Average best outcome over every movement roll the unit could get.
+function unitValue(p) {
+  const n = moveDiceFor(p);
+  let dist = { 0: 1 };   // chance of each movement total, built up one die at a time
+  for (let i = 0; i < n; i++) {
+    const nx = {};
+    for (const t in dist) for (let a = 1; a <= MOVE_SIDES; a++) nx[+t + a] = (nx[+t + a] || 0) + dist[t];
+    dist = nx;
+  }
+  const tot = sum(Object.values(dist));
+  let ev = 0;
+  for (const roll in dist) {
+    const mv = reachable(p, +roll);
+    const moved = mv.kind === 'short' ? mv.dist : +roll;
+    ev += dist[roll] / tot * bestSpot(p, mv.ends, () => moved).value;
+  }
+  // the Guard's 2-dice first move is a one-time boost: use it early, while the center is still open
+  const boost = firstGuardMove(p) ? 1.2 : 0;
+  // moving a unit off the Core gives up points, so weigh what it leaves behind
+  return ev + boost - spotValue(p, p.r, p.c, 0) * 0.5;
+}
+function bestTarget(p) {
+  return S.targets.map(byId).sort((x, y) => attackValue(p, y, S.moved) - attackValue(p, x, S.moved))[0];
+}
+function cpuStep() {
+  const me = S.turn;
+  if (S.phase === 'draft') {
+    S.draft[me] = CPU_TEAMS[Math.floor(Math.random() * CPU_TEAMS.length)].slice();
+    draftConfirm(); render(); return;
+  }
+  if (S.phase === 'place') {
+    for (const c of [3, 4, 2, 5, 1, 6, 0, 7]) if (!pieceAt(backRow(me), c)) { onSquare(backRow(me), c); return; }
+  } else if (S.phase === 'select') {
+    if (S.selected) { rollMove(); return; }
+    const movers = S.pieces.filter(p => p.owner === me && canMove(p));
+    if (!movers.length) {
+      const pinned = S.pieces.find(p => p.owner === me && canAttackPinned(p));
+      if (pinned) { pinnedAttack(pinned); if (S.phase === 'attack' && !busy) doAttack(bestTarget(pinned)); render(); }
+      else passTurn();
+      return;
+    }
+    const pick = movers.map(p => [p, unitValue(p) + Math.random() * 0.3]).sort((a, b) => b[1] - a[1])[0][0];
+    S.selected = pick.id; render();
+  } else if (S.phase === 'move') {
+    const p = byId(S.selected), moved = S.moveKind === 'short' ? S.moveDist : S.roll;
+    const { spot } = bestSpot(p, S.reach, () => moved);
+    onSquare(spot[0], spot[1]);
+  } else if (S.phase === 'attack') {
+    doAttack(bestTarget(byId(S.selected)));
+  }
+}
+function scheduleCpu() {
+  if (!cpuTurn() || busy || cpuTimer || dialogOpen()) return;
+  const wait = S.phase === 'draft' ? 900 : S.phase === 'place' ? 450 : S.phase === 'select' && !S.selected ? 700 : 650;
+  cpuTimer = setTimeout(() => {
+    cpuTimer = null;
+    if (!cpuTurn() || busy || dialogOpen()) return;
+    cpuActing = true;
+    try { cpuStep(); } finally { cpuActing = false; }
+  }, reduceMotion ? 250 : wait);
+}
+
+/* ---------- Holo terrain: a projected contour map under the grid ---------- */
+function drawTerrain(seedIn) {
+  let seed = seedIn % 2147483646 + 1;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const between = (a, b) => a + rnd() * (b - a);
+  const hills = Array.from({ length: 5 + Math.floor(rnd() * 4) }, () => [between(40, 760), between(40, 760), between(80, 210)]);
+  let out = '';
+  for (const [hx, hy, hr] of hills) {
+    // contours take the color of the side they sit nearest
+    const tone = hy > 480 ? 'w' : hy < 320 ? 'b' : 'n';
+    const f1 = 2 + Math.floor(rnd() * 3), f2 = 4 + Math.floor(rnd() * 4), p1 = rnd() * 6, p2 = rnd() * 6;
+    const amp1 = between(.1, .28), amp2 = between(.04, .14), squash = between(.7, 1.15), levels = 4 + Math.floor(rnd() * 4);
+    for (let i = 0; i < levels; i++) {
+      const rr = hr * (1 - i / levels), pts = [];
+      for (let k = 0; k <= 56; k++) {
+        const a = k / 56 * Math.PI * 2;
+        const m = 1 + amp1 * Math.sin(f1 * a + p1 + i * .5) + amp2 * Math.sin(f2 * a + p2 - i * .3);
+        pts.push((hx + Math.cos(a) * rr * m).toFixed(1) + ' ' + (hy + Math.sin(a) * rr * m * squash).toFixed(1));
+      }
+      out += `<path class="ct ${tone}${i === 0 ? ' major' : ''}" d="M${pts.join(' L')} Z"/>`;
+    }
+  }
+  // range rings around the Core
+  for (const r of [70, 130, 200]) out += `<circle class="ring" cx="400" cy="400" r="${r}"/>`;
+  out += '<circle class="ping" cx="400" cy="400" r="60"/>';
+  $('terrain').innerHTML = out;
+}
+
+/* ---------- look ---------- */
+function applySkin(k) {
+  document.documentElement.dataset.skin = k;
+  if (S) render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  applyColors();
+  document.querySelectorAll('[data-side]:not(.swatch)').forEach(el => { el.textContent = cap(el.dataset.side); el.className = el.dataset.side === 'white' ? 'side-w' : 'side-b'; });
+  renderBoard(); renderPanel(); renderDice(); renderRosters(); renderLog();
+  scheduleCpu();
+}
+
+function renderBoard() {
+  const b = $('board');
+  const sel = S.selected && byId(S.selected);
+  let html = '';
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = pieceAt(r, c);
+    const k = r + ',' + c;
+    const cls = ['sq'];
+    if ((r + c) % 2 === 1) cls.push('dark');
+    if (isCrown(r, c)) cls.push('crown');
+    if (isWall(r, c)) cls.push('wall');
+    let label = coord(r, c) + (isCrown(r, c) ? ', Core square' : '') + (isWall(r, c) ? ', barrier' : '');
+    const human = !cpuTurn();
+    if (human && S.phase === 'place' && r === backRow(S.turn) && !p) cls.push('place', 'clickable');
+    if (human && S.phase === 'select' && p && choosable(p)) cls.push('mine', 'clickable');
+    if (sel && p && p.id === sel.id) cls.push('sel');
+    if (S.phase === 'move' && S.reach && k in S.reach) {
+      cls.push(human ? 'clickable' : '', p ? 'stay' : 'reach');
+      label += p ? `, end move back here` : `, move here`;
+    }
+    if (S.phase === 'attack' && p && S.targets.includes(p.id)) { cls.push('target', human ? 'clickable' : ''); label += ', attack'; }
+    let inner = '';
+    if (isCrown(r, c) && !p) inner += `<svg class="crownmark" viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>`;
+    const cell = cellAt(r, c);
+    if (cell && !p) { inner += `<span class="cell"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[cell.type].icon}</svg></span>`; label += `, power cell: ${CELLS[cell.type].name}`; }
+    if (c === 0) inner += `<span class="lbl rank">${8 - r}</span>`;
+    if (r === 7) inner += `<span class="lbl file">${FILES[c]}</span>`;
+    if (p) {
+      const held = Object.keys(CELLS).filter(k => bufOf(p)[k]);
+      label += `, ${unitName(p)}, ${p.hp} of ${hpMax(p)} hit points` + (held.length ? `, holding ${held.map(k => CELLS[k].name).join(' and ')}` : '');
+      inner += `<div class="token ${p.owner}">${svg(p.type)}${held.length ? `<span class="buffs">${held.map(k => `<i><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}<div class="hp">${
+        Array.from({ length: hpMax(p) }, (_, i) => `<i class="${i < p.hp ? 'on' + (p.hp === 1 ? ' low' : '') : ''}"></i>`).join('')
+      }</div></div>`;
+    }
+    html += `<button type="button" class="${cls.join(' ')}" style="--v:${(r * 37 + c * 61) % 47}" data-r="${r}" data-c="${c}" aria-label="${label}">${inner}</button>`;
+  }
+  b.innerHTML = html;
+  const held = side => S.pieces.some(q => q.owner === side && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c));
+  b.classList.toggle('held-white', held('white') && !held('black'));
+  b.classList.toggle('held-black', held('black') && !held('white'));
+}
+
+// Combat effects live on their own layer so re-rendering the board doesn't cut them short.
+function combatFx(r, c, kind, text) {
+  if (reduceMotion) return;
+  const el = document.createElement('div');
+  el.className = 'fx ' + kind;
+  el.style.gridArea = `${r + 1} / ${c + 1}`;
+  el.innerHTML = `<b>${text}</b>`;
+  $('fxlayer').appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+  if (kind !== 'block') { const st = $('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+}
+
+// Clicks anywhere on the table count: a click in the thin gap between squares snaps to the nearest square.
+$('stage').addEventListener('click', e => {
+  let sq = e.target.closest('.sq');
+  if (!sq) {
+    const near = [];
+    for (const [dx, dy] of [[5, 0], [-5, 0], [0, 5], [0, -5], [5, 5], [-5, -5], [5, -5], [-5, 5]]) {
+      const el = document.elementFromPoint(e.clientX + dx, e.clientY + dy);
+      const q = el && el.closest && el.closest('.sq');
+      if (q && !near.includes(q)) near.push(q);
+    }
+    sq = near.find(q => q.classList.contains('clickable')) || near[0];
+  }
+  if (sq) onSquare(+sq.dataset.r, +sq.dataset.c);
+});
+
+function renderPanel() {
+  const t = S.phase === 'over' ? S.winner : S.turn;
+  const who = side => cap(side) + (S.mode === 'cpu' ? (isCpu(side) ? ' (computer)' : ' (you)') : '');
+  const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', over: 'Game over' }[S.phase];
+  $('turn').className = 'turn ' + t;
+  $('turn').innerHTML = `<span class="chip ${t}"></span><div><div class="phase">${phaseName}</div><h2>${
+    S.phase === 'over' ? (S.mode === 'cpu' ? (isCpu(t) ? 'The computer wins' : 'You win') : cap(t) + ' wins') : who(t) + ' to play'}</h2></div>`;
+  $('score').innerHTML = `<div class="score-head"><svg viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>Points <span>first to ${WIN_POINTS}</span></div>` +
+    ['white', 'black'].map(side => `<div class="score-row ${side}" aria-label="${cap(side)}: ${S.points[side]} of ${WIN_POINTS} points">
+      <span class="chip ${side}"></span><span class="score-name">${S.mode === 'cpu' ? (isCpu(side) ? 'CPU' : 'You') : cap(side)}</span>
+      <span class="pips">${Array.from({ length: WIN_POINTS }, (_, i) => `<i class="${i < S.points[side] ? 'on' : ''}"></i>`).join('')}</span>
+      <b class="num">${S.points[side]}</b></div>`).join('');
+
+  const sel = S.selected && byId(S.selected);
+  let prompt = '', btns = '';
+  if (busy) {
+    prompt = 'Rolling…';
+  } else if (cpuTurn()) {
+    prompt = `<span class="thinking">${S.phase === 'draft' ? 'The computer is picking its team' : `The computer is taking its turn${sel ? ` with its ${labelOf(sel)}` : ''}`}…</span>`;
+  } else if (S.phase === 'draft') {
+    const mine = S.draft[S.turn], full = mine.length === TEAM_SIZE;
+    const theirs = S.turn === 'black' && S.draft.white.length === TEAM_SIZE
+      ? `<div class="draft-note">${cap('white')} picked: ${S.draft.white.map(t => TYPES[t].name).join(', ')}.</div>` : '';
+    prompt = `Pick <b>${TEAM_SIZE} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
+      `<div class="team-slots">${Array.from({ length: TEAM_SIZE }, (_, i) => mine[i]
+        ? `<button type="button" class="slot" data-del="${i}" aria-label="Remove ${TYPES[mine[i]].name}"><span class="mini token ${S.turn}">${svg(mine[i])}</span>${TYPES[mine[i]].name} &times;</button>`
+        : `<span class="slot empty">Empty</span>`).join('')}</div>` +
+      `<div class="draft">${ORDER.map(t => { const T = TYPES[t], n = countOf(mine, t), ok = canAdd(S.turn, t);
+        return `<button type="button" class="unit${ok ? ' can' : ''}" data-add="${t}" ${ok ? '' : 'disabled'}>
+          <span class="mini token ${S.turn}">${svg(t)}</span>
+          <span class="nm">${T.name}<span class="where">${BLURB[t]}</span>${n ? `<span class="cnt">&times;${n}</span>` : ''}</span>
+          <span class="st"><span>MOV <b>${T.move}</b></span><span>ATK <b>${T.atk}</b></span><span>DEF <b>${T.def}</b></span><span>HP <b>${T.hp || MAXHP}</b></span></span></button>`; }).join('')}</div>`;
+    btns = `<button class="btn primary" type="button" id="draftOk" ${full ? '' : 'disabled'}>Confirm team</button><button class="btn" type="button" id="draftRnd">Random team</button>`;
+  } else if (S.phase === 'place') {
+    const rank = S.turn === 'white' ? 1 : 8, pp = byId(S.placeId);
+    prompt = `Place your <b>${pp ? labelOf(pp) : 'unit'}</b> on any empty square in rank ${rank}, your back row. Pick a different unit from your list below if you like.`;
+  } else if (S.phase === 'select') {
+    if (sel) {
+      const n = moveDiceFor(sel);
+      prompt = `<b>${TYPES[sel.type].name}</b> on ${coord(sel.r, sel.c)} selected. Roll to see how far it can move.` +
+        (firstGuardMove(sel) ? ' This is the Guard&rsquo;s first move, so it rolls 2 dice.' : '');
+      btns = `<button class="btn primary" type="button" id="rollBtn">Roll ${n} ${n > 1 ? 'dice' : 'die'} to move</button>`;
+    } else if (!anyCanMove(S.turn)) {
+      if (S.pieces.some(p => p.owner === S.turn && canAttackPinned(p))) {
+        prompt = 'None of your units can move. Click a pinned unit that is next to an enemy to attack from where it stands.';
+      } else {
+        prompt = 'None of your units can move, and none is next to an enemy. Your turn passes.';
+        btns = `<button class="btn primary" type="button" id="passBtn">Pass turn</button>`;
+      }
+    } else {
+      const blocked = S.pieces.some(p => p.owner === S.turn && p.hp > 0 && !canMove(p));
+      prompt = 'Click one of your units on the board to choose which one moves this turn.' +
+        (blocked ? ' Units with no open square beside them can&rsquo;t be chosen.' : '');
+      btns = `<button class="btn primary" type="button" disabled>Roll to move</button>`;
+    }
+  } else if (S.phase === 'move') {
+    const nm = TYPES[sel.type].name, sq = n => `${n} square${n > 1 ? 's' : ''}`;
+    if (S.moveKind === 'bounce') {
+      prompt = `You rolled <b>${S.roll}</b>. Your ${nm} has only one open square beside it, so it steps back and forth ${sq(S.roll)}. Click the highlighted square to finish the move.`;
+    } else if (S.moveKind === 'short') {
+      prompt = `You rolled <b>${S.roll}</b>, but your ${nm} only has room to move ${sq(S.moveDist)}. It moves as far as it can: click a highlighted square.`;
+    } else {
+      prompt = `You rolled <b>${S.roll}</b>. Your ${nm} must move exactly ${sq(S.roll)} (no diagonals, no square twice). Click a highlighted square. ${TYPES[sel.type].diag ? 'Landing <b>diagonally</b> next to an enemy starts an attack.' : TYPES[sel.type].range === 2 ? 'Landing next to an enemy, or 2 squares from one in a straight line with nothing between, starts an attack.' : 'Landing next to an enemy starts an attack.'} Ending on a power cell picks it up.`;
+    }
+    const dist = S.moveKind === 'short' ? S.moveDist : S.roll;
+    if (dist >= CHARGE_MIN) prompt += ` <b>Charge:</b> this move is ${dist} squares, so an attack at the end gets +1 attack die.`;
+  } else if (S.phase === 'attack') {
+    prompt = `Your <b>${TYPES[sel.type].name}</b> ${S.pinned ? 'is pinned' : 'landed'} next to ${S.targets.length} enemies. Click the red-ringed unit you want to attack.`;
+  } else if (S.phase === 'over') {
+    prompt = S.winBy === 'points'
+      ? `${cap(S.winner)} reached ${WIN_POINTS} points (${S.points[S.winner]} to ${S.points[other(S.winner)]}).`
+      : `${cap(S.winner)} has removed all of ${cap(other(S.winner))}'s units.`;
+    btns = `<button class="btn primary" type="button" id="againBtn">Play again</button>`;
+  }
+  $('prompt').innerHTML = prompt;
+  $('buttons').innerHTML = btns;
+  const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('rollBtn', rollMove);
+  on('draftOk', () => { if (!locked()) { draftConfirm(); render(); } });
+  on('draftRnd', draftRandom);
+  on('passBtn', passTurn);
+  on('againBtn', () => openDialog(true));
+}
+
+function renderRosters() {
+  for (const owner of ['white', 'black']) {
+    const units = S.pieces.filter(p => p.owner === owner);
+    const left = units.filter(p => p.hp > 0).length;
+    let html = `<h3>${cap(owner)}<span class="count">${units.length ? `${left}/${units.length} left` : 'picking'}</span></h3>`;
+    if (!units.length) html += `<p class="where" style="margin:6px 0 0;font-size:13px;color:var(--muted)">${S.phase === 'draft' && S.turn === owner ? 'Choosing a team…' : 'Waiting to pick'}</p>`;
+    for (const p of units) {
+      const T = TYPES[p.type];
+      const out = p.hp <= 0;
+      const can = !busy && !cpuTurn() && p.owner === S.turn &&
+        ((S.phase === 'place' && !isPlaced(p)) || (S.phase === 'select' && choosable(p)));
+      const active = (S.phase === 'place' && p.owner === S.turn && S.placeId === p.id) || S.selected === p.id;
+      const where = out ? 'out' : !isPlaced(p) ? 'not placed'
+        : coord(p.r, p.c) + (S.phase === 'select' && !canMove(p) ? ' &middot; blocked' : firstGuardMove(p) ? ' &middot; 2 dice first move' : '');
+      html += `<button type="button" class="unit${can ? ' can' : ''}${active ? ' active' : ''}${out ? ' out' : ''}" data-id="${p.id}" ${can ? '' : 'tabindex="-1"'}>
+        <span class="mini token ${owner}">${svg(p.type)}</span>
+        <span class="nm">${labelOf(p)}<span class="where">${where}</span></span>
+        <span class="st"><span>MOV <b${bufOf(p).mv ? ' class="up"' : ''}>${moveDiceFor(p)}</b></span><span>ATK <b${bufOf(p).atk ? ' class="up"' : ''}>${atkDiceFor(p)}</b></span><span>DEF <b${bufOf(p).def ? ' class="up"' : ''}>${defDiceFor(p)}</b></span><span class="hpv">HP <b>${Math.max(p.hp, 0)}</b>/${hpMax(p)}</span></span>
+      </button>`;
+    }
+    $('roster-' + owner).innerHTML = html;
+  }
+}
+document.querySelector('.rosters').addEventListener('click', e => {
+  const u = e.target.closest('.unit');
+  if (u) onUnit(u.dataset.id);
+});
+
+function renderLog() {
+  const items = S.log.length ? S.log : [{ msg: 'Choose an opponent to begin.', who: '' }];
+  $('log').innerHTML = items.map(l => `<li class="${l.who}">${renameSides(l.msg).replace(/the Crown/g, 'the Core')}</li>`).join('');
+}
+
+/* ---------- boot ---------- */
+function start(data) {
+  applySkin(skin);
+  S = data && data.S && Array.isArray(data.S.pieces) ? data.S : fresh();
+  if (!S.points) S.points = { white: 0, black: 0 };   // games started before the Core scoring rules
+  if (S.moved === undefined) S.moved = 0;
+  if (!S.mode) S.mode = 'pvp';
+  if (!S.cells) S.cells = [];
+  if (!S.walls) S.walls = [];
+  if (!S.draft) S.draft = { white: [], black: [] };
+  if (!S.guardUsed) S.guardUsed = { white: S.pieces.some(p => p.owner === 'white' && p.type === 'guard' && p.hasMoved), black: S.pieces.some(p => p.owner === 'black' && p.type === 'guard' && p.hasMoved) };
+  if (S.placeType && !S.placeId) S.placeId = S.turn + '-' + S.placeType;   // games saved before power cells (they keep 3 units each)
+  if (!S.terrain) S.terrain = 1 + Math.floor(Math.random() * 2147483000);
+  drawTerrain(S.terrain);
+  renderSwatches();
+  render();
+  openDialog(true);   // rules and opponent choice every time the game opens
+}
+try { window.claude?.hot?.snapshot?.(() => ({ S })); } catch (e) {}
+try {
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+} catch (e) { start({}); }
+</script>
+<script>
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
