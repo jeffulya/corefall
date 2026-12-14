@@ -204,15 +204,23 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .sq .lbl { position: absolute; font-family: var(--f-mono); font-size: max(9px, 1.6cqw); color: var(--ink); opacity: .45; pointer-events: none; line-height: 1; }
 .sq .lbl.rank { top: 5%; left: 6%; }
 .sq .lbl.file { bottom: 5%; right: 7%; }
+/* Power cells are color-coded the same way everywhere: attack red, defense blue, movement green.
+   --cc is the cell's color; the whole square gets a soft tint and a slow breathing glow. */
+.cell-atk { --cc: 255, 84, 104; } .cell-def { --cc: 77, 163, 255; } .cell-mv { --cc: 61, 255, 160; }
+:root[data-skin="holo"] .sq.cellsq { background: radial-gradient(circle at 50% 50%, rgba(var(--cc), .30), rgba(var(--cc), .08) 72%);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--cc), .55), inset 0 0 18px rgba(var(--cc), .28); animation: sqglow 2.6s ease-in-out infinite; }
+@keyframes sqglow { 50% { box-shadow: inset 0 0 0 1.5px rgba(var(--cc), .8), inset 0 0 26px rgba(var(--cc), .45); } }
 .sq .cell { position: absolute; width: 54%; height: 54%; border-radius: 50%; display: grid; place-items: center; pointer-events: none;
-  color: var(--cell); background: radial-gradient(circle, rgba(244, 247, 255, .16), rgba(244, 247, 255, .03) 70%); box-shadow: 0 0 0 1.5px var(--cell), 0 0 14px rgba(244, 247, 255, .55);
+  color: rgb(var(--cc)); background: radial-gradient(circle, rgba(var(--cc), .22), rgba(var(--cc), .04) 70%); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 14px rgba(var(--cc), .6);
   animation: cellpulse 2.2s ease-in-out infinite; }
 .sq .cell svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-@keyframes cellpulse { 50% { box-shadow: 0 0 0 1.5px var(--cell), 0 0 24px rgba(244, 247, 255, .8); } }
+@keyframes cellpulse { 50% { box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 24px rgba(var(--cc), .85); } }
 .token .buffs { position: absolute; top: -9%; right: -9%; display: flex; gap: 2px; }
-.token .buffs i { width: max(14px, 3.2cqw); height: max(14px, 3.2cqw); border-radius: 50%; background: #05050D; color: var(--cell); box-shadow: 0 0 0 1.5px var(--cell), 0 0 8px rgba(244, 247, 255, .6); display: grid; place-items: center; }
+.token .buffs i { width: max(14px, 3.2cqw); height: max(14px, 3.2cqw); border-radius: 50%; background: #05050D; color: rgb(var(--cc)); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 8px rgba(var(--cc), .7); display: grid; place-items: center; }
 .token .buffs svg { width: 70%; height: 70%; margin: 0; fill: none; stroke: currentColor; stroke-width: 3; }
-.unit .st b.up { color: var(--cell); text-shadow: 0 0 6px rgba(244, 247, 255, .7); }
+.unit .st b.up { color: rgb(var(--cc)); text-shadow: 0 0 6px rgba(var(--cc), .7); }
+.cc { color: rgb(var(--cc)); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .sq.cellsq, .sq .cell { animation: none; } }
 .sq .crownmark { position: absolute; width: 44%; height: 44%; fill: none; stroke-width: 1.8; stroke-linejoin: round; pointer-events: none; }
 .sq.clickable { cursor: pointer; }
 .sq.place::before { content: ""; position: absolute; inset: 8%; border: 2px dashed var(--accent); border-radius: 4px; }
@@ -471,7 +479,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. If the edge of the board or another unit is in the way, it takes 1 extra damage instead.</li>
           <li><b>The Core:</b> the 4 glowing center squares (d4, e4, d5, e5). End your turn on the Core with no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
           <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points), Sniper (Move 1, Attack 1, Defense 1, also hits 2 squares away). All units except the Tank have 3 hit points.</li>
-          <li><b>Power cells:</b> 3 glowing cells sit on the outer squares. End a move on one to pick it up: <b>+1 attack die</b> for that unit&rsquo;s next attack, <b>+1 defense die</b> the next time it is attacked, or <b>+1 movement die</b> on its next move. Each is used once. A unit can hold one of each kind. A new cell appears whenever one is taken.</li>
+          <li><b>Power cells:</b> 3 glowing cells sit on the outer squares. End a move on one to pick it up. Each kind always has the same color: <b class="cc cell-atk">red, +1 attack die</b> for that unit&rsquo;s next attack; <b class="cc cell-def">blue, +1 defense die</b> the next time it is attacked; <b class="cc cell-mv">green, +1 movement die</b> on its next move. Each is used once. A unit can hold one of each kind. A new cell appears whenever one is taken.</li>
           <li><b>Guard&rsquo;s first move:</b> the first time one of your Guards moves, it rolls 2 movement dice instead of 1. If you have 2 Guards, only the first one to move gets this.</li>
           <li><b>Win:</b> be the first to 15 points, or remove all 4 enemy units.</li>
         </ul>
@@ -780,8 +788,8 @@ function renderDice() {
       groups = [{ label: `${cap(lr.who)} ${TYPES[lr.unit].name} &middot; movement`, values: lr.dice }];
     } else {
       groups = [
-        { label: `Attack &middot; ${cap(lr.who)} ${TYPES[lr.attacker].name}${lr.charge ? ' (charge +1)' : ''}${lr.aCell ? ' (cell +1)' : ''}`, values: lr.atk },
-        { label: `Defense &middot; ${cap(other(lr.who))} ${TYPES[lr.defender].name}${lr.dCell ? ' (cell +1)' : ''}`, values: lr.def, best: true },
+        { label: `Attack &middot; ${cap(lr.who)} ${TYPES[lr.attacker].name}${lr.charge ? ' (charge +1)' : ''}${lr.aCell ? ' <span class="cc cell-atk">(cell +1)</span>' : ''}`, values: lr.atk },
+        { label: `Defense &middot; ${cap(other(lr.who))} ${TYPES[lr.defender].name}${lr.dCell ? ' <span class="cc cell-def">(cell +1)</span>' : ''}`, values: lr.def, best: true },
       ];
       const def = `${cap(other(lr.who))} ${TYPES[lr.defender].name}`;
       const pts = lr.killed ? ` ${cap(lr.who)} scores ${KILL_POINTS} points.` : '';
@@ -873,7 +881,7 @@ function rollMove() {
   const p = byId(S.selected);
   if (!p || locked()) return;
   const n = moveDiceFor(p), cellBoost = bufOf(p).mv > 0;
-  rollDice([{ label: `${unitName(p)} &middot; movement${cellBoost ? ' (cell +1)' : ''}`, n, sides: MOVE_SIDES }], ([dice]) => {
+  rollDice([{ label: `${unitName(p)} &middot; movement${cellBoost ? ' <span class="cc cell-mv">(cell +1)</span>' : ''}`, n, sides: MOVE_SIDES }], ([dice]) => {
     bufOf(p).mv = 0;   // the movement cell is used up by this roll
     if (p.type === 'guard') S.guardUsed[p.owner] = true;   // only the first Guard to move gets 2 dice
     S.roll = sum(dice);
@@ -919,8 +927,8 @@ function doAttack(target) {
   const p = byId(S.selected);
   const charge = S.moved >= CHARGE_MIN, aCell = bufOf(p).atk > 0, dCell = bufOf(target).def > 0;
   const groups = [
-    { label: `Attack &middot; ${unitName(p)}${charge ? ' (charge +1)' : ''}${aCell ? ' (cell +1)' : ''}`, n: atkDiceFor(p, charge), sides: COMBAT_SIDES },
-    { label: `Defense &middot; ${unitName(target)}${dCell ? ' (cell +1)' : ''}`, n: defDiceFor(target), sides: COMBAT_SIDES, best: true },
+    { label: `Attack &middot; ${unitName(p)}${charge ? ' (charge +1)' : ''}${aCell ? ' <span class="cc cell-atk">(cell +1)</span>' : ''}`, n: atkDiceFor(p, charge), sides: COMBAT_SIDES },
+    { label: `Defense &middot; ${unitName(target)}${dCell ? ' <span class="cc cell-def">(cell +1)</span>' : ''}`, n: defDiceFor(target), sides: COMBAT_SIDES, best: true },
   ];
   rollDice(groups, ([atk, def]) => {
     bufOf(p).atk = 0; bufOf(target).def = 0;   // combat cells are used up by this fight
@@ -1206,13 +1214,14 @@ function renderBoard() {
     let inner = '';
     if (isCrown(r, c) && !p) inner += `<svg class="crownmark" viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>`;
     const cell = cellAt(r, c);
+    if (cell) cls.push('cellsq', 'cell-' + cell.type);
     if (cell && !p) { inner += `<span class="cell"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[cell.type].icon}</svg></span>`; label += `, power cell: ${CELLS[cell.type].name}`; }
     if (c === 0) inner += `<span class="lbl rank">${8 - r}</span>`;
     if (r === 7) inner += `<span class="lbl file">${FILES[c]}</span>`;
     if (p) {
       const held = Object.keys(CELLS).filter(k => bufOf(p)[k]);
       label += `, ${unitName(p)}, ${p.hp} of ${hpMax(p)} hit points` + (held.length ? `, holding ${held.map(k => CELLS[k].name).join(' and ')}` : '');
-      inner += `<div class="token ${p.owner}">${svg(p.type)}${held.length ? `<span class="buffs">${held.map(k => `<i><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}<div class="hp">${
+      inner += `<div class="token ${p.owner}">${svg(p.type)}${held.length ? `<span class="buffs">${held.map(k => `<i class="cell-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}<div class="hp">${
         Array.from({ length: hpMax(p) }, (_, i) => `<i class="${i < p.hp ? 'on' + (p.hp === 1 ? ' low' : '') : ''}"></i>`).join('')
       }</div></div>`;
     }
@@ -1352,7 +1361,7 @@ function renderRosters() {
       html += `<button type="button" class="unit${can ? ' can' : ''}${active ? ' active' : ''}${out ? ' out' : ''}" data-id="${p.id}" ${can ? '' : 'tabindex="-1"'}>
         <span class="mini token ${owner}">${svg(p.type)}</span>
         <span class="nm">${labelOf(p)}<span class="where">${where}</span></span>
-        <span class="st"><span>MOV <b${bufOf(p).mv ? ' class="up"' : ''}>${moveDiceFor(p)}</b></span><span>ATK <b${bufOf(p).atk ? ' class="up"' : ''}>${atkDiceFor(p)}</b></span><span>DEF <b${bufOf(p).def ? ' class="up"' : ''}>${defDiceFor(p)}</b></span><span class="hpv">HP <b>${Math.max(p.hp, 0)}</b>/${hpMax(p)}</span></span>
+        <span class="st"><span>MOV <b${bufOf(p).mv ? ' class="up cell-mv"' : ''}>${moveDiceFor(p)}</b></span><span>ATK <b${bufOf(p).atk ? ' class="up cell-atk"' : ''}>${atkDiceFor(p)}</b></span><span>DEF <b${bufOf(p).def ? ' class="up cell-def"' : ''}>${defDiceFor(p)}</b></span><span class="hpv">HP <b>${Math.max(p.hp, 0)}</b>/${hpMax(p)}</span></span>
       </button>`;
     }
     $('roster-' + owner).innerHTML = html;
