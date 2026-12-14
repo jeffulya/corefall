@@ -1,6 +1,6 @@
 // Offline support for Corefall. scripts/build-app.py bumps VERSION on every build,
 // so phones fetch the new game the next time they open it online.
-const VERSION = 'b75eff2db3';
+const VERSION = '8e0c3808b4';
 const CACHE = 'corefall-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
