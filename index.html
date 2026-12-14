@@ -230,6 +230,12 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   filter: drop-shadow(0 0 6px rgb(255, 214, 64)); animation: zap .55s steps(5) forwards; }
 @keyframes zap { 0% { transform: scale(.4) rotate(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15) rotate(70deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .token .stunb { animation: none; } }
+.sq .trap { position: absolute; inset: 22%; display: grid; place-items: center; border-radius: 50%; pointer-events: none;
+  border: 2px dashed rgba(var(--trap), .9); background: radial-gradient(circle, rgba(var(--trap), .28), rgba(var(--trap), .06) 70%); }
+.sq .trap svg { width: 62%; height: 62%; fill: none; stroke: rgb(var(--trap)); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(var(--trap))); }
+.sq.trap-stun { --trap: 255, 214, 64; } .sq.trap-stun .trap svg { fill: rgb(var(--trap)); stroke: none; }
+.sq.trap-dmg { --trap: 255, 84, 84; } .sq.trap-trapper { --trap: 255, 140, 40; }
+.sq.trapsq { box-shadow: inset 0 0 0 2px rgba(var(--trap), .55); }
 .token .buffs { position: absolute; top: -9%; right: -9%; display: flex; gap: 2px; }
 .token .buffs i { width: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); height: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); border-radius: 50%; background: #05050D; color: rgb(var(--cc)); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 8px rgba(var(--cc), .7); display: grid; place-items: center; }
 .token .buffs svg { width: 70%; height: 70%; margin: 0; fill: none; stroke: currentColor; stroke-width: 3; }
@@ -537,6 +543,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Pick your team:</b> choose your units from the 13 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
           <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
+          <li><b>Hidden traps:</b> each map hides traps (4 on Small, 6 on Medium, 9 on Large, 12 on Extra large), split between the two halves and never on back rows, the Core, barriers or pits. Nobody knows where they are. A unit that ends on one (by moving, teleporting, stepping away, a swap or being knocked back) sets it off. Half are <b>stun traps</b> (the unit can&rsquo;t move or attack on its side&rsquo;s next turn) and half are <b>damage traps</b> (1 damage, which can destroy it; the other side scores the points). Passing over a trap does nothing. A sprung trap stays on the board, now visible, and goes off again for the next unit that ends there.</li>
           <li><b>Pits:</b> pits are dark holes, also the same number in each half. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
           <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
           <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
@@ -606,10 +613,10 @@ const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper',
 const MAX_SAME = 2;
 // Map sizes. Barriers, pits and power cells grow with the board (about 3 barriers and 2 pits per half, and 3 cells, per 64 squares).
 const PRESETS = {
-  small:  { name: 'Small',       n: 8,  team: 4,  moves: 1, core: 2, win: 15, walls: 3, pits: 2, cells: 3, time: 'about 6 min' },
-  medium: { name: 'Medium',      n: 10, team: 6,  moves: 2, core: 2, win: 20, walls: 5, pits: 3, cells: 5, time: 'about 13 min' },
-  large:  { name: 'Large',       n: 12, team: 8,  moves: 2, core: 4, win: 25, walls: 7, pits: 5, cells: 7, time: 'about 21 min' },
-  xl:     { name: 'Extra large', n: 14, team: 10, moves: 3, core: 4, win: 30, walls: 9, pits: 6, cells: 9, time: 'about 28 min' },
+  small:  { name: 'Small',       n: 8,  team: 4,  moves: 1, core: 2, win: 15, walls: 3, pits: 2, cells: 3, traps: 4, time: 'about 6 min' },
+  medium: { name: 'Medium',      n: 10, team: 6,  moves: 2, core: 2, win: 20, walls: 5, pits: 3, cells: 5, traps: 6, time: 'about 13 min' },
+  large:  { name: 'Large',       n: 12, team: 8,  moves: 2, core: 4, win: 25, walls: 7, pits: 5, cells: 7, traps: 9, time: 'about 21 min' },
+  xl:     { name: 'Extra large', n: 14, team: 10, moves: 3, core: 4, win: 30, walls: 9, pits: 6, cells: 9, traps: 12, time: 'about 28 min' },
 };
 const P = () => PRESETS[S && S.size] || PRESETS.small;
 let N = 8;   // board width and height for the current game
@@ -742,6 +749,8 @@ const CELLS = {
 };
 const HELD = ['atk', 'def', 'mv', 'phase'];   // kinds a unit carries until used
 // outer squares: not the back rows, and not the Core or the ring of squares around it
+const TRAP_STUN = '<path d="M13.5 3 L6.5 13.5 H11.5 L10.5 21 L17.5 10.5 H12.5 Z"/>';
+const TRAP_DMG = '<path d="M4 20 L7 9 L10 20 M10 20 L12 5 L14 20 M14 20 L17 9 L20 20"/>';
 const isCellSquare = (r, c) => r >= 1 && r <= N - 2 && !(r >= coreLo() - 1 && r <= coreHi() + 1 && c >= coreLo() - 1 && c <= coreHi() + 1);
 const noBuf = () => ({ atk: 0, def: 0, mv: 0, phase: 0 });
 const bufOf = p => p.buf || (p.buf = noBuf());
@@ -751,7 +760,7 @@ let S;
 function fresh() {
   return { phase: 'draft', turn: 'white', pieces: [], draft: { white: [], black: [] }, placeId: null, guardUsed: { white: false, black: false }, walls: [], selected: null, roll: null,
            reach: null, targets: null, lastRoll: null, log: [], winner: null, winBy: null,
-           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [], size: 'small', pits: [], used: [], actsLeft: 1, turnNo: 0 };
+           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [], size: 'small', pits: [], traps: [], used: [], actsLeft: 1, turnNo: 0 };
 }
 
 const byId = id => S.pieces.find(p => p.id === id);
@@ -795,6 +804,75 @@ function makeTerrain() {
     if (seen.size === N * N - walls.length - pits.length) return { walls, pits };
   }
   return { walls: [], pits: [] };
+}
+// Hidden traps: the same number in each half (one extra at random if odd), never on back rows, the Core, barriers or pits.
+// Each is a stun trap or a damage trap at random. Nobody sees them until one springs; a sprung trap stays, now visible.
+function makeTraps() {
+  const want = P().traps || 0, half = N / 2, out = [], used = new Set();
+  const per = [Math.floor(want / 2), Math.floor(want / 2)];
+  if (want % 2) per[Math.random() < .5 ? 0 : 1]++;
+  [[1, half - 1], [half, N - 2]].forEach(([lo, hi], h) => {
+    let got = 0, tries = 0;
+    while (got < per[h] && tries++ < 2000) {
+      const r = lo + Math.floor(Math.random() * (hi - lo + 1)), c = Math.floor(Math.random() * N), k = r * N + c;
+      if (isCrown(r, c) || isWall(r, c) || isPit(r, c) || used.has(k)) continue;
+      used.add(k); out.push({ r, c, kind: Math.random() < .5 ? 'stun' : 'dmg', seen: false }); got++;
+    }
+  });
+  return out;
+}
+const trapAt = (r, c) => (S.traps || []).find(t => t.r === r && t.c === c);
+const vtrapAt = (r, c) => (S.vtraps || []).find(t => t.r === r && t.c === c);
+const knownTrapAt = (r, c) => { const t = trapAt(r, c); return (t && t.seen) || vtrapAt(r, c); };
+// A unit that ends on a trap (by moving, teleporting, stepping away, a swap or knockback) sets it off.
+// Returns null, or { kind, msg } after applying it. Damage can destroy the unit (the caller scores it).
+function springTrap(p) {
+  if (!p || p.hp <= 0 || !isPlaced(p)) return null;
+  const at = coord(p.r, p.c), v = vtrapAt(p.r, p.c);
+  if (v) {   // a Trapper's trap: 1 damage to anyone, then it is gone
+    S.vtraps = S.vtraps.filter(x => x !== v);
+    p.hp -= 1;
+    return { kind: 'dmg', msg: `${unitName(p)} steps on a ${cap(v.owner)} Trapper’s trap on ${at}: −1 hit point${p.hp <= 0 ? '' : ` (${p.hp}/${hpMax(p)})`}.` };
+  }
+  const t = trapAt(p.r, p.c);
+  if (!t) return null;
+  const first = !t.seen; t.seen = true;
+  const what = first ? 'a hidden trap' : 'the trap';
+  if (t.kind === 'dmg') { p.hp -= 1; return { kind: 'dmg', msg: `${unitName(p)} sets off ${what} on ${at}: a damage trap, −1 hit point${p.hp <= 0 ? '' : ` (${p.hp}/${hpMax(p)})`}.` }; }
+  stun(p);
+  return { kind: 'stun', msg: `${unitName(p)} sets off ${what} on ${at}: a stun trap. It can’t move on its next turn.` };
+}
+function trapFx(r, c, kind, delay, killed) {
+  if (fxOff()) return;
+  fxEl0([r, c], kind === 'stun' ? 'zap' : 'spark', delay);
+  combatFx(r, c, killed ? 'kill' : 'hit', killed ? 'KO' : kind === 'stun' ? 'TRAP' : '&minus;1', delay + 40);
+}
+// Points for each unit destroyed go to the other side. Returns true if that ended the game.
+function scoreFallen(list) {
+  for (const q of list) {
+    const scorer = other(q.owner);
+    S.points[scorer] += KILL_POINTS;
+    log(`${unitName(q)} is out. ${cap(scorer)} scores ${KILL_POINTS} points (${S.points[scorer]}/${winPoints()}).`, q.owner);
+    q.r = null; q.c = null; q.buf = noBuf();
+  }
+  const me = S.turn, wiped = side => !S.pieces.some(q => q.owner === side && q.hp > 0);
+  if (wiped(other(me))) gameOver(me, 'elimination');
+  else if (wiped(me)) gameOver(other(me), 'elimination');
+  else if (S.points[me] >= winPoints()) gameOver(me, 'points');
+  else if (S.points[other(me)] >= winPoints()) gameOver(other(me), 'points');
+  return S.phase === 'over';
+}
+// After a unit lands by its own move: spring any trap. Returns true if the unit's action is over (destroyed).
+function landTrap(p) {
+  const r = p.r, c = p.c, m = springTrap(p);
+  if (!m) return false;
+  log(m.msg, p.owner);
+  const dead = p.hp <= 0;
+  trapFx(r, c, m.kind, 60, dead);
+  if (!dead) return false;
+  if (!fxOff()) shatter(r, c, p.type, p.owner, 120);
+  if (!scoreFallen([p])) finishAction();
+  return true;
 }
 function log(msg, who) { S.log.unshift({ msg, who: who || '' }); }
 
@@ -1085,6 +1163,7 @@ function doMove(r, c) {
   else
     log(`${unitName(p)} rolled ${S.roll}, moved ${from} → ${to}.${charge}`, p.owner);
   S.reach = null;
+  if (landTrap(p)) return;
   if (pickUpCell(p) === 'tele') { startTeleport(p, 'attack'); return; }
   afterLanding(p);
 }
@@ -1104,6 +1183,7 @@ function doTeleport(r, c) {
   const p = byId(S.selected), from = coord(p.r, p.c);
   p.r = r; p.c = c; S.reach = null;
   log(`${unitName(p)} teleported ${from} → ${coord(r, c)}.`, p.owner);
+  if (landTrap(p)) return;
   if (S.teleNext === 'attack') afterLanding(p); else finishAction();
 }
 // Raider: after attacking at the end of a move, it may step 1 square away (or stay).
@@ -1121,6 +1201,7 @@ function doRaidStep(r, c) {
   const from = coord(p.r, p.c);
   p.r = r; p.c = c;
   log(`${unitName(p)} steps away, ${from} → ${coord(r, c)}.`, p.owner);
+  if (landTrap(p)) return;
   if (pickUpCell(p) === 'tele') { startTeleport(p, 'end'); return; }
   finishAction();
 }
@@ -1188,6 +1269,13 @@ function doAttack(target) {
       }
       target.hp -= dmg;
     }
+    // a knockback or a swap can land a unit on a trap
+    const trapHits = [];
+    if (hit && knock && (knock.to || knock.swap)) for (const q of knock.swap ? [target, p] : [target]) {
+      const m = springTrap(q);
+      if (m) { trapHits.push({ at: [q.r, q.c], kind: m.kind, msg: m.msg, killed: q.hp <= 0 }); if (q === p && p.hp <= 0) fallen.push(p); }
+    }
+    plan.traps = trapHits;
     const killed = target.hp <= 0;
     if (killed) fallen.push(target);
     const stunned = TYPES[p.type].stun && !killed;   // the Engineer stuns whether or not it hits
@@ -1203,20 +1291,11 @@ function doAttack(target) {
     else if (knock && knock.slam) msg += `Hit, slammed into ${knock.slam} for ${dmg} damage.`;
     else msg += dmg > 1 ? `Hit for ${dmg} damage.` : 'Hit.';
     if (stunned) msg += ` ${unitName(target)} is stunned and can’t move on its next turn.`;
+    for (const x of trapHits) msg += ' ' + x.msg;
     if (blastLog.length) msg += ' Blast: ' + blastLog.map(x => `${x.name} ${x.hit ? 'hit' : 'blocked'}`).join(', ') + '.';
     log(msg, p.owner);
-    // Points for each unit destroyed go to the other side, even when a blast takes out a friend.
-    for (const q of fallen) {
-      const scorer = other(q.owner);
-      S.points[scorer] += KILL_POINTS;
-      log(`${unitName(q)} is out. ${cap(scorer)} scores ${KILL_POINTS} points (${S.points[scorer]}/${winPoints()}).`, q.owner);
-      q.r = null; q.c = null; q.buf = noBuf();
-    }
-    const wiped = side => !S.pieces.some(q => q.owner === side && q.hp > 0);
-    if (wiped(other(p.owner))) gameOver(p.owner, 'elimination');
-    else if (wiped(p.owner)) gameOver(other(p.owner), 'elimination');
-    else if (S.points[p.owner] >= winPoints()) gameOver(p.owner, 'points');
-    else if (S.points[other(p.owner)] >= winPoints()) gameOver(other(p.owner), 'points');
+    // Points for each unit destroyed go to the other side, even when a blast or a trap takes out a friend.
+    if (scoreFallen(fallen)) {}
     else if (TYPES[p.type].raid && !S.pinned && p.hp > 0) startRaid(p);
     else finishAction();
     render();
@@ -1271,6 +1350,7 @@ function newGame(mode) {
   S.terrain = 1 + Math.floor(Math.random() * 2147483000);
   drawTerrain(S.terrain);
   Object.assign(S, makeTerrain());
+  S.traps = makeTraps();
   for (let i = 0; i < P().cells; i++) spawnCell();
   log((mode === 'cpu' ? `New game against the computer. You are ${cap('white')}; the computer is ${cap('black')}.` : 'New game for two players.') +
     ` ${P().name} map: ${N}×${N}, teams of ${P().team}, ${P().moves === 1 ? '1 move' : P().moves + ' moves'} a turn, first to ${P().win} points.`);
@@ -1318,6 +1398,8 @@ function attackValue(p, t, moved) {
   let v = ph * (kill ? 7 : 2.5 * d);
   if (T.swap && !kill && isCrown(t.r, t.c)) v += ph * 1.5;   // pulling an enemy off the Core
   if (T.stun) v += (1 - (kill ? ph : 0)) * 1.1;              // the stun lands even on a miss
+  if (!kill && !slam && !T.swap) { const nr = t.r + Math.sign(t.r - p.r), nc = t.c + Math.sign(t.c - p.c);
+    if (onBoard(nr, nc) && knownTrapAt(nr, nc)) v += ph * 1.6; }          // knock it onto a trap it can see
   // the Bombard's blast: count enemies it would catch, and subtract friends
   for (const q of blastVictims(p, t)) {
     const pq = HIT[a + ',' + Math.min(defDiceFor(q), 3)] * (q.hp <= 1 ? 7 : 2.5);
@@ -1345,6 +1427,7 @@ function spotValue(p, r, c, moved) {
     if (p.type === 'guard' || p.type === 'tank') v += 0.6;   // tough units make the best Core holders
   }
   v -= 0.35 * crownDist(r, c);
+  if (knownTrapAt(r, c)) v -= p.hp <= 1 && (vtrapAt(r, c) || trapAt(r, c).kind === 'dmg') ? 8 : 2.2;   // a trap it knows about
   // power cells are worth a detour, especially a kind the unit doesn't already hold
   const cell = cellAt(r, c);
   if (cell) v += cellValue(p, cell.type);
@@ -1521,6 +1604,9 @@ function renderBoard() {
     if (S.phase === 'attack' && p && S.targets.includes(p.id)) { cls.push('target', human ? 'clickable' : ''); label += ', attack'; }
     let inner = '';
     if (isCrown(r, c) && !p) inner += `<svg class="crownmark" viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>`;
+    const tr = trapAt(r, c), vt = vtrapAt(r, c), shown = vt ? 'trapper' : tr && tr.seen ? tr.kind : null;
+    if (shown) { cls.push('trapsq', 'trap-' + shown); label += shown === 'trapper' ? `, ${cap(vt.owner)} Trapper trap` : shown === 'stun' ? ', stun trap' : ', damage trap'; }
+    if (shown && !p) inner += `<span class="trap" aria-hidden="true"><svg viewBox="0 0 24 24">${shown === 'stun' ? TRAP_STUN : TRAP_DMG}</svg></span>`;
     const cell = cellAt(r, c);
     if (cell) cls.push('cellsq', 'cell-' + cell.type);
     if (cell && !p) { inner += `<span class="cell"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[cell.type].icon}</svg></span>`; label += `, power cell: ${CELLS[cell.type].name}`; }
@@ -1661,6 +1747,7 @@ function runAttack(plan) {
     }
     combatFx(tgt.from[0], tgt.from[1], tgt.killed ? 'kill' : 'hit', tgt.killed ? 'KO' : '&minus;' + tgt.dmg, hitAt);
   }
+  for (const x of plan.traps || []) trapFx(x.at[0], x.at[1], x.kind, hitAt + 260, false);
   if (tgt.stun) { fxEl0(tgt.from[0] === tgt.to[0] && tgt.from[1] === tgt.to[1] ? tgt.from : tgt.to, 'zap', hitAt + 120); }
   // the Bombard's blast: rings on every square around the target, and each unit caught reacts
   if (plan.shot === 'shell') {
@@ -1832,6 +1919,8 @@ function start(data) {
   if (S.placeType && !S.placeId) S.placeId = S.turn + '-' + S.placeType;   // games saved before power cells (they keep 3 units each)
   if (!S.size) S.size = 'small';   // games saved before map sizes
   if (!S.pits) S.pits = [];
+  if (!S.traps) S.traps = [];
+  if (!S.vtraps) S.vtraps = [];
   if (!S.used) S.used = [];
   if (!S.actsLeft) S.actsLeft = 1;
   if (!S.turnNo) S.turnNo = 0;
