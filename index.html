@@ -219,6 +219,17 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   animation: cellpulse 2.2s ease-in-out infinite; }
 .sq .cell svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes cellpulse { 50% { box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 24px rgba(var(--cc), .85); } }
+.token.stunned > svg { opacity: .55; }
+.token.stunned { box-shadow: 0 0 0 2px rgba(255, 214, 64, .85), 0 0 14px rgba(255, 214, 64, .55) !important; }
+.token .stunb { position: absolute; top: -10%; left: -10%; width: max(calc(15px * var(--bs, 1)), calc(3.4cqw * var(--bs, 1))); aspect-ratio: 1; border-radius: 50%;
+  background: #05050D; box-shadow: 0 0 0 1.5px rgb(255, 214, 64), 0 0 8px rgba(255, 214, 64, .8); display: grid; place-items: center; animation: stunblink 1.4s ease-in-out infinite; }
+.token .stunb svg { width: 72%; height: 72%; margin: 0; fill: rgb(255, 214, 64); stroke: none; }
+@keyframes stunblink { 50% { box-shadow: 0 0 0 1.5px rgb(255, 214, 64), 0 0 16px rgb(255, 214, 64); } }
+.fx2.zap::before { content: ""; position: absolute; inset: 0; background: rgb(255, 226, 90);
+  clip-path: polygon(50% 0, 56% 30%, 78% 8%, 66% 38%, 100% 30%, 70% 52%, 96% 74%, 64% 64%, 70% 100%, 50% 70%, 30% 100%, 36% 64%, 4% 74%, 30% 52%, 0 30%, 34% 38%, 22% 8%, 44% 30%);
+  filter: drop-shadow(0 0 6px rgb(255, 214, 64)); animation: zap .55s steps(5) forwards; }
+@keyframes zap { 0% { transform: scale(.4) rotate(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15) rotate(70deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .token .stunb { animation: none; } }
 .token .buffs { position: absolute; top: -9%; right: -9%; display: flex; gap: 2px; }
 .token .buffs i { width: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); height: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); border-radius: 50%; background: #05050D; color: rgb(var(--cc)); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 8px rgba(var(--cc), .7); display: grid; place-items: center; }
 .token .buffs svg { width: 70%; height: 70%; margin: 0; fill: none; stroke: currentColor; stroke-width: 3; }
@@ -523,7 +534,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       </tbody>
     </table>
     <ul class="rules-list">
-          <li><b>Pick your team:</b> choose your units from the 12 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
+          <li><b>Pick your team:</b> choose your units from the 13 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
           <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
           <li><b>Pits:</b> pits are dark holes, also the same number in each half. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
@@ -541,6 +552,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Sniper</b> (Move 1, Attack 2, Defense 1, <b>2 hit points</b>): attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A Sniper hit does <b>2 damage</b> (plus knockback as usual).</li>
           <li><b>Archer</b> (Move 1, Attack 1, Defense 1): attacks an enemy beside it, or 2 squares away in a straight line. It <b>shoots over barriers</b> and pits, but not over a unit.</li>
           <li><b>Grappler</b> (Move 1, Attack 2, Defense 1, <b>4 hit points</b>): when it hits and the target survives, there is no knockback; instead the two <b>swap places</b>. Good for pulling an enemy off the Core.</li>
+          <li><b>Engineer</b> (Move 1, Attack 1, Defense 1): every unit it attacks is <b>stunned</b>, whether the attack hits or is blocked (a hit also does damage and knockback as usual). A stunned unit can&rsquo;t move or attack on its side&rsquo;s next turn; it is marked with a yellow lightning badge. A stunned unit standing on the Core still counts there.</li>
           <li><b>Bombard</b> (Move 1, Attack 2, Defense 1): its blast also hits the squares straight beside the target (not the Bombard&rsquo;s own square), <b>friends included</b>. Everyone in the blast rolls their own defense against the same attack total. A blast hit does 1 damage with no knockback. If the blast destroys one of your own units, the other side scores the 2 points.</li>
           <li><b>Hopper</b> (Move 1, Attack 2, Defense 1): can move over other units and pits, counting them as squares, but must end on an empty square. It can&rsquo;t cross barriers. If no empty square fits its roll (say it rolls 1 while boxed in by units), it stays put and the move is used up.</li>
           <li><b>Raider</b> (Move 1, Attack 2, Defense 1): after it attacks at the end of a move, it may step 1 square away (or stay put).</li>
@@ -584,12 +596,13 @@ const TYPES = {
   tank:    { name: 'Tank',    move: 1, atk: 1, def: 1, hp: 5, icon: '<rect x="4" y="7" width="16" height="10" rx="2"/>' },
   sniper:  { name: 'Sniper',  move: 1, atk: 2, def: 1, hp: 2, dmg: 2, near: false, far: true, farBlock: 'wu', icon: '<circle cx="12" cy="12" r="7"/>' },
   archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, far: true, farBlock: 'u', icon: '<path d="M6 4 C14 8 14 16 6 20 M6 4 V20 M4 12 H20"/>' },
+  engineer:{ name: 'Engineer', move: 1, atk: 1, def: 1, stun: true, icon: '<path d="M13 3 L6 13 H11 L10 21 L18 10 H13 Z"/>' },
   grappler:{ name: 'Grappler', move: 1, atk: 2, def: 1, hp: 4, swap: true, icon: '<path d="M5 9 H17 L14 6 M19 15 H7 L10 18"/>' },
   bombard: { name: 'Bombard', move: 1, atk: 2, def: 1, splash: true, icon: '<circle cx="12" cy="12" r="5"/>' },
   hopper:  { name: 'Hopper',  move: 1, atk: 2, def: 1, hop: true, icon: '<path d="M4 18 C8 6 16 6 20 18"/>' },
   raider:  { name: 'Raider',  move: 1, atk: 2, def: 1, raid: true, icon: '<path d="M5 19 L19 5 M19 5 H12 M19 5 V12"/>' },
 };
-const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper', 'archer', 'grappler', 'bombard', 'hopper', 'raider'];
+const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper', 'archer', 'grappler', 'engineer', 'bombard', 'hopper', 'raider'];
 const MAX_SAME = 2;
 // Map sizes. Barriers, pits and power cells grow with the board (about 3 barriers and 2 pits per half, and 3 cells, per 64 squares).
 const PRESETS = {
@@ -602,14 +615,14 @@ const P = () => PRESETS[S && S.size] || PRESETS.small;
 let N = 8;   // board width and height for the current game
 const teamSize = () => P().team, winPoints = () => P().win;
 const onBoard = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
-const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Swaps places on a hit',
+const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Swaps places on a hit', engineer: 'Stuns what it attacks',
   bombard: 'Blast hits around target', hopper: 'Jumps units and pits', raider: 'Hits, then steps away' };
 // Strong, varied teams from the playtests; the computer picks one of these at random.
 const CPU_TEAMS = [['scout','scout','shade','sniper'], ['shade','tank','tank','sniper'], ['striker','scout','shade','shade'], ['scout','scout','lancer','shade'],
   ['lancer','shade','shade','tank'], ['striker','shade','shade','tank'], ['striker','striker','lancer','tank'], ['scout','scout','shade','tank'], ['scout','scout','lancer','lancer'],
-  ['scout','scout','bombard','shade'], ['striker','hopper','raider','shade'], ['scout','archer','grappler','shade'], ['striker','scout','archer','sniper'], ['scout','bombard','hopper','tank'], ['raider','raider','scout','shade']];
+  ['scout','scout','bombard','shade'], ['striker','hopper','raider','shade'], ['scout','archer','grappler','shade'], ['striker','scout','engineer','shade'], ['striker','scout','archer','sniper'], ['scout','bombard','hopper','tank'], ['raider','raider','scout','shade']];
 // Bigger teams start from one of the teams above and fill up from the stronger types.
-const CPU_FILL = ['scout', 'shade', 'striker', 'lancer', 'tank', 'bombard', 'hopper', 'raider', 'sniper', 'archer', 'grappler'];
+const CPU_FILL = ['scout', 'shade', 'striker', 'lancer', 'tank', 'bombard', 'hopper', 'raider', 'sniper', 'archer', 'grappler', 'engineer'];
 function cpuTeam() {
   const t = CPU_TEAMS[Math.floor(Math.random() * CPU_TEAMS.length)].slice();
   for (let i = 0; t.length < teamSize() && i < 500; i++) { const k = CPU_FILL[Math.floor(Math.random() * CPU_FILL.length)]; if (countOf(t, k) < MAX_SAME) t.push(k); }
@@ -703,6 +716,7 @@ const HOLO_ICONS = {
   tank:    '<path d="M4 8.5 L8.5 4 H15.5 L20 8.5 V15.5 L15.5 20 H8.5 L4 15.5 Z"/><path d="M8 12 H16 M12 8 V16"/>',
   sniper:  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5 V6 M12 18 V22.5 M1.5 12 H6 M18 12 H22.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
   archer:  '<path d="M7 3 C15.5 6.5 15.5 17.5 7 21"/><path d="M7 3 V21" stroke-dasharray="2 2"/><path d="M3.5 12 H20.5 M17 8.8 L20.5 12 L17 15.2"/>',
+  engineer:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M13.2 5.5 L8.2 12.6 H12 L10.8 18.5 L15.8 11.2 H12 Z"/>',
   grappler:'<path d="M4 8.5 H17.5 M14 5 L17.5 8.5 L14 12"/><path d="M20 15.5 H6.5 M10 12 L6.5 15.5 L10 19"/>',
   bombard: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5 V6.2 M12 17.8 V21.5 M2.5 12 H6.2 M17.8 12 H21.5"/><path d="M5.6 5.6 L7.6 7.6 M18.4 5.6 L16.4 7.6 M5.6 18.4 L7.6 16.4 M18.4 18.4 L16.4 16.4"/>',
   hopper:  '<path d="M3 19 H8 M16 19 H21"/><path d="M5 15 C7 4.5 17 4.5 19 15"/><path d="M15.6 12.4 L19 15 L20.6 11"/><rect x="10" y="16" width="4" height="4" rx=".6"/>',
@@ -737,7 +751,7 @@ let S;
 function fresh() {
   return { phase: 'draft', turn: 'white', pieces: [], draft: { white: [], black: [] }, placeId: null, guardUsed: { white: false, black: false }, walls: [], selected: null, roll: null,
            reach: null, targets: null, lastRoll: null, log: [], winner: null, winBy: null,
-           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [], size: 'small', pits: [], used: [], actsLeft: 1 };
+           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [], size: 'small', pits: [], used: [], actsLeft: 1, turnNo: 0 };
 }
 
 const byId = id => S.pieces.find(p => p.id === id);
@@ -793,11 +807,15 @@ const passFlags = p => ({ units: !!TYPES[p.type].hop, walls: bufOf(p).phase > 0,
 const plainMover = f => !f.units && !f.walls && !f.pits;
 const canPass = (f, r, c) => onBoard(r, c) && (!isWall(r, c) || f.walls) && (!isPit(r, c) || f.pits) && (!pieceAt(r, c) || f.units);
 const notUsed = p => !(S.used || []).includes(p.id);   // each move in a turn uses a different unit
-const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) &&
+// Stun (from the Engineer): the unit sits out its side's next turn. S.turnNo counts turns; stunUntil is the turn it misses.
+const isStunned = p => p.stunUntil !== undefined && p.stunUntil === (S.turnNo || 0);
+const stunPending = p => p.stunUntil !== undefined && p.stunUntil >= (S.turnNo || 0);
+function stun(p) { p.stunUntil = (S.turnNo || 0) + (p.owner === S.turn ? 2 : 1); }
+const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) && !isStunned(p) &&
   (plainMover(passFlags(p)) ? openNeighbors(p.r, p.c, p).length > 0 : walkAll(p, 4).longest > 0);
 const anyCanMove = owner => S.pieces.some(p => p.owner === owner && canMove(p));
 // When none of a player's units can move at the start of the turn, a pinned unit with an enemy in range may attack from where it stands.
-const canAttackPinned = p => p.hp > 0 && isPlaced(p) && !(S.used || []).length && !anyCanMove(p.owner) && adjacentEnemies(p).length > 0;
+const canAttackPinned = p => p.hp > 0 && isPlaced(p) && !isStunned(p) && !(S.used || []).length && !anyCanMove(p.owner) && adjacentEnemies(p).length > 0;
 // Can this unit be chosen during the "choose a unit" step?
 const choosable = p => p.owner === S.turn && (canMove(p) || canAttackPinned(p));
 
@@ -936,13 +954,14 @@ function renderDice() {
       ];
       const def = `${cap(other(lr.who))} ${TYPES[lr.defender].name}`;
       const pts = lr.killed ? ` ${cap(lr.who)} scores ${KILL_POINTS} points.` : '';
-      if (!lr.hit) verdict = `<div class="verdict block">Blocked. The attack total must beat the defender&rsquo;s best die; ties go to the defender.</div>`;
+      const stunNote = lr.stun ? ` ${def} is <b>stunned</b>: it can&rsquo;t move on its next turn.` : '';
+      if (!lr.hit) verdict = `<div class="verdict block">Blocked. The attack total must beat the defender&rsquo;s best die; ties go to the defender.${stunNote}</div>`;
       else if (lr.killed) verdict = `<div class="verdict hit">Hit. ${def} is out.${pts}</div>`;
-      else if (lr.knock && lr.knock.swap) verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point and swaps places with the Grappler.</div>`;
-      else if (lr.knock && lr.knock.to) verdict = `<div class="verdict hit">Hit. ${def} loses ${(lr.dmg || 1) === 1 ? '1 hit point' : lr.dmg + ' hit points'} and is knocked back to ${lr.knock.to}.</div>`;
-      else if (lr.knock && lr.knock.pit) verdict = `<div class="verdict hit">Hit. ${def} is knocked into a pit and loses ${lr.dmg} hit points.</div>`;
-      else if (lr.knock && lr.knock.slam) verdict = `<div class="verdict hit">Hit. ${def} slams into ${lr.knock.slam} and loses ${lr.dmg} hit points.</div>`;
-      else verdict = `<div class="verdict hit">Hit. ${def} loses ${(lr.dmg || 1) === 1 ? '1 hit point' : lr.dmg + ' hit points'}.</div>`;
+      else if (lr.knock && lr.knock.swap) verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point and swaps places with the Grappler.${stunNote}</div>`;
+      else if (lr.knock && lr.knock.to) verdict = `<div class="verdict hit">Hit. ${def} loses ${(lr.dmg || 1) === 1 ? '1 hit point' : lr.dmg + ' hit points'} and is knocked back to ${lr.knock.to}.${stunNote}</div>`;
+      else if (lr.knock && lr.knock.pit) verdict = `<div class="verdict hit">Hit. ${def} is knocked into a pit and loses ${lr.dmg} hit points.${stunNote}</div>`;
+      else if (lr.knock && lr.knock.slam) verdict = `<div class="verdict hit">Hit. ${def} slams into ${lr.knock.slam} and loses ${lr.dmg} hit points.${stunNote}</div>`;
+      else verdict = `<div class="verdict hit">Hit. ${def} loses ${(lr.dmg || 1) === 1 ? '1 hit point' : lr.dmg + ' hit points'}.${stunNote}</div>`;
     }
   }
   if (!groups) { el.innerHTML = ''; return; }
@@ -1171,9 +1190,11 @@ function doAttack(target) {
     }
     const killed = target.hp <= 0;
     if (killed) fallen.push(target);
-    Object.assign(plan.tgt, { hit, killed, dmg, knock, to: [target.r, target.c] });
+    const stunned = TYPES[p.type].stun && !killed;   // the Engineer stuns whether or not it hits
+    if (stunned) stun(target);
+    Object.assign(plan.tgt, { hit, killed, dmg, knock, stun: stunned, to: [target.r, target.c] });
     plan.att.to = [p.r, p.c];
-    S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell, blast: blastLog };
+    S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell, blast: blastLog, stun: stunned };
     let msg = `${unitName(p)} attacked ${unitName(target)}: ${aTotal} vs best ${dBest}. `;
     if (!hit) msg += 'Blocked.';
     else if (knock && knock.swap) msg += `Hit, and the two swap places (${unitName(target)} is pulled to ${knock.swap}).`;
@@ -1181,6 +1202,7 @@ function doAttack(target) {
     else if (knock && knock.pit) msg += `Hit, knocked into a pit for ${dmg} damage.`;
     else if (knock && knock.slam) msg += `Hit, slammed into ${knock.slam} for ${dmg} damage.`;
     else msg += dmg > 1 ? `Hit for ${dmg} damage.` : 'Hit.';
+    if (stunned) msg += ` ${unitName(target)} is stunned and can’t move on its next turn.`;
     if (blastLog.length) msg += ' Blast: ' + blastLog.map(x => `${x.name} ${x.hit ? 'hit' : 'blocked'}`).join(', ') + '.';
     log(msg, p.owner);
     // Points for each unit destroyed go to the other side, even when a blast takes out a friend.
@@ -1216,7 +1238,7 @@ function endTurn() {
     log(`${cap(me)} holds the Core: +1 point (${S.points[me]}/${winPoints()}).`, me);
     if (S.points[me] >= winPoints()) { gameOver(me, 'points'); return; }
   }
-  S.turn = other(S.turn);
+  S.turn = other(S.turn); S.turnNo = (S.turnNo || 0) + 1;
   S.phase = 'select'; S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
   S.used = []; S.actsLeft = P().moves;
 }
@@ -1295,6 +1317,7 @@ function attackValue(p, t, moved) {
   const kill = t.hp <= d || (t.hp === d + 1 && slam) || (t.hp === d + 2 && slam === 'pit');
   let v = ph * (kill ? 7 : 2.5 * d);
   if (T.swap && !kill && isCrown(t.r, t.c)) v += ph * 1.5;   // pulling an enemy off the Core
+  if (T.stun) v += (1 - (kill ? ph : 0)) * 1.1;              // the stun lands even on a miss
   // the Bombard's blast: count enemies it would catch, and subtract friends
   for (const q of blastVictims(p, t)) {
     const pq = HIT[a + ',' + Math.min(defDiceFor(q), 3)] * (q.hp <= 1 ? 7 : 2.5);
@@ -1506,7 +1529,8 @@ function renderBoard() {
     if (p) {
       const held = HELD.filter(k => bufOf(p)[k]);
       label += `, ${unitName(p)}, ${p.hp} of ${hpMax(p)} hit points` + (held.length ? `, holding ${held.map(k => CELLS[k].name).join(' and ')}` : '');
-      inner += `<div class="token ${p.owner}">${svg(p.type)}${held.length ? `<span class="buffs">${held.map(k => `<i class="cell-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}<div class="hp">${
+      if (stunPending(p)) label += isStunned(p) ? ', stunned this turn' : ', stunned for its next turn';
+      inner += `<div class="token ${p.owner}${stunPending(p) ? ' stunned' : ''}">${stunPending(p) ? '<span class="stunb" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13.5 3 L6.5 13.5 H11.5 L10.5 21 L17.5 10.5 H12.5 Z"/></svg></span>' : ''}${svg(p.type)}${held.length ? `<span class="buffs">${held.map(k => `<i class="cell-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}<div class="hp">${
         Array.from({ length: hpMax(p) }, (_, i) => `<i class="${i < p.hp ? 'on' + (p.hp === 1 ? ' low' : '') : ''}"></i>`).join('')
       }</div></div>`;
     }
@@ -1637,6 +1661,7 @@ function runAttack(plan) {
     }
     combatFx(tgt.from[0], tgt.from[1], tgt.killed ? 'kill' : 'hit', tgt.killed ? 'KO' : '&minus;' + tgt.dmg, hitAt);
   }
+  if (tgt.stun) { fxEl0(tgt.from[0] === tgt.to[0] && tgt.from[1] === tgt.to[1] ? tgt.from : tgt.to, 'zap', hitAt + 120); }
   // the Bombard's blast: rings on every square around the target, and each unit caught reacts
   if (plan.shot === 'shell') {
     fxEl0(tgt.from, 'boom', hitAt);
@@ -1721,7 +1746,7 @@ function renderPanel() {
       const blocked = S.pieces.some(p => p.owner === S.turn && p.hp > 0 && !canMove(p));
       const more = P().moves > 1 && S.used.length ? ` You have ${S.actsLeft} more ${S.actsLeft === 1 ? 'move' : 'moves'} this turn, each with a unit that hasn&rsquo;t moved yet.` : '';
       prompt = (S.used.length ? 'Choose another unit to move.' : 'Click one of your units on the board to choose which one moves this turn.') + more +
-        (blocked ? ' Units with no open square beside them (or that already moved this turn) can&rsquo;t be chosen.' : '');
+        (blocked ? ' Units with no open square beside them, stunned units, and units that already moved this turn can&rsquo;t be chosen.' : '');
       btns = `<button class="btn primary" type="button" disabled>Roll to move</button>`;
     }
   } else if (S.phase === 'move') {
@@ -1773,7 +1798,7 @@ function renderRosters() {
         ((S.phase === 'place' && !isPlaced(p)) || (S.phase === 'select' && choosable(p)));
       const active = (S.phase === 'place' && p.owner === S.turn && S.placeId === p.id) || S.selected === p.id;
       const where = out ? 'out' : !isPlaced(p) ? 'not placed'
-        : coord(p.r, p.c) + (S.phase === 'select' && p.owner === S.turn && !notUsed(p) ? ' &middot; moved' : S.phase === 'select' && !canMove(p) ? ' &middot; blocked' : firstGuardMove(p) ? ' &middot; 2 dice first move' : '');
+        : coord(p.r, p.c) + (isStunned(p) ? ' &middot; stunned' : stunPending(p) ? ' &middot; stunned next turn' : S.phase === 'select' && p.owner === S.turn && !notUsed(p) ? ' &middot; moved' : S.phase === 'select' && !canMove(p) ? ' &middot; blocked' : firstGuardMove(p) ? ' &middot; 2 dice first move' : '');
       html += `<button type="button" class="unit${can ? ' can' : ''}${active ? ' active' : ''}${out ? ' out' : ''}" data-id="${p.id}" ${can ? '' : 'tabindex="-1"'}>
         <span class="mini token ${owner}">${svg(p.type)}</span>
         <span class="nm">${labelOf(p)}<span class="where">${where}</span></span>
@@ -1809,6 +1834,7 @@ function start(data) {
   if (!S.pits) S.pits = [];
   if (!S.used) S.used = [];
   if (!S.actsLeft) S.actsLeft = 1;
+  if (!S.turnNo) S.turnNo = 0;
   N = P().n;
   if (!S.terrain) S.terrain = 1 + Math.floor(Math.random() * 2147483000);
   drawTerrain(S.terrain);
