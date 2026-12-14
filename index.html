@@ -103,6 +103,9 @@ LAYOUT: board left as the hero, side panel right; stacks below 860px.
 :root[data-skin="holo"] .sq.wall, :root[data-skin="holo"] .sq.wall.dark {
   background: repeating-linear-gradient(45deg, rgba(150, 160, 220, .38) 0 3px, rgba(10, 12, 34, .85) 3px 9px);
   box-shadow: inset 0 0 0 1.5px rgba(170, 180, 240, .75), inset 0 0 14px rgba(0, 0, 0, .6); }
+:root[data-skin="holo"] .sq.pit, :root[data-skin="holo"] .sq.pit.dark {
+  background: radial-gradient(circle at 50% 50%, #000 0 34%, rgba(2, 2, 10, .95) 52%, rgba(70, 80, 150, .55) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(150, 160, 235, .6), inset 0 0 0 4px rgba(0, 0, 0, .55), inset 0 0 12px 5px #000; }
 :root[data-skin="holo"] .sq.clickable:hover { background: rgba(80, 110, 220, .42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .55); }
 :root[data-skin="holo"] .sq.crown {
   background: repeating-linear-gradient(45deg, rgba(255, 180, 58, .2) 0 5px, transparent 5px 11px), rgba(40, 28, 40, .55);
@@ -182,14 +185,14 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   30%, 50%, 70% { transform: translate(-5px, -1px); } 40%, 60% { transform: translate(5px, 1px); }
 }
 .board {
-  position: relative; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  position: relative; display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); grid-template-rows: repeat(var(--n, 8), 1fr);
   gap: 2px; padding: 2px; width: 100%; height: 100%; background: var(--grout); border-radius: var(--radius);
   transform-style: preserve-3d; container-type: inline-size;
   pointer-events: none;   /* only the squares take clicks; the board surface sits in the same 3D plane and would steal them */
 }
 .table { position: relative; width: 100%; aspect-ratio: 1; transform: rotateX(var(--tilt)); transform-origin: 50% 100%; transform-style: preserve-3d; }
 .fxlayer {
-  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr);
+  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n, 8), 1fr); grid-template-rows: repeat(var(--n, 8), 1fr);
   gap: 2px; padding: 2px; pointer-events: none; transform-style: preserve-3d; container-type: inline-size;
 }
 .board::after {
@@ -201,12 +204,13 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   display: grid; place-items: center; cursor: default; transform-style: preserve-3d;
   pointer-events: auto; transform: translateZ(.5px);
 }
-.sq .lbl { position: absolute; font-family: var(--f-mono); font-size: max(9px, 1.6cqw); color: var(--ink); opacity: .45; pointer-events: none; line-height: 1; }
+.sq .lbl { position: absolute; font-family: var(--f-mono); font-size: max(7px, calc(1.6cqw * var(--bs, 1))); color: var(--ink); opacity: .45; pointer-events: none; line-height: 1; }
 .sq .lbl.rank { top: 5%; left: 6%; }
 .sq .lbl.file { bottom: 5%; right: 7%; }
 /* Power cells are color-coded the same way everywhere: attack red, defense blue, movement green.
    --cc is the cell's color; the whole square gets a soft tint and a slow breathing glow. */
 .cell-atk { --cc: 255, 84, 104; } .cell-def { --cc: 77, 163, 255; } .cell-mv { --cc: 61, 255, 160; }
+.cell-phase { --cc: 186, 120, 255; } .cell-tele { --cc: 255, 204, 64; } .cell-heal { --cc: 255, 112, 196; }
 :root[data-skin="holo"] .sq.cellsq { background: radial-gradient(circle at 50% 50%, rgba(var(--cc), .30), rgba(var(--cc), .08) 72%);
   box-shadow: inset 0 0 0 1.5px rgba(var(--cc), .55), inset 0 0 18px rgba(var(--cc), .28); animation: sqglow 2.6s ease-in-out infinite; }
 @keyframes sqglow { 50% { box-shadow: inset 0 0 0 1.5px rgba(var(--cc), .8), inset 0 0 26px rgba(var(--cc), .45); } }
@@ -216,7 +220,7 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .sq .cell svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes cellpulse { 50% { box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 24px rgba(var(--cc), .85); } }
 .token .buffs { position: absolute; top: -9%; right: -9%; display: flex; gap: 2px; }
-.token .buffs i { width: max(14px, 3.2cqw); height: max(14px, 3.2cqw); border-radius: 50%; background: #05050D; color: rgb(var(--cc)); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 8px rgba(var(--cc), .7); display: grid; place-items: center; }
+.token .buffs i { width: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); height: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); border-radius: 50%; background: #05050D; color: rgb(var(--cc)); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 8px rgba(var(--cc), .7); display: grid; place-items: center; }
 .token .buffs svg { width: 70%; height: 70%; margin: 0; fill: none; stroke: currentColor; stroke-width: 3; }
 .unit .st b.up { color: rgb(var(--cc)); text-shadow: 0 0 6px rgba(var(--cc), .7); }
 .cc { color: rgb(var(--cc)); font-weight: 600; }
@@ -233,6 +237,8 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .sq.reach:hover::after { width: 44%; }
 .sq.reach:hover { background-color: var(--accent-wash); }
 @keyframes beacon { 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 24px var(--accent); } }
+.sq.tele::after { content: ""; width: 26%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgb(255, 204, 64); box-shadow: 0 0 10px rgba(255, 204, 64, .7); }
+.sq.tele:hover::after { width: 40%; }
 .sq.stay::before { content: ""; position: absolute; inset: 5%; border: 2px dashed var(--accent); border-radius: 50%; box-shadow: 0 0 12px var(--accent); }
 
 .token {
@@ -244,11 +250,11 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .token svg { width: 52%; height: 52%; margin-top: -10%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 /* Hit points: a dark readout under the chip; solid white = remaining, hollow = lost, red = last one */
 .token .hp {
-  position: absolute; left: 50%; bottom: -15%; transform: translateX(-50%); display: flex; gap: max(2px, .45cqw);
-  padding: max(2px, .45cqw) max(3px, .6cqw); background: #03040A; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px;
+  position: absolute; left: 50%; bottom: -15%; transform: translateX(-50%); display: flex; gap: max(calc(2px * var(--bs, 1)), calc(.45cqw * var(--bs, 1)));
+  padding: max(calc(2px * var(--bs, 1)), calc(.45cqw * var(--bs, 1))) max(calc(3px * var(--bs, 1)), calc(.6cqw * var(--bs, 1))); background: #03040A; border: 1px solid rgba(255, 255, 255, .35); border-radius: 4px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, .7);
 }
-.token .hp i { display: block; width: max(9px, 2.3cqw); height: max(7px, 1.6cqw); border-radius: 2px; border: 1.5px solid rgba(255, 255, 255, .38); background: transparent; }
+.token .hp i { display: block; width: max(calc(9px * var(--bs, 1)), calc(2.3cqw * var(--bs, 1))); height: max(calc(7px * var(--bs, 1)), calc(1.6cqw * var(--bs, 1))); border-radius: 2px; border: 1.5px solid rgba(255, 255, 255, .38); background: transparent; }
 .token .hp i.on { background: #FFFFFF; border-color: #FFFFFF; }
 .token .hp i.on.low { background: var(--danger); border-color: var(--danger); box-shadow: 0 0 8px var(--danger); }
 .sq.sel .token { transform: translateZ(16px) translateY(-6%); outline: 3px solid var(--accent); outline-offset: 3px; }
@@ -265,10 +271,10 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .fx.kill::before { animation-duration: .9s; }
 .fx.block::before { border: 3px solid var(--good); box-shadow: 0 0 18px var(--good); }
 .fx b {
-  position: relative; font-family: var(--f-display); font-weight: 800; font-size: max(14px, 3.6cqw); letter-spacing: .04em;
+  position: relative; font-family: var(--f-display); font-weight: 800; font-size: max(calc(14px * var(--bs, 1)), calc(3.6cqw * var(--bs, 1))); letter-spacing: .04em;
   color: #fff; text-shadow: 0 0 10px var(--danger), 0 2px 0 #000; animation: rise 1.1s ease-out forwards;
 }
-.fx.block b { text-shadow: 0 0 10px var(--good), 0 2px 0 #000; font-size: max(11px, 2.4cqw); }
+.fx.block b { text-shadow: 0 0 10px var(--good), 0 2px 0 #000; font-size: max(calc(11px * var(--bs, 1)), calc(2.4cqw * var(--bs, 1))); }
 @keyframes burst { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
 @keyframes rise { 0% { transform: translateY(10%) scale(.6); opacity: 0; } 15% { transform: translateY(-20%) scale(1.15); opacity: 1; } 100% { transform: translateY(-120%) scale(1); opacity: 0; } }
 
@@ -309,7 +315,7 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .score-row { display: grid; grid-template-columns: 14px 64px minmax(0, 1fr) 24px; align-items: center; gap: 8px; }
 .score-row .chip { width: 12px; height: 12px; }
 .score-name { font-size: 13px; font-weight: 600; }
-.pips { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+.pips { display: grid; grid-template-columns: repeat(var(--pc, 12), 1fr); gap: 3px; }
 .pips i { height: 10px; border-radius: 2px; background: var(--surface-2); }
 .score-row.white .pips i.on { background: var(--w); box-shadow: 0 0 6px var(--w); }
 .score-row.black .pips i.on { background: var(--b); box-shadow: 0 0 6px var(--b); }
@@ -372,6 +378,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dlg-head h2 { font-family: var(--f-display); font-size: 24px; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
 .dlg-intro { margin: 0; }
+.sizes { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 4px; }
+.sizes th, .sizes td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.sizes th { color: var(--muted); font-weight: 600; }
 .rules-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--muted); }
 .rules-list b { color: var(--ink); }
 .credit { text-align: center; font-size: 12px; color: var(--muted); padding: 18px 12px 22px; letter-spacing: .02em; }
@@ -387,6 +396,13 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .mode:hover, .mode:focus-visible { border-color: var(--accent); }
 .mode b { font-family: var(--f-display); font-size: 16px; text-transform: uppercase; letter-spacing: .03em; }
 .mode span { font-size: 13.5px; color: var(--muted); }
+.size-btns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 520px) { .size-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.size { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; cursor: pointer; background: var(--surface); color: var(--ink); border: 2px solid var(--line); border-radius: 10px; font: inherit; }
+.size b { font-family: var(--f-display); font-size: 15px; text-transform: uppercase; letter-spacing: .03em; }
+.size span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.size:hover, .size:focus-visible { border-color: var(--accent); }
+.size[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
 .mode[data-mode="cpu"] { border-color: var(--accent); background: var(--accent-wash); }
 .dlg-warn { margin: 0; font-size: 13px; color: var(--danger); }
 .thinking { color: var(--muted); font-style: italic; }
@@ -464,24 +480,45 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       <h2 id="dlgTitle">How to play</h2>
       <button class="btn" id="dlgClose" type="button">Close</button>
     </div>
-    <p class="dlg-intro">Each side picks a team of 4 units. Win by reaching <b>15 points</b> or by wiping out the other side.</p>
+    <p class="dlg-intro">Each side picks a team, then the two sides take turns moving and fighting. Win by reaching the <b>points target</b> or by wiping out the other side. Pick a map size when you start: bigger maps mean bigger teams and longer games.</p>
+    <table class="sizes">
+      <thead><tr><th>Map</th><th>Board</th><th>Team</th><th>Moves a turn</th><th>Core</th><th>Win at</th><th>About</th></tr></thead>
+      <tbody>
+        <tr><td>Small</td><td>8&times;8</td><td>4</td><td>1</td><td>2&times;2</td><td>15</td><td>6 min</td></tr>
+        <tr><td>Medium</td><td>10&times;10</td><td>6</td><td>2</td><td>2&times;2</td><td>20</td><td>13 min</td></tr>
+        <tr><td>Large</td><td>12&times;12</td><td>8</td><td>2</td><td>4&times;4</td><td>25</td><td>21 min</td></tr>
+        <tr><td>Extra large</td><td>14&times;14</td><td>10</td><td>3</td><td>4&times;4</td><td>30</td><td>28 min</td></tr>
+      </tbody>
+    </table>
     <ul class="rules-list">
-          <li><b>Pick your team:</b> choose 4 units from the 7 types below, with at most 2 of any type. <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
+          <li><b>Pick your team:</b> choose your units from the 10 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
-          <li><b>Barriers:</b> every game has 6 barriers in random places, 3 in each half of the board. Units can&rsquo;t move through or onto them, and a unit knocked back into one takes 1 extra damage.</li>
+          <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them, and a unit knocked back into one takes 1 extra damage.</li>
+          <li><b>Pits:</b> pits are dark holes, also the same number in each half. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> (3 in all) and climbs back out where it stood.</li>
           <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
           <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
+          <li><b>More moves on bigger maps:</b> on Medium and Large you move 2 units each turn, and on Extra large 3. Each move must use a different unit. The Core is scored once, at the end of your whole turn.</li>
           <li><b>Moving is mandatory.</b> If any of your units can move, you must move one.</li>
-          <li><b>Pinned:</b> if none of your units can move, a unit next to an enemy may attack from where it stands. If none is next to an enemy, the turn passes.</li>
+          <li><b>Pinned:</b> if none of your units can move at the start of your turn, a unit next to an enemy may attack from where it stands. If none is next to an enemy, the turn passes.</li>
           <li><b>Tight spots:</b> a unit with no open square beside it can't be chosen to move. If a unit has only one open square beside it and nowhere further to go, it steps back and forth for the full roll. Otherwise, if there's no room to move the full roll, it moves as far as it can.</li>
-          <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper can also attack an enemy 2 squares away in a straight line, if the square between is empty (no unit or barrier). If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point. Ties go to the defender.</li>
+          <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper can also attack an enemy 2 squares away in a straight line, if the square between holds no unit or barrier. If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point. Ties go to the defender.</li>
           <li><b>Charge:</b> a unit that moved 3 or more squares this turn adds 1 attack die.</li>
-          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. If the edge of the board or another unit is in the way, it takes 1 extra damage instead.</li>
-          <li><b>The Core:</b> the 4 glowing center squares (d4, e4, d5, e5). End your turn on the Core with no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
+          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. If the edge of the board, a barrier or another unit is in the way, it takes 1 extra damage instead (2 in all). A pit there means 3 damage in all.</li>
+          <li><b>The Core:</b> the glowing center squares (2&times;2 on Small and Medium, 4&times;4 on Large and Extra large). End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
           <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points), Sniper (Move 1, Attack 1, Defense 1, also hits 2 squares away). All units except the Tank have 3 hit points.</li>
-          <li><b>Power cells:</b> 3 glowing cells sit on the outer squares. End a move on one to pick it up. Each kind always has the same color: <b class="cc cell-atk">red, +1 attack die</b> for that unit&rsquo;s next attack; <b class="cc cell-def">blue, +1 defense die</b> the next time it is attacked; <b class="cc cell-mv">green, +1 movement die</b> on its next move. Each is used once. A unit can hold one of each kind. A new cell appears whenever one is taken.</li>
+          <li><b>Bombard</b> (Move 1, Attack 2, Defense 1): its blast also hits the squares straight beside the target (not the Bombard&rsquo;s own square), <b>friends included</b>. Everyone in the blast rolls their own defense against the same attack total. A blast hit does 1 damage with no knockback. If the blast destroys one of your own units, the other side scores the 2 points.</li>
+          <li><b>Hopper</b> (Move 1, Attack 2, Defense 1): can move over other units and pits, counting them as squares, but must end on an empty square. It can&rsquo;t cross barriers. If no empty square fits its roll (say it rolls 1 while boxed in by units), it stays put and the move is used up.</li>
+          <li><b>Raider</b> (Move 1, Attack 2, Defense 1): after it attacks at the end of a move, it may step 1 square away (or stay put).</li>
+          <li><b>Power cells:</b> glowing cells sit on the outer squares (3 on Small, more on bigger maps). End a move on one to pick it up, and a new one appears somewhere else. Each kind always has the same color:
+            <b class="cc cell-atk">red, +1 attack die</b> for that unit&rsquo;s next attack;
+            <b class="cc cell-def">blue, +1 defense die</b> the next time it is attacked;
+            <b class="cc cell-mv">green, +1 movement die</b> on its next move;
+            <b class="cc cell-phase">violet, phase</b>: its next move can pass through barriers and pits (it can&rsquo;t end on one);
+            <b class="cc cell-tele">gold, teleport</b>: right away, move the unit to any empty square that isn&rsquo;t on the Core, then it can attack from there;
+            <b class="cc cell-heal">pink, repair</b>: right away, the unit gets back 1 hit point.
+            A unit can hold one of each lasting kind (red, blue, green, violet).</li>
           <li><b>Guard&rsquo;s first move:</b> the first time one of your Guards moves, it rolls 2 movement dice instead of 1. If you have 2 Guards, only the first one to move gets this.</li>
-          <li><b>Win:</b> be the first to 15 points, or remove all 4 enemy units.</li>
+          <li><b>Win:</b> be the first to the points target, or remove all enemy units.</li>
         </ul>
     <p class="dlg-credit">Corefall &copy; 2026 Jeff Gorovits. All rights reserved. Game design by Jeff Gorovits.</p>
     <div class="dlg-start" id="dlgStart">
@@ -490,6 +527,8 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
         <div class="tp-row"><span class="tp-label">First player</span><div class="swatches" id="sw-white" role="group" aria-label="First player color"></div></div>
         <div class="tp-row"><span class="tp-label">Second player</span><div class="swatches" id="sw-black" role="group" aria-label="Second player color"></div></div>
       </div>
+      <h3>Map size</h3>
+      <div class="size-btns" id="sizeBtns" role="group" aria-label="Map size"></div>
       <h3>Choose your opponent</h3>
       <div class="mode-btns">
         <button class="mode" type="button" data-mode="cpu"><b>Play the computer</b><span>You are the first player and move first. The computer plays second.</span></button>
@@ -509,24 +548,48 @@ const TYPES = {
   shade:   { name: 'Shade',   move: 1, atk: 2, def: 1, diagMove: true, icon: '<path d="M12 3 L21 12 L12 21 L3 12 Z"/>' },
   tank:    { name: 'Tank',    move: 1, atk: 1, def: 1, hp: 5, icon: '<rect x="4" y="7" width="16" height="10" rx="2"/>' },
   sniper:  { name: 'Sniper',  move: 1, atk: 1, def: 1, range: 2, icon: '<circle cx="12" cy="12" r="7"/>' },
+  bombard: { name: 'Bombard', move: 1, atk: 2, def: 1, splash: true, icon: '<circle cx="12" cy="12" r="5"/>' },
+  hopper:  { name: 'Hopper',  move: 1, atk: 2, def: 1, hop: true, icon: '<path d="M4 18 C8 6 16 6 20 18"/>' },
+  raider:  { name: 'Raider',  move: 1, atk: 2, def: 1, raid: true, icon: '<path d="M5 19 L19 5 M19 5 H12 M19 5 V12"/>' },
 };
-const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper'];
-const TEAM_SIZE = 4, MAX_SAME = 2, WALLS_PER_HALF = 3;
-const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: 'Hits 2 squares away' };
+const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper', 'bombard', 'hopper', 'raider'];
+const MAX_SAME = 2;
+// Map sizes. Barriers, pits and power cells grow with the board (about 3 barriers and 2 pits per half, and 3 cells, per 64 squares).
+const PRESETS = {
+  small:  { name: 'Small',       n: 8,  team: 4,  moves: 1, core: 2, win: 15, walls: 3, pits: 2, cells: 3, time: 'about 6 min' },
+  medium: { name: 'Medium',      n: 10, team: 6,  moves: 2, core: 2, win: 20, walls: 5, pits: 3, cells: 5, time: 'about 13 min' },
+  large:  { name: 'Large',       n: 12, team: 8,  moves: 2, core: 4, win: 25, walls: 7, pits: 5, cells: 7, time: 'about 21 min' },
+  xl:     { name: 'Extra large', n: 14, team: 10, moves: 3, core: 4, win: 30, walls: 9, pits: 6, cells: 9, time: 'about 28 min' },
+};
+const P = () => PRESETS[S && S.size] || PRESETS.small;
+let N = 8;   // board width and height for the current game
+const teamSize = () => P().team, winPoints = () => P().win;
+const onBoard = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
+const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: 'Hits 2 squares away',
+  bombard: 'Blast hits around target', hopper: 'Jumps units and pits', raider: 'Hits, then steps away' };
 // Strong, varied teams from the playtests; the computer picks one of these at random.
 const CPU_TEAMS = [['scout','scout','shade','sniper'], ['shade','tank','tank','sniper'], ['striker','scout','shade','shade'], ['scout','scout','lancer','shade'],
-  ['lancer','shade','shade','tank'], ['striker','shade','shade','tank'], ['striker','striker','lancer','tank'], ['scout','scout','shade','tank'], ['scout','scout','lancer','lancer']];
+  ['lancer','shade','shade','tank'], ['striker','shade','shade','tank'], ['striker','striker','lancer','tank'], ['scout','scout','shade','tank'], ['scout','scout','lancer','lancer'],
+  ['scout','scout','bombard','shade'], ['striker','hopper','raider','shade'], ['scout','bombard','hopper','tank'], ['raider','raider','scout','shade']];
+// Bigger teams start from one of the teams above and fill up from the stronger types.
+const CPU_FILL = ['scout', 'shade', 'striker', 'lancer', 'tank', 'bombard', 'hopper', 'raider', 'sniper'];
+function cpuTeam() {
+  const t = CPU_TEAMS[Math.floor(Math.random() * CPU_TEAMS.length)].slice();
+  for (let i = 0; t.length < teamSize() && i < 500; i++) { const k = CPU_FILL[Math.floor(Math.random() * CPU_FILL.length)]; if (countOf(t, k) < MAX_SAME) t.push(k); }
+  for (const k of ORDER) while (t.length < teamSize() && countOf(t, k) < MAX_SAME) t.push(k);   // safety net
+  return t;
+}
 const MAXHP = 3;   // default; the Tank has 5
 const hpMax = p => TYPES[p.type].hp || MAXHP;
-const FILES = 'abcdefgh';
+const FILES = 'abcdefghijklmn';
 const DIRS = [[-1,0],[1,0],[0,-1],[0,1]];
 const DIAG = [[-1,-1],[-1,1],[1,-1],[1,1]];   // the Lancer attacks and the Shade moves along these
 const PIPS = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
 const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const $ = id => document.getElementById(id);
-const coord = (r, c) => FILES[c] + (8 - r);
-const backRow = p => (p === 'white' ? 7 : 0);
+const coord = (r, c) => FILES[c] + (N - r);
+const backRow = p => (p === 'white' ? N - 1 : 0);
 const other = p => (p === 'white' ? 'black' : 'white');
 // Side names follow the chosen look.
 const SKINS = { holo: { white: 'Cyan', black: 'Magenta' } };
@@ -602,25 +665,32 @@ const HOLO_ICONS = {
   shade:   '<path d="M12 2.5 L21.5 12 L12 21.5 L2.5 12 Z"/><path d="M8.2 8.2 L15.8 15.8 M15.8 8.2 L8.2 15.8"/>',
   tank:    '<path d="M4 8.5 L8.5 4 H15.5 L20 8.5 V15.5 L15.5 20 H8.5 L4 15.5 Z"/><path d="M8 12 H16 M12 8 V16"/>',
   sniper:  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5 V6 M12 18 V22.5 M1.5 12 H6 M18 12 H22.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
+  bombard: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5 V6.2 M12 17.8 V21.5 M2.5 12 H6.2 M17.8 12 H21.5"/><path d="M5.6 5.6 L7.6 7.6 M18.4 5.6 L16.4 7.6 M5.6 18.4 L7.6 16.4 M18.4 18.4 L16.4 16.4"/>',
+  hopper:  '<path d="M3 19 H8 M16 19 H21"/><path d="M5 15 C7 4.5 17 4.5 19 15"/><path d="M15.6 12.4 L19 15 L20.6 11"/><rect x="10" y="16" width="4" height="4" rx=".6"/>',
+  raider:  '<path d="M4 20 L13 11"/><path d="M8.5 6.5 L17.5 15.5"/><path d="M13 3.5 L20.5 11"/><path d="M14.5 20 H20 V14.5"/>',
 };
 const svg = type => `<svg viewBox="0 0 24 24" aria-hidden="true">${skin === 'holo' ? HOLO_ICONS[type] : TYPES[type].icon}</svg>`;
 
 // The Core ruleset (the center squares were called the Crown in earlier versions)
-const WIN_POINTS = 15;   // first to this many points wins (4 units per side)
 const KILL_POINTS = 2;   // points for destroying an enemy unit
 const CHARGE_MIN = 3;    // moving this many squares or more adds 1 attack die
-const isCrown = (r, c) => r >= 3 && r <= 4 && c >= 3 && c <= 4;   // d4, e4, d5, e5
+const coreLo = () => N / 2 - P().core / 2, coreHi = () => coreLo() + P().core - 1;
+const isCrown = (r, c) => r >= coreLo() && r <= coreHi() && c >= coreLo() && c <= coreHi();   // the Core: 2x2 or 4x4 in the middle
 const CROWN_ICON = '<circle cx="12" cy="12" r="8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/>';   // reactor core
-// Power cells: 3 on the outer squares at a time, each a one-use +1 die.
-const CELL_COUNT = 3;
+// Power cells sit on the outer squares (3 on Small, more on bigger maps). Red, blue, green and violet are held until used;
+// gold (teleport) and pink (repair) work the moment they are picked up.
 const CELLS = {
   atk: { name: '+1 attack die',   short: 'attack',   icon: '<path d="M12 5 V19 M5 12 H19"/>' },
   def: { name: '+1 defense die',  short: 'defense',  icon: '<path d="M12 4 L19 7 V12 C19 16 16 19 12 20 C8 19 5 16 5 12 V7 Z"/>' },
   mv:  { name: '+1 movement die', short: 'movement', icon: '<path d="M5 12 H17 M12 7 L17 12 L12 17"/>' },
+  phase: { name: 'phase (next move passes barriers and pits)', short: 'phase', icon: '<path d="M3 12 H20 M15 7 L20 12 L15 17"/><path d="M9 3.5 V8 M9 16 V20.5"/>' },
+  tele:  { name: 'teleport', short: 'teleport', icon: '<circle cx="12" cy="12" r="8" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/>' },
+  heal:  { name: 'repair (+1 hit point)', short: 'repair', icon: '<path d="M12 20 C5.5 15 3.5 11.6 3.5 8.6 A4.3 4.3 0 0 1 12 7.4 A4.3 4.3 0 0 1 20.5 8.6 C20.5 11.6 18.5 15 12 20 Z"/>' },
 };
-// outer squares: not the back rows, not the middle 4x4 (which includes the Core)
-const isCellSquare = (r, c) => r >= 1 && r <= 6 && !(r >= 2 && r <= 5 && c >= 2 && c <= 5);
-const noBuf = () => ({ atk: 0, def: 0, mv: 0 });
+const HELD = ['atk', 'def', 'mv', 'phase'];   // kinds a unit carries until used
+// outer squares: not the back rows, and not the Core or the ring of squares around it
+const isCellSquare = (r, c) => r >= 1 && r <= N - 2 && !(r >= coreLo() - 1 && r <= coreHi() + 1 && c >= coreLo() - 1 && c <= coreHi() + 1);
+const noBuf = () => ({ atk: 0, def: 0, mv: 0, phase: 0 });
 const bufOf = p => p.buf || (p.buf = noBuf());
 
 let S;
@@ -628,7 +698,7 @@ let S;
 function fresh() {
   return { phase: 'draft', turn: 'white', pieces: [], draft: { white: [], black: [] }, placeId: null, guardUsed: { white: false, black: false }, walls: [], selected: null, roll: null,
            reach: null, targets: null, lastRoll: null, log: [], winner: null, winBy: null,
-           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [] };
+           points: { white: 0, black: 0 }, moved: 0, mode: 'pvp', cells: [], size: 'small', pits: [], used: [], actsLeft: 1 };
 }
 
 const byId = id => S.pieces.find(p => p.id === id);
@@ -639,7 +709,9 @@ const atkDiceFor = (p, charge) => TYPES[p.type].atk + (charge ? 1 : 0) + bufOf(p
 const defDiceFor = p => TYPES[p.type].def + bufOf(p).def;
 const isPlaced = p => p.r !== null;
 const pieceAt = (r, c) => S.pieces.find(p => p.hp > 0 && p.r === r && p.c === c);
-const isWall = (r, c) => !!(S.walls && S.walls.includes(r * 8 + c));
+const isWall = (r, c) => !!(S.walls && S.walls.includes(r * N + c));
+const isPit = (r, c) => !!(S.pits && S.pits.includes(r * N + c));
+const freeEnd = (r, c) => onBoard(r, c) && !pieceAt(r, c) && !isWall(r, c) && !isPit(r, c);
 const labelOf = p => p.label || TYPES[p.type].name;
 const unitName = p => `${cap(p.owner)} ${labelOf(p)}`;
 // Turn a confirmed pick list into pieces. Two of a type are numbered: Scout 1, Scout 2.
@@ -650,33 +722,43 @@ function buildTeam(owner, picks) {
     S.pieces.push({ id: `${owner}-${type}-${n}`, owner, type, label: TYPES[type].name + (twin ? ' ' + n : ''), r: null, c: null, hp: TYPES[type].hp || MAXHP, buf: noBuf() });
   }
 }
-// Barriers: the same number in each half, placed at random, never on back rows or the Core; every open square stays reachable.
-function makeWalls() {
-  for (let tries = 0; tries < 200; tries++) {
-    const walls = [];
-    for (const [lo, hi] of [[1, 3], [4, 6]]) {
-      while (walls.filter(i => (i >> 3) >= lo && (i >> 3) <= hi).length < WALLS_PER_HALF) {
-        const r = lo + Math.floor(Math.random() * (hi - lo + 1)), c = Math.floor(Math.random() * 8), i = r * 8 + c;
-        if (!isCrown(r, c) && !walls.includes(i)) walls.push(i);
+// Barriers and pits: the same number of each in each half, placed at random, never on back rows or the Core;
+// every open square stays reachable from every other.
+function makeTerrain() {
+  const pr = P(), half = N / 2;
+  for (let tries = 0; tries < 400; tries++) {
+    const walls = [], pits = [], taken = i => walls.includes(i) || pits.includes(i);
+    for (const [lo, hi] of [[1, half - 1], [half, N - 2]]) for (const [list, want] of [[walls, pr.walls], [pits, pr.pits]]) {
+      let got = 0;
+      while (got < want) {
+        const r = lo + Math.floor(Math.random() * (hi - lo + 1)), c = Math.floor(Math.random() * N), i = r * N + c;
+        if (!isCrown(r, c) && !taken(i)) { list.push(i); got++; }
       }
     }
-    const seen = new Set([63]), q = [63];
-    while (q.length) { const i = q.pop(), r = i >> 3, c = i & 7;
-      for (const [dr, dc] of DIRS) { const nr = r + dr, nc = c + dc, j = nr * 8 + nc;
-        if (nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7 && !walls.includes(j) && !seen.has(j)) { seen.add(j); q.push(j); } } }
-    if (seen.size === 64 - walls.length) return walls;
+    const start = N * N - 1, seen = new Set([start]), q = [start];
+    while (q.length) { const i = q.pop(), r = Math.floor(i / N), c = i % N;
+      for (const [dr, dc] of DIRS) { const nr = r + dr, nc = c + dc, j = nr * N + nc;
+        if (onBoard(nr, nc) && !taken(j) && !seen.has(j)) { seen.add(j); q.push(j); } } }
+    if (seen.size === N * N - walls.length - pits.length) return { walls, pits };
   }
-  return [];
+  return { walls: [], pits: [] };
 }
 function log(msg, who) { S.log.unshift({ msg, who: who || '' }); }
 
 // Open squares a unit can step to: straight for most units, diagonal for the Shade. Units and barriers block.
 const openNeighbors = (r, c, p) => (p && TYPES[p.type].diagMove ? DIAG : DIRS).map(([dr, dc]) => [r + dr, c + dc])
-  .filter(([nr, nc]) => nr >= 0 && nr <= 7 && nc >= 0 && nc <= 7 && !pieceAt(nr, nc) && !isWall(nr, nc));
-const canMove = p => p.hp > 0 && isPlaced(p) && openNeighbors(p.r, p.c, p).length > 0;
+  .filter(([nr, nc]) => freeEnd(nr, nc));
+// What a unit may pass over while moving (it still has to end on an empty square):
+// the Hopper passes units and pits; a phase cell lets the next move pass barriers and pits.
+const passFlags = p => ({ units: !!TYPES[p.type].hop, walls: bufOf(p).phase > 0, pits: !!TYPES[p.type].hop || bufOf(p).phase > 0 });
+const plainMover = f => !f.units && !f.walls && !f.pits;
+const canPass = (f, r, c) => onBoard(r, c) && (!isWall(r, c) || f.walls) && (!isPit(r, c) || f.pits) && (!pieceAt(r, c) || f.units);
+const notUsed = p => !(S.used || []).includes(p.id);   // each move in a turn uses a different unit
+const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) &&
+  (plainMover(passFlags(p)) ? openNeighbors(p.r, p.c, p).length > 0 : walkAll(p, 4).longest > 0);
 const anyCanMove = owner => S.pieces.some(p => p.owner === owner && canMove(p));
-// When none of a player's units can move, a pinned unit next to an enemy may attack from where it stands.
-const canAttackPinned = p => p.hp > 0 && isPlaced(p) && !anyCanMove(p.owner) && adjacentEnemies(p).length > 0;
+// When none of a player's units can move at the start of the turn, a pinned unit next to an enemy may attack from where it stands.
+const canAttackPinned = p => p.hp > 0 && isPlaced(p) && !(S.used || []).length && !anyCanMove(p.owner) && adjacentEnemies(p).length > 0;
 // Can this unit be chosen during the "choose a unit" step?
 const choosable = p => p.owner === S.turn && (canMove(p) || canAttackPinned(p));
 
@@ -684,7 +766,7 @@ function pinnedAttack(p) {
   S.selected = p.id;
   S.targets = adjacentEnemies(p);
   log(`${unitName(p)} is pinned on ${coord(p.r, p.c)} and attacks from where it stands.`, p.owner);
-  S.phase = 'attack'; S.pinned = true; S.moved = 0;
+  S.phase = 'attack'; S.pinned = true; S.moved = 0; S.used.push(p.id);
   if (S.targets.length === 1) doAttack(byId(S.targets[0]));
 }
 
@@ -692,34 +774,37 @@ function pinnedAttack(p) {
 // 1. 'exact':  paths of exactly `steps` squares; corners allowed, no square twice, no passing through units.
 // 2. 'bounce': the unit is shut in with just one open square beside it, so it steps back and forth.
 // 3. 'short':  no path is long enough, so it moves as far as it can.
-function reachable(p, steps) {
-  const byLen = {};
+// Every path up to maxSteps long: byLen[d] holds the squares a path of exactly d squares can end on.
+function walkAll(p, maxSteps) {
+  const byLen = {}, f = passFlags(p), adj = TYPES[p.type].diagMove ? DIAG : DIRS;
   let longest = 0;
   const visited = new Set([p.r + ',' + p.c]);
   (function walk(r, c, d) {
-    if (d > 0) { (byLen[d] = byLen[d] || {})[r + ',' + c] = d; longest = Math.max(longest, d); }
-    if (d === steps) return;
-    for (const [nr, nc] of openNeighbors(r, c, p)) {
-      const k = nr + ',' + nc;
-      if (visited.has(k)) continue;
+    if (d > 0 && freeEnd(r, c)) { (byLen[d] = byLen[d] || {})[r + ',' + c] = d; longest = Math.max(longest, d); }
+    if (d === maxSteps) return;
+    for (const [dr, dc] of adj) {
+      const nr = r + dr, nc = c + dc, k = nr + ',' + nc;
+      if (visited.has(k) || !canPass(f, nr, nc)) continue;
       visited.add(k);
       walk(nr, nc, d + 1);
       visited.delete(k);
     }
   })(p.r, p.c, 0);
-
-  if (byLen[steps]) return { ends: byLen[steps], kind: 'exact', dist: steps };
-  if (longest === 0) return { ends: {}, kind: 'none', dist: 0 };
-  if (longest === 1 && Object.keys(byLen[1]).length === 1) {
-    const [nr, nc] = Object.keys(byLen[1])[0].split(',').map(Number);
-    const ownOnlyExit = openNeighbors(nr, nc, p).length === 0; // the start square is occupied by p, so it isn't counted
-    if (ownOnlyExit) {
+  return { byLen, longest };
+}
+function reachFrom(p, w, steps) {
+  if (w.byLen[steps]) return { ends: w.byLen[steps], kind: 'exact', dist: steps };
+  if (w.longest === 0) return { ends: {}, kind: 'none', dist: 0 };
+  if (w.longest === 1 && Object.keys(w.byLen[1]).length === 1 && plainMover(passFlags(p))) {
+    const [nr, nc] = Object.keys(w.byLen[1])[0].split(',').map(Number);
+    if (openNeighbors(nr, nc, p).length === 0) {   // the start square is occupied by p, so it isn't counted
       const end = steps % 2 ? nr + ',' + nc : p.r + ',' + p.c;
       return { ends: { [end]: steps }, kind: 'bounce', dist: steps };
     }
   }
-  return { ends: byLen[longest], kind: 'short', dist: longest };
+  return { ends: w.byLen[w.longest], kind: 'short', dist: w.longest };
 }
+const reachable = (p, steps) => reachFrom(p, walkAll(p, steps), steps);
 
 // Enemies this unit can attack from where it stands: beside it (diagonally for the Lancer),
 // and for the Sniper also 2 squares away in a straight line when the square between is empty.
@@ -727,7 +812,7 @@ function adjacentEnemies(p) {
   const out = (TYPES[p.type].diag ? DIAG : DIRS).map(([dr, dc]) => pieceAt(p.r + dr, p.c + dc));
   if (TYPES[p.type].range === 2) for (const [dr, dc] of DIRS) {
     const mr = p.r + dr, mc = p.c + dc, fr = p.r + 2 * dr, fc = p.c + 2 * dc;
-    if (fr < 0 || fr > 7 || fc < 0 || fc > 7 || pieceAt(mr, mc) || isWall(mr, mc)) continue;
+    if (!onBoard(fr, fc) || pieceAt(mr, mc) || isWall(mr, mc)) continue;   // pits don't block shots
     out.push(pieceAt(fr, fc));
   }
   return out.filter(q => q && q.owner !== p.owner).map(q => q.id);
@@ -736,8 +821,8 @@ function adjacentEnemies(p) {
 const cellAt = (r, c) => (S.cells || []).find(x => x.r === r && x.c === c);
 function spawnCell() {
   const open = [];
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++)
-    if (isCellSquare(r, c) && !pieceAt(r, c) && !cellAt(r, c) && !isWall(r, c)) open.push([r, c]);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
+    if (isCellSquare(r, c) && freeEnd(r, c) && !cellAt(r, c)) open.push([r, c]);
   if (!open.length) return;
   const [r, c] = open[Math.floor(Math.random() * open.length)];
   const kinds = Object.keys(CELLS);
@@ -747,10 +832,24 @@ function pickUpCell(p) {
   const x = cellAt(p.r, p.c);
   if (!x) return;
   S.cells = S.cells.filter(y => y !== x);
+  spawnCell();
+  if (x.type === 'heal') {
+    const full = p.hp >= hpMax(p);
+    if (!full) p.hp += 1;
+    log(`${unitName(p)} picked up a repair cell${full ? ' but was already at full strength' : `: +1 hit point (${p.hp}/${hpMax(p)})`}.`, p.owner);
+    return null;
+  }
+  if (x.type === 'tele') { log(`${unitName(p)} picked up a teleport cell.`, p.owner); return 'tele'; }
   const b = bufOf(p), had = b[x.type] > 0;
   b[x.type] = 1;   // one of each kind at most
   log(`${unitName(p)} picked up a power cell: ${CELLS[x.type].name}${had ? ' (it already had one, so nothing changes)' : ''}.`, p.owner);
-  spawnCell();
+  return null;
+}
+// Squares a teleport can land on: any empty square off the Core without a power cell.
+function teleSquares() {
+  const out = {};
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (freeEnd(r, c) && !isCrown(r, c) && !cellAt(r, c)) out[r + ',' + c] = 0;
+  return out;
 }
 
 /* ---------- dice ---------- */
@@ -790,12 +889,14 @@ function renderDice() {
       groups = [
         { label: `Attack &middot; ${cap(lr.who)} ${TYPES[lr.attacker].name}${lr.charge ? ' (charge +1)' : ''}${lr.aCell ? ' <span class="cc cell-atk">(cell +1)</span>' : ''}`, values: lr.atk },
         { label: `Defense &middot; ${cap(other(lr.who))} ${TYPES[lr.defender].name}${lr.dCell ? ' <span class="cc cell-def">(cell +1)</span>' : ''}`, values: lr.def, best: true },
+        ...(lr.blast || []).map(x => ({ label: `Blast &middot; ${x.name} ${x.hit ? '(hit)' : '(blocked)'}`, values: x.def, best: true })),
       ];
       const def = `${cap(other(lr.who))} ${TYPES[lr.defender].name}`;
       const pts = lr.killed ? ` ${cap(lr.who)} scores ${KILL_POINTS} points.` : '';
       if (!lr.hit) verdict = `<div class="verdict block">Blocked. The attack total must beat the defender&rsquo;s best die; ties go to the defender.</div>`;
       else if (lr.killed) verdict = `<div class="verdict hit">Hit. ${def} is out.${pts}</div>`;
       else if (lr.knock && lr.knock.to) verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point and is knocked back to ${lr.knock.to}.</div>`;
+      else if (lr.knock && lr.knock.pit) verdict = `<div class="verdict hit">Hit. ${def} is knocked into a pit and loses 3 hit points.</div>`;
       else if (lr.knock && lr.knock.slam) verdict = `<div class="verdict hit">Hit. ${def} slams into ${lr.knock.slam} and loses 2 hit points.</div>`;
       else verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point.</div>`;
     }
@@ -839,24 +940,30 @@ function onSquare(r, c) {
     doMove(r, c);
   } else if (S.phase === 'attack') {
     if (occ && S.targets.includes(occ.id)) { doAttack(occ); return; }
+  } else if (S.phase === 'teleport') {
+    if (!((r + ',' + c) in S.reach)) return;
+    doTeleport(r, c);
+  } else if (S.phase === 'raid') {
+    if (!((r + ',' + c) in S.reach)) return;
+    doRaidStep(r, c);
   }
   render();
 }
 
 /* ---------- team picking ---------- */
 const countOf = (list, t) => list.filter(x => x === t).length;
-const canAdd = (side, t) => S.draft[side].length < TEAM_SIZE && countOf(S.draft[side], t) < MAX_SAME;
+const canAdd = (side, t) => S.draft[side].length < teamSize() && countOf(S.draft[side], t) < MAX_SAME;
 function draftAdd(t) { if (locked() || S.phase !== 'draft' || !canAdd(S.turn, t)) return; S.draft[S.turn].push(t); render(); }
 function draftRemove(i) { if (locked() || S.phase !== 'draft') return; S.draft[S.turn].splice(i, 1); render(); }
 function draftRandom() {
   if (locked() || S.phase !== 'draft') return;
   const pick = [];
-  while (pick.length < TEAM_SIZE) { const t = ORDER[Math.floor(Math.random() * ORDER.length)]; if (countOf(pick, t) < MAX_SAME) pick.push(t); }
+  while (pick.length < teamSize()) { const t = ORDER[Math.floor(Math.random() * ORDER.length)]; if (countOf(pick, t) < MAX_SAME) pick.push(t); }
   S.draft[S.turn] = pick; render();
 }
 function draftConfirm() {
   const side = S.turn;
-  if (S.phase !== 'draft' || S.draft[side].length !== TEAM_SIZE) return;
+  if (S.phase !== 'draft' || S.draft[side].length !== teamSize()) return;
   buildTeam(side, S.draft[side]);
   log(`${cap(side)} picked ${S.draft[side].slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(t => TYPES[t].name).join(', ')}.`, side);
   if (side === 'white') { S.turn = 'black'; }
@@ -881,13 +988,19 @@ function rollMove() {
   const p = byId(S.selected);
   if (!p || locked()) return;
   const n = moveDiceFor(p), cellBoost = bufOf(p).mv > 0;
-  rollDice([{ label: `${unitName(p)} &middot; movement${cellBoost ? ' <span class="cc cell-mv">(cell +1)</span>' : ''}`, n, sides: MOVE_SIDES }], ([dice]) => {
+  rollDice([{ label: `${unitName(p)} &middot; movement${cellBoost ? ' <span class="cc cell-mv">(cell +1)</span>' : ''}${bufOf(p).phase ? ' <span class="cc cell-phase">(phase)</span>' : ''}`, n, sides: MOVE_SIDES }], ([dice]) => {
     bufOf(p).mv = 0;   // the movement cell is used up by this roll
     if (p.type === 'guard') S.guardUsed[p.owner] = true;   // only the first Guard to move gets 2 dice
+    S.used.push(p.id);
     S.roll = sum(dice);
     S.lastRoll = { kind: 'move', who: p.owner, unit: p.type, dice };
     const mv = reachable(p, S.roll);
+    bufOf(p).phase = 0;   // the phase cell is used up by this move
     S.reach = mv.ends; S.moveKind = mv.kind; S.moveDist = mv.dist;
+    if (mv.kind === 'none') {   // e.g. a Hopper hemmed in by units rolls a 1: there is no square to land on
+      log(`${unitName(p)} rolled ${S.roll} but has no empty square to end on, so it stays put.`, p.owner);
+      finishAction(); render(); return;
+    }
     S.phase = 'move';
     render();
   });
@@ -909,11 +1022,51 @@ function doMove(r, c) {
   else
     log(`${unitName(p)} rolled ${S.roll}, moved ${from} → ${to}.${charge}`, p.owner);
   S.reach = null;
-  pickUpCell(p);
+  if (pickUpCell(p) === 'tele') { startTeleport(p, 'attack'); return; }
+  afterLanding(p);
+}
+function afterLanding(p) {
   S.targets = adjacentEnemies(p);
   if (S.targets.length === 1) { S.phase = 'attack'; doAttack(byId(S.targets[0])); }
   else if (S.targets.length > 1) S.phase = 'attack';
-  else endTurn();
+  else finishAction();
+}
+// Teleport cell: the player picks any empty square off the Core. `next` is what happens after: 'attack' or 'end'.
+function startTeleport(p, next) {
+  const spots = teleSquares();
+  if (!Object.keys(spots).length) { next === 'attack' ? afterLanding(p) : finishAction(); return; }
+  S.phase = 'teleport'; S.reach = spots; S.teleNext = next;
+}
+function doTeleport(r, c) {
+  const p = byId(S.selected), from = coord(p.r, p.c);
+  p.r = r; p.c = c; S.reach = null;
+  log(`${unitName(p)} teleported ${from} → ${coord(r, c)}.`, p.owner);
+  if (S.teleNext === 'attack') afterLanding(p); else finishAction();
+}
+// Raider: after attacking at the end of a move, it may step 1 square away (or stay).
+function startRaid(p) {
+  const spots = {};
+  for (const [r, c] of openNeighbors(p.r, p.c, p)) spots[r + ',' + c] = 1;
+  if (!Object.keys(spots).length) { finishAction(); return; }
+  spots[p.r + ',' + p.c] = 0;   // staying put is allowed
+  S.phase = 'raid'; S.reach = spots;
+}
+function doRaidStep(r, c) {
+  const p = byId(S.selected);
+  S.reach = null;
+  if (r === p.r && c === p.c) { log(`${unitName(p)} stays on ${coord(r, c)}.`, p.owner); finishAction(); return; }
+  const from = coord(p.r, p.c);
+  p.r = r; p.c = c;
+  log(`${unitName(p)} steps away, ${from} → ${coord(r, c)}.`, p.owner);
+  if (pickUpCell(p) === 'tele') { startTeleport(p, 'end'); return; }
+  finishAction();
+}
+// After one unit's move (and any attack) is done: the same player moves another unit if they have moves left.
+function finishAction() {
+  S.actsLeft = (S.actsLeft || 1) - 1;
+  S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
+  if (S.actsLeft > 0 && anyCanMove(S.turn)) { S.phase = 'select'; return; }
+  endTurn();
 }
 
 // Only used when every one of the player's units is completely surrounded.
@@ -923,47 +1076,73 @@ function passTurn() {
   endTurn(); render();
 }
 
+// The Bombard's blast: units on the squares straight beside the target, except the Bombard's own square. Friends count too.
+function blastVictims(p, target) {
+  if (!TYPES[p.type].splash) return [];
+  return DIRS.map(([dr, dc]) => pieceAt(target.r + dr, target.c + dc)).filter(q => q && q !== p && q !== target);
+}
 function doAttack(target) {
   const p = byId(S.selected);
   const charge = S.moved >= CHARGE_MIN, aCell = bufOf(p).atk > 0, dCell = bufOf(target).def > 0;
+  const blast = blastVictims(p, target);
   const groups = [
     { label: `Attack &middot; ${unitName(p)}${charge ? ' (charge +1)' : ''}${aCell ? ' <span class="cc cell-atk">(cell +1)</span>' : ''}`, n: atkDiceFor(p, charge), sides: COMBAT_SIDES },
     { label: `Defense &middot; ${unitName(target)}${dCell ? ' <span class="cc cell-def">(cell +1)</span>' : ''}`, n: defDiceFor(target), sides: COMBAT_SIDES, best: true },
+    ...blast.map(q => ({ label: `Blast &middot; ${unitName(q)}${bufOf(q).def ? ' <span class="cc cell-def">(cell +1)</span>' : ''}`, n: defDiceFor(q), sides: COMBAT_SIDES, best: true })),
   ];
-  rollDice(groups, ([atk, def]) => {
+  rollDice(groups, ([atk, def, ...bdef]) => {
     bufOf(p).atk = 0; bufOf(target).def = 0;   // combat cells are used up by this fight
     // Attack dice are added up; defense keeps only its highest die. Ties go to the defender.
     const aTotal = sum(atk), dBest = Math.max(...def);
+    const fallen = [], blastLog = [];
+    // The blast lands first: 1 damage, no knockback, each unit rolls its own defense.
+    blast.forEach((q, i) => {
+      bufOf(q).def = 0;
+      const best = Math.max(...bdef[i]), bhit = aTotal > best;
+      blastLog.push({ name: unitName(q), type: q.type, owner: q.owner, def: bdef[i], hit: bhit });
+      if (bhit) { q.hp -= 1; combatFx(q.r, q.c, q.hp <= 0 ? 'kill' : 'hit', q.hp <= 0 ? 'KO' : '&minus;1'); if (q.hp <= 0) fallen.push(q); }
+      else combatFx(q.r, q.c, 'block', 'BLOCK');
+    });
     const hit = aTotal > dBest;
     let dmg = 0, knock = null;
     if (hit) {
       dmg = 1;
       if (target.hp > dmg) {
-        // Knockback: shove the defender one square straight away. If it can't move, it slams for +1 damage.
+        // Knockback: shove the defender one square straight away. If it can't move, it slams for +1 damage (+2 into a pit).
         const nr = target.r + Math.sign(target.r - p.r), nc = target.c + Math.sign(target.c - p.c);
-        const offBoard = nr < 0 || nr > 7 || nc < 0 || nc > 7;
-        if (offBoard || pieceAt(nr, nc) || isWall(nr, nc)) { dmg += 1; knock = { slam: offBoard ? 'the edge of the board' : isWall(nr, nc) ? 'a barrier' : unitName(pieceAt(nr, nc)) }; }
+        const offBoard = !onBoard(nr, nc);
+        if (!offBoard && isPit(nr, nc)) { dmg += 2; knock = { slam: 'a pit', pit: true }; }
+        else if (offBoard || pieceAt(nr, nc) || isWall(nr, nc)) { dmg += 1; knock = { slam: offBoard ? 'the edge of the board' : isWall(nr, nc) ? 'a barrier' : unitName(pieceAt(nr, nc)) }; }
         else { target.r = nr; target.c = nc; knock = { to: coord(nr, nc) }; }
       }
       target.hp -= dmg;
     }
     const killed = target.hp <= 0;
+    if (killed) fallen.push(target);
     combatFx(target.r, target.c, killed ? 'kill' : hit ? 'hit' : 'block', killed ? 'KO' : hit ? '&minus;' + dmg : 'BLOCK');
-    S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell };
+    S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell, blast: blastLog };
     let msg = `${unitName(p)} attacked ${unitName(target)}: ${aTotal} vs best ${dBest}. `;
     if (!hit) msg += 'Blocked.';
     else if (knock && knock.to) msg += `Hit, knocked back to ${knock.to}.`;
+    else if (knock && knock.pit) msg += 'Hit, knocked into a pit for 3 damage.';
     else if (knock && knock.slam) msg += `Hit, slammed into ${knock.slam} for 2 damage.`;
     else msg += 'Hit.';
+    if (blastLog.length) msg += ' Blast: ' + blastLog.map(x => `${x.name} ${x.hit ? 'hit' : 'blocked'}`).join(', ') + '.';
     log(msg, p.owner);
-    if (killed) {
-      S.points[p.owner] += KILL_POINTS;
-      log(`${unitName(target)} is out. ${cap(p.owner)} scores ${KILL_POINTS} points (${S.points[p.owner]}/${WIN_POINTS}).`, target.owner);
-      target.r = null; target.c = null; target.buf = noBuf();
+    // Points for each unit destroyed go to the other side, even when a blast takes out a friend.
+    for (const q of fallen) {
+      const scorer = other(q.owner);
+      S.points[scorer] += KILL_POINTS;
+      log(`${unitName(q)} is out. ${cap(scorer)} scores ${KILL_POINTS} points (${S.points[scorer]}/${winPoints()}).`, q.owner);
+      q.r = null; q.c = null; q.buf = noBuf();
     }
-    if (!S.pieces.some(q => q.owner === target.owner && q.hp > 0)) gameOver(p.owner, 'elimination');
-    else if (S.points[p.owner] >= WIN_POINTS) gameOver(p.owner, 'points');
-    else endTurn();
+    const wiped = side => !S.pieces.some(q => q.owner === side && q.hp > 0);
+    if (wiped(other(p.owner))) gameOver(p.owner, 'elimination');
+    else if (wiped(p.owner)) gameOver(other(p.owner), 'elimination');
+    else if (S.points[p.owner] >= winPoints()) gameOver(p.owner, 'points');
+    else if (S.points[other(p.owner)] >= winPoints()) gameOver(other(p.owner), 'points');
+    else if (TYPES[p.type].raid && !S.pinned && p.hp > 0) startRaid(p);
+    else finishAction();
     render();
   });
   render();
@@ -971,7 +1150,7 @@ function doAttack(target) {
 
 function gameOver(winner, how) {
   S.phase = 'over'; S.winner = winner; S.winBy = how; S.selected = null; S.targets = null; S.reach = null;
-  log(how === 'points' ? `${cap(winner)} reaches ${WIN_POINTS} points and wins!` : `${cap(winner)} wins by wiping out the other side!`, winner);
+  log(how === 'points' ? `${cap(winner)} reaches ${winPoints()} points and wins!` : `${cap(winner)} wins by wiping out the other side!`, winner);
 }
 
 function endTurn() {
@@ -979,11 +1158,12 @@ function endTurn() {
   const me = S.turn, onCrown = side => S.pieces.some(q => q.owner === side && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c));
   if (onCrown(me) && !onCrown(other(me))) {
     S.points[me] += 1;
-    log(`${cap(me)} holds the Core: +1 point (${S.points[me]}/${WIN_POINTS}).`, me);
-    if (S.points[me] >= WIN_POINTS) { gameOver(me, 'points'); return; }
+    log(`${cap(me)} holds the Core: +1 point (${S.points[me]}/${winPoints()}).`, me);
+    if (S.points[me] >= winPoints()) { gameOver(me, 'points'); return; }
   }
   S.turn = other(S.turn);
   S.phase = 'select'; S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
+  S.used = []; S.actsLeft = P().moves;
 }
 
 /* ---------- rules and opponent dialog ---------- */
@@ -1007,17 +1187,31 @@ function closeDialog() {
 }
 function newGame(mode) {
   clearTimeout(cpuTimer); cpuTimer = null;
-  S = fresh(); S.mode = mode;
+  S = fresh(); S.mode = mode; S.size = sizePick; N = P().n; S.actsLeft = P().moves;
   const w = pick.white !== 'random' ? pick.white : randomColor(pick.black !== 'random' ? pick.black : null);
   const b = pick.black !== 'random' && pick.black !== w ? pick.black : randomColor(w);
   S.colors = { white: w, black: b };
   S.terrain = 1 + Math.floor(Math.random() * 2147483000);
   drawTerrain(S.terrain);
-  S.walls = makeWalls();
-  for (let i = 0; i < CELL_COUNT; i++) spawnCell();
-  log(mode === 'cpu' ? `New game against the computer. You are ${cap('white')}; the computer is ${cap('black')}.` : 'New game for two players.');
+  Object.assign(S, makeTerrain());
+  for (let i = 0; i < P().cells; i++) spawnCell();
+  log((mode === 'cpu' ? `New game against the computer. You are ${cap('white')}; the computer is ${cap('black')}.` : 'New game for two players.') +
+    ` ${P().name} map: ${N}×${N}, teams of ${P().team}, ${P().moves === 1 ? '1 move' : P().moves + ' moves'} a turn, first to ${P().win} points.`);
   closeDialog();
 }
+// Map size picker in the New game dialog (remembered between visits)
+let sizePick = 'small';
+try { const v = localStorage.getItem('cf-size'); if (PRESETS[v]) sizePick = v; } catch (e) {}
+function renderSizes() {
+  $('sizeBtns').innerHTML = Object.entries(PRESETS).map(([k, pr]) =>
+    `<button type="button" class="size" data-size="${k}" aria-pressed="${k === sizePick}"><b>${pr.name}</b><span>${pr.n}&times;${pr.n}, ${pr.team} units, ${pr.moves === 1 ? '1 move' : pr.moves + ' moves'} a turn, ${pr.time}</span></button>`).join('');
+}
+$('sizeBtns').addEventListener('click', e => {
+  const b = e.target.closest('.size'); if (!b) return;
+  sizePick = b.dataset.size;
+  try { localStorage.setItem('cf-size', sizePick); } catch (err) {}
+  renderSizes();
+});
 $('rulesBtn').addEventListener('click', () => openDialog(false));
 $('newGame').addEventListener('click', () => openDialog(true));
 $('dlgClose').addEventListener('click', closeDialog);
@@ -1035,19 +1229,27 @@ for (let a = 1; a <= 4; a++) for (let d = 1; d <= 3; d++) {
   for (const x of rollsA(a)) for (const y of rollsD(d)) { tot++; if (x > y) win++; }
   HIT[a + ',' + d] = win / tot;
 }
-const crownDist = (r, c) => Math.max(0, 3 - r, r - 4) + Math.max(0, 3 - c, c - 4);
+const crownDist = (r, c) => Math.max(0, coreLo() - r, r - coreHi()) + Math.max(0, coreLo() - c, c - coreHi());
 const enemiesOf = side => S.pieces.filter(q => q.owner !== side && q.hp > 0 && isPlaced(q));
 
 // Value of attacking `t` with `p` (charge if it moved far enough).
 function attackValue(p, t, moved) {
-  const a = atkDiceFor(p, moved >= CHARGE_MIN);
-  const ph = HIT[Math.min(a, 4) + ',' + Math.min(defDiceFor(t), 3)];
-  const kill = t.hp <= 1 || (t.hp === 2 && slamSpot(p, t));
-  return ph * (kill ? 7 : 2.5);
+  const a = Math.min(atkDiceFor(p, moved >= CHARGE_MIN), 4);
+  const ph = HIT[a + ',' + Math.min(defDiceFor(t), 3)];
+  const slam = slamSpot(p, t);
+  const kill = t.hp <= 1 || (t.hp === 2 && slam) || (t.hp === 3 && slam === 'pit');
+  let v = ph * (kill ? 7 : 2.5);
+  // the Bombard's blast: count enemies it would catch, and subtract friends
+  for (const q of blastVictims(p, t)) {
+    const pq = HIT[a + ',' + Math.min(defDiceFor(q), 3)] * (q.hp <= 1 ? 7 : 2.5);
+    v += q.owner === p.owner ? -1.2 * pq : 0.8 * pq;
+  }
+  return v;
 }
 function slamSpot(p, t) {
   const nr = t.r + Math.sign(t.r - p.r), nc = t.c + Math.sign(t.c - p.c);
-  return nr < 0 || nr > 7 || nc < 0 || nc > 7 || !!pieceAt(nr, nc) || isWall(nr, nc);
+  if (onBoard(nr, nc) && isPit(nr, nc)) return 'pit';
+  return !onBoard(nr, nc) || !!pieceAt(nr, nc) || isWall(nr, nc);
 }
 // How good is it for `p` to end on (r, c) after moving `moved` squares?
 function spotValue(p, r, c, moved) {
@@ -1066,7 +1268,7 @@ function spotValue(p, r, c, moved) {
   v -= 0.35 * crownDist(r, c);
   // power cells are worth a detour, especially a kind the unit doesn't already hold
   const cell = cellAt(r, c);
-  if (cell) v += bufOf(p)[cell.type] ? 0.2 : (cell.type === 'atk' && p.type !== 'guard' ? 3.4 : 2.9);
+  if (cell) v += cellValue(p, cell.type);
   else if (S.cells && S.cells.length) v -= 0.28 * Math.min(...S.cells.map(x => Math.abs(x.r - r) + Math.abs(x.c - c)));
   if (foes.length) {
     const near = Math.min(...foes.map(q => Math.abs(q.r - r) + Math.abs(q.c - c)));
@@ -1076,6 +1278,13 @@ function spotValue(p, r, c, moved) {
   }
   p.r = or; p.c = oc;
   return v;
+}
+function cellValue(p, type) {
+  if (type === 'heal') return p.hp < hpMax(p) ? 2.6 + (p.hp === 1 ? 1.5 : 0) : 0.3;
+  if (type === 'tele') return 3;
+  if (bufOf(p)[type]) return 0.2;
+  if (type === 'phase') return 2.2;
+  return type === 'atk' && p.type !== 'guard' ? 3.4 : 2.9;
 }
 function bestSpot(p, reach, moved) {
   let best = null, bv = -Infinity;
@@ -1097,8 +1306,9 @@ function unitValue(p) {
   }
   const tot = sum(Object.values(dist));
   let ev = 0;
+  const w = walkAll(p, Math.max(...Object.keys(dist).map(Number)));   // one walk covers every roll
   for (const roll in dist) {
-    const mv = reachable(p, +roll);
+    const mv = reachFrom(p, w, +roll);
     const moved = mv.kind === 'short' ? mv.dist : +roll;
     ev += dist[roll] / tot * bestSpot(p, mv.ends, () => moved).value;
   }
@@ -1113,11 +1323,12 @@ function bestTarget(p) {
 function cpuStep() {
   const me = S.turn;
   if (S.phase === 'draft') {
-    S.draft[me] = CPU_TEAMS[Math.floor(Math.random() * CPU_TEAMS.length)].slice();
+    S.draft[me] = cpuTeam();
     draftConfirm(); render(); return;
   }
   if (S.phase === 'place') {
-    for (const c of [3, 4, 2, 5, 1, 6, 0, 7]) if (!pieceAt(backRow(me), c)) { onSquare(backRow(me), c); return; }
+    const cols = Array.from({ length: N }, (_, c) => c).sort((a, b) => Math.abs(a - (N - 1) / 2) - Math.abs(b - (N - 1) / 2));
+    for (const c of cols) if (!pieceAt(backRow(me), c)) { onSquare(backRow(me), c); return; }
   } else if (S.phase === 'select') {
     if (S.selected) { rollMove(); return; }
     const movers = S.pieces.filter(p => p.owner === me && canMove(p));
@@ -1135,6 +1346,16 @@ function cpuStep() {
     onSquare(spot[0], spot[1]);
   } else if (S.phase === 'attack') {
     doAttack(bestTarget(byId(S.selected)));
+  } else if (S.phase === 'teleport' || S.phase === 'raid') {
+    // teleport: the best square anywhere; raid: step away only if it beats staying
+    const p = byId(S.selected);
+    let best = null, bv = -Infinity;
+    for (const k in S.reach) {
+      const [r, c] = k.split(',').map(Number);
+      const v = spotValue(p, r, c, 0) + Math.random() * 0.1;
+      if (v > bv) { bv = v; best = [r, c]; }
+    }
+    onSquare(best[0], best[1]);
   }
 }
 function scheduleCpu() {
@@ -1194,18 +1415,26 @@ function renderBoard() {
   const b = $('board');
   const sel = S.selected && byId(S.selected);
   let html = '';
-  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+  const rs = document.documentElement.style;
+  rs.setProperty('--n', N); rs.setProperty('--bs', (8 / N).toFixed(3));
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
     const p = pieceAt(r, c);
     const k = r + ',' + c;
     const cls = ['sq'];
     if ((r + c) % 2 === 1) cls.push('dark');
     if (isCrown(r, c)) cls.push('crown');
     if (isWall(r, c)) cls.push('wall');
-    let label = coord(r, c) + (isCrown(r, c) ? ', Core square' : '') + (isWall(r, c) ? ', barrier' : '');
+    if (isPit(r, c)) cls.push('pit');
+    let label = coord(r, c) + (isCrown(r, c) ? ', Core square' : '') + (isWall(r, c) ? ', barrier' : '') + (isPit(r, c) ? ', pit' : '');
     const human = !cpuTurn();
     if (human && S.phase === 'place' && r === backRow(S.turn) && !p) cls.push('place', 'clickable');
     if (human && S.phase === 'select' && p && choosable(p)) cls.push('mine', 'clickable');
     if (sel && p && p.id === sel.id) cls.push('sel');
+    if ((S.phase === 'teleport' || S.phase === 'raid') && S.reach && k in S.reach) {
+      const stay = p && sel && p.id === sel.id;
+      cls.push(human ? 'clickable' : '', stay ? 'stay' : S.phase === 'teleport' ? 'tele' : 'reach');
+      label += stay ? ', stay here' : S.phase === 'teleport' ? ', teleport here' : ', step here';
+    }
     if (S.phase === 'move' && S.reach && k in S.reach) {
       cls.push(human ? 'clickable' : '', p ? 'stay' : 'reach');
       label += p ? `, end move back here` : `, move here`;
@@ -1216,10 +1445,10 @@ function renderBoard() {
     const cell = cellAt(r, c);
     if (cell) cls.push('cellsq', 'cell-' + cell.type);
     if (cell && !p) { inner += `<span class="cell"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[cell.type].icon}</svg></span>`; label += `, power cell: ${CELLS[cell.type].name}`; }
-    if (c === 0) inner += `<span class="lbl rank">${8 - r}</span>`;
-    if (r === 7) inner += `<span class="lbl file">${FILES[c]}</span>`;
+    if (c === 0) inner += `<span class="lbl rank">${N - r}</span>`;
+    if (r === N - 1) inner += `<span class="lbl file">${FILES[c]}</span>`;
     if (p) {
-      const held = Object.keys(CELLS).filter(k => bufOf(p)[k]);
+      const held = HELD.filter(k => bufOf(p)[k]);
       label += `, ${unitName(p)}, ${p.hp} of ${hpMax(p)} hit points` + (held.length ? `, holding ${held.map(k => CELLS[k].name).join(' and ')}` : '');
       inner += `<div class="token ${p.owner}">${svg(p.type)}${held.length ? `<span class="buffs">${held.map(k => `<i class="cell-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}<div class="hp">${
         Array.from({ length: hpMax(p) }, (_, i) => `<i class="${i < p.hp ? 'on' + (p.hp === 1 ? ' low' : '') : ''}"></i>`).join('')
@@ -1263,14 +1492,15 @@ $('stage').addEventListener('click', e => {
 function renderPanel() {
   const t = S.phase === 'over' ? S.winner : S.turn;
   const who = side => cap(side) + (S.mode === 'cpu' ? (isCpu(side) ? ' (computer)' : ' (you)') : '');
-  const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', over: 'Game over' }[S.phase];
+  const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', teleport: 'Teleport', raid: 'Step away', over: 'Game over' }[S.phase]
+    + (P().moves > 1 && ['select', 'move', 'attack', 'teleport', 'raid'].includes(S.phase) ? ` &middot; move ${Math.min(P().moves - (S.actsLeft || 1) + 1, P().moves)} of ${P().moves}` : '');
   $('turn').className = 'turn ' + t;
   $('turn').innerHTML = `<span class="chip ${t}"></span><div><div class="phase">${phaseName}</div><h2>${
     S.phase === 'over' ? (S.mode === 'cpu' ? (isCpu(t) ? 'The computer wins' : 'You win') : cap(t) + ' wins') : who(t) + ' to play'}</h2></div>`;
-  $('score').innerHTML = `<div class="score-head"><svg viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>Points <span>first to ${WIN_POINTS}</span></div>` +
-    ['white', 'black'].map(side => `<div class="score-row ${side}" aria-label="${cap(side)}: ${S.points[side]} of ${WIN_POINTS} points">
+  $('score').innerHTML = `<div class="score-head"><svg viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>Points <span>first to ${winPoints()}</span></div>` +
+    ['white', 'black'].map(side => `<div class="score-row ${side}" aria-label="${cap(side)}: ${S.points[side]} of ${winPoints()} points">
       <span class="chip ${side}"></span><span class="score-name">${S.mode === 'cpu' ? (isCpu(side) ? 'CPU' : 'You') : cap(side)}</span>
-      <span class="pips">${Array.from({ length: WIN_POINTS }, (_, i) => `<i class="${i < S.points[side] ? 'on' : ''}"></i>`).join('')}</span>
+      <span class="pips" style="--pc:${Math.min(winPoints(), 15)}">${Array.from({ length: winPoints() }, (_, i) => `<i class="${i < S.points[side] ? 'on' : ''}"></i>`).join('')}</span>
       <b class="num">${S.points[side]}</b></div>`).join('');
 
   const sel = S.selected && byId(S.selected);
@@ -1280,11 +1510,11 @@ function renderPanel() {
   } else if (cpuTurn()) {
     prompt = `<span class="thinking">${S.phase === 'draft' ? 'The computer is picking its team' : `The computer is taking its turn${sel ? ` with its ${labelOf(sel)}` : ''}`}…</span>`;
   } else if (S.phase === 'draft') {
-    const mine = S.draft[S.turn], full = mine.length === TEAM_SIZE;
-    const theirs = S.turn === 'black' && S.draft.white.length === TEAM_SIZE
+    const mine = S.draft[S.turn], full = mine.length === teamSize();
+    const theirs = S.turn === 'black' && S.draft.white.length === teamSize()
       ? `<div class="draft-note">${cap('white')} picked: ${S.draft.white.map(t => TYPES[t].name).join(', ')}.</div>` : '';
-    prompt = `Pick <b>${TEAM_SIZE} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
-      `<div class="team-slots">${Array.from({ length: TEAM_SIZE }, (_, i) => mine[i]
+    prompt = `Pick <b>${teamSize()} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
+      `<div class="team-slots">${Array.from({ length: teamSize() }, (_, i) => mine[i]
         ? `<button type="button" class="slot" data-del="${i}" aria-label="Remove ${TYPES[mine[i]].name}"><span class="mini token ${S.turn}">${svg(mine[i])}</span>${TYPES[mine[i]].name} &times;</button>`
         : `<span class="slot empty">Empty</span>`).join('')}</div>` +
       `<div class="draft">${ORDER.map(t => { const T = TYPES[t], n = countOf(mine, t), ok = canAdd(S.turn, t);
@@ -1294,7 +1524,7 @@ function renderPanel() {
           <span class="st"><span>MOV <b>${T.move}</b></span><span>ATK <b>${T.atk}</b></span><span>DEF <b>${T.def}</b></span><span>HP <b>${T.hp || MAXHP}</b></span></span></button>`; }).join('')}</div>`;
     btns = `<button class="btn primary" type="button" id="draftOk" ${full ? '' : 'disabled'}>Confirm team</button><button class="btn" type="button" id="draftRnd">Random team</button>`;
   } else if (S.phase === 'place') {
-    const rank = S.turn === 'white' ? 1 : 8, pp = byId(S.placeId);
+    const rank = S.turn === 'white' ? 1 : N, pp = byId(S.placeId);
     prompt = `Place your <b>${pp ? labelOf(pp) : 'unit'}</b> on any empty square in rank ${rank}, your back row. Pick a different unit from your list below if you like.`;
   } else if (S.phase === 'select') {
     if (sel) {
@@ -1311,8 +1541,9 @@ function renderPanel() {
       }
     } else {
       const blocked = S.pieces.some(p => p.owner === S.turn && p.hp > 0 && !canMove(p));
-      prompt = 'Click one of your units on the board to choose which one moves this turn.' +
-        (blocked ? ' Units with no open square beside them can&rsquo;t be chosen.' : '');
+      const more = P().moves > 1 && S.used.length ? ` You have ${S.actsLeft} more ${S.actsLeft === 1 ? 'move' : 'moves'} this turn, each with a unit that hasn&rsquo;t moved yet.` : '';
+      prompt = (S.used.length ? 'Choose another unit to move.' : 'Click one of your units on the board to choose which one moves this turn.') + more +
+        (blocked ? ' Units with no open square beside them (or that already moved this turn) can&rsquo;t be chosen.' : '');
       btns = `<button class="btn primary" type="button" disabled>Roll to move</button>`;
     }
   } else if (S.phase === 'move') {
@@ -1322,15 +1553,21 @@ function renderPanel() {
     } else if (S.moveKind === 'short') {
       prompt = `You rolled <b>${S.roll}</b>, but your ${nm} only has room to move ${sq(S.moveDist)}. It moves as far as it can: click a highlighted square.`;
     } else {
-      prompt = `You rolled <b>${S.roll}</b>. Your ${nm} must move exactly ${sq(S.roll)} (no diagonals, no square twice). Click a highlighted square. ${TYPES[sel.type].diag ? 'Landing <b>diagonally</b> next to an enemy starts an attack.' : TYPES[sel.type].range === 2 ? 'Landing next to an enemy, or 2 squares from one in a straight line with nothing between, starts an attack.' : 'Landing next to an enemy starts an attack.'} Ending on a power cell picks it up.`;
+      const T = TYPES[sel.type];
+      prompt = `You rolled <b>${S.roll}</b>. Your ${nm} must move exactly ${sq(S.roll)} (${T.diagMove ? 'diagonally' : 'no diagonals'}, no square twice). ${T.hop ? 'It can hop over units and pits. ' : ''}Click a highlighted square. ${T.diag ? 'Landing <b>diagonally</b> next to an enemy starts an attack.' : T.range === 2 ? 'Landing next to an enemy, or 2 squares from one in a straight line with nothing between, starts an attack.' : 'Landing next to an enemy starts an attack.'}${T.splash ? ' Its blast also hits units beside the target, friends included.' : ''}${T.raid ? ' After attacking it may step 1 square away.' : ''} Ending on a power cell picks it up.`;
     }
     const dist = S.moveKind === 'short' ? S.moveDist : S.roll;
     if (dist >= CHARGE_MIN) prompt += ` <b>Charge:</b> this move is ${dist} squares, so an attack at the end gets +1 attack die.`;
+  } else if (S.phase === 'teleport') {
+    prompt = `<span class="cc cell-tele">Teleport:</span> click any square with a gold ring to move your <b>${TYPES[sel.type].name}</b> there. It can attack from its new square.`;
+  } else if (S.phase === 'raid') {
+    prompt = `Your <b>${TYPES[sel.type].name}</b> can step 1 square away now. Click a highlighted square, or click the Raider itself to stay.`;
+    btns = `<button class="btn" type="button" id="stayBtn">Stay here</button>`;
   } else if (S.phase === 'attack') {
     prompt = `Your <b>${TYPES[sel.type].name}</b> ${S.pinned ? 'is pinned' : 'landed'} next to ${S.targets.length} enemies. Click the red-ringed unit you want to attack.`;
   } else if (S.phase === 'over') {
     prompt = S.winBy === 'points'
-      ? `${cap(S.winner)} reached ${WIN_POINTS} points (${S.points[S.winner]} to ${S.points[other(S.winner)]}).`
+      ? `${cap(S.winner)} reached ${winPoints()} points (${S.points[S.winner]} to ${S.points[other(S.winner)]}).`
       : `${cap(S.winner)} has removed all of ${cap(other(S.winner))}'s units.`;
     btns = `<button class="btn primary" type="button" id="againBtn">Play again</button>`;
   }
@@ -1341,6 +1578,7 @@ function renderPanel() {
   on('draftOk', () => { if (!locked()) { draftConfirm(); render(); } });
   on('draftRnd', draftRandom);
   on('passBtn', passTurn);
+  on('stayBtn', () => { const p = byId(S.selected); if (p && !locked()) onSquare(p.r, p.c); });
   on('againBtn', () => openDialog(true));
 }
 
@@ -1357,7 +1595,7 @@ function renderRosters() {
         ((S.phase === 'place' && !isPlaced(p)) || (S.phase === 'select' && choosable(p)));
       const active = (S.phase === 'place' && p.owner === S.turn && S.placeId === p.id) || S.selected === p.id;
       const where = out ? 'out' : !isPlaced(p) ? 'not placed'
-        : coord(p.r, p.c) + (S.phase === 'select' && !canMove(p) ? ' &middot; blocked' : firstGuardMove(p) ? ' &middot; 2 dice first move' : '');
+        : coord(p.r, p.c) + (S.phase === 'select' && p.owner === S.turn && !notUsed(p) ? ' &middot; moved' : S.phase === 'select' && !canMove(p) ? ' &middot; blocked' : firstGuardMove(p) ? ' &middot; 2 dice first move' : '');
       html += `<button type="button" class="unit${can ? ' can' : ''}${active ? ' active' : ''}${out ? ' out' : ''}" data-id="${p.id}" ${can ? '' : 'tabindex="-1"'}>
         <span class="mini token ${owner}">${svg(p.type)}</span>
         <span class="nm">${labelOf(p)}<span class="where">${where}</span></span>
@@ -1389,9 +1627,15 @@ function start(data) {
   if (!S.draft) S.draft = { white: [], black: [] };
   if (!S.guardUsed) S.guardUsed = { white: S.pieces.some(p => p.owner === 'white' && p.type === 'guard' && p.hasMoved), black: S.pieces.some(p => p.owner === 'black' && p.type === 'guard' && p.hasMoved) };
   if (S.placeType && !S.placeId) S.placeId = S.turn + '-' + S.placeType;   // games saved before power cells (they keep 3 units each)
+  if (!S.size) S.size = 'small';   // games saved before map sizes
+  if (!S.pits) S.pits = [];
+  if (!S.used) S.used = [];
+  if (!S.actsLeft) S.actsLeft = 1;
+  N = P().n;
   if (!S.terrain) S.terrain = 1 + Math.floor(Math.random() * 2147483000);
   drawTerrain(S.terrain);
   renderSwatches();
+  renderSizes();
   render();
   openDialog(true);   // rules and opponent choice every time the game opens
 }
