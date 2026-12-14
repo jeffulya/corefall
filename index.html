@@ -230,6 +230,7 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   filter: drop-shadow(0 0 6px rgb(255, 214, 64)); animation: zap .55s steps(5) forwards; }
 @keyframes zap { 0% { transform: scale(.4) rotate(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15) rotate(70deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .token .stunb { animation: none; } }
+.sq.lay::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 2px dashed rgb(255, 140, 40); box-shadow: 0 0 10px rgba(255, 140, 40, .6); pointer-events: none; }
 .sq .trap { position: absolute; inset: 22%; display: grid; place-items: center; border-radius: 50%; pointer-events: none;
   border: 2px dashed rgba(var(--trap), .9); background: radial-gradient(circle, rgba(var(--trap), .28), rgba(var(--trap), .06) 70%); }
 .sq .trap svg { width: 62%; height: 62%; fill: none; stroke: rgb(var(--trap)); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(var(--trap))); }
@@ -540,7 +541,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       </tbody>
     </table>
     <ul class="rules-list">
-          <li><b>Pick your team:</b> choose your units from the 13 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
+          <li><b>Pick your team:</b> choose your units from the 14 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
           <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
           <li><b>Hidden traps:</b> each map hides traps (4 on Small, 6 on Medium, 9 on Large, 12 on Extra large), split between the two halves and never on back rows, the Core, barriers or pits. Nobody knows where they are. A unit that ends on one (by moving, teleporting, stepping away, a swap or being knocked back) sets it off. Half are <b>stun traps</b> (the unit can&rsquo;t move or attack on its side&rsquo;s next turn) and half are <b>damage traps</b> (1 damage, which can destroy it; the other side scores the points). Passing over a trap does nothing. A sprung trap stays on the board, now visible, and goes off again for the next unit that ends there.</li>
@@ -559,6 +560,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Sniper</b> (Move 1, Attack 2, Defense 1, <b>2 hit points</b>): attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A Sniper hit does <b>2 damage</b> (plus knockback as usual).</li>
           <li><b>Archer</b> (Move 1, Attack 1, Defense 1): attacks an enemy beside it, or 2 squares away in a straight line. It <b>shoots over barriers</b> and pits, but not over a unit.</li>
           <li><b>Grappler</b> (Move 1, Attack 2, Defense 1, <b>4 hit points</b>): when it hits and the target survives, there is no knockback; instead the two <b>swap places</b>. Good for pulling an enemy off the Core.</li>
+          <li><b>Trapper</b> (Move 1, Attack 0, Defense 1): it never attacks. After it moves, it may place a <b>trap</b> on any empty square next to where it landed (diagonals count). Its traps are visible (orange) and hit only enemies: an enemy that ends on one, by moving or being knocked back, takes 1 damage and the trap is used up. Your own units can stand on them safely. <b>Free move:</b> once a turn, moving a Trapper doesn&rsquo;t use up one of your moves.</li>
           <li><b>Engineer</b> (Move 1, Attack 1, Defense 1): every unit it attacks is <b>stunned</b>, whether the attack hits or is blocked (a hit also does damage and knockback as usual). A stunned unit can&rsquo;t move or attack on its side&rsquo;s next turn; it is marked with a yellow lightning badge. A stunned unit standing on the Core still counts there.</li>
           <li><b>Bombard</b> (Move 1, Attack 2, Defense 1): its blast also hits the squares straight beside the target (not the Bombard&rsquo;s own square), <b>friends included</b>. Everyone in the blast rolls their own defense against the same attack total. A blast hit does 1 damage with no knockback. If the blast destroys one of your own units, the other side scores the 2 points.</li>
           <li><b>Hopper</b> (Move 1, Attack 2, Defense 1): can move over other units and pits, counting them as squares, but must end on an empty square. It can&rsquo;t cross barriers. If no empty square fits its roll (say it rolls 1 while boxed in by units), it stays put and the move is used up.</li>
@@ -603,13 +605,14 @@ const TYPES = {
   tank:    { name: 'Tank',    move: 1, atk: 1, def: 1, hp: 5, icon: '<rect x="4" y="7" width="16" height="10" rx="2"/>' },
   sniper:  { name: 'Sniper',  move: 1, atk: 2, def: 1, hp: 2, dmg: 2, near: false, far: true, farBlock: 'wu', icon: '<circle cx="12" cy="12" r="7"/>' },
   archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, far: true, farBlock: 'u', icon: '<path d="M6 4 C14 8 14 16 6 20 M6 4 V20 M4 12 H20"/>' },
+  trapper: { name: 'Trapper', move: 1, atk: 0, def: 1, layTrap: true },
   engineer:{ name: 'Engineer', move: 1, atk: 1, def: 1, stun: true, icon: '<path d="M13 3 L6 13 H11 L10 21 L18 10 H13 Z"/>' },
   grappler:{ name: 'Grappler', move: 1, atk: 2, def: 1, hp: 4, swap: true, icon: '<path d="M5 9 H17 L14 6 M19 15 H7 L10 18"/>' },
   bombard: { name: 'Bombard', move: 1, atk: 2, def: 1, splash: true, icon: '<circle cx="12" cy="12" r="5"/>' },
   hopper:  { name: 'Hopper',  move: 1, atk: 2, def: 1, hop: true, icon: '<path d="M4 18 C8 6 16 6 20 18"/>' },
   raider:  { name: 'Raider',  move: 1, atk: 2, def: 1, raid: true, icon: '<path d="M5 19 L19 5 M19 5 H12 M19 5 V12"/>' },
 };
-const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper', 'archer', 'grappler', 'engineer', 'bombard', 'hopper', 'raider'];
+const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper', 'archer', 'grappler', 'engineer', 'trapper', 'bombard', 'hopper', 'raider'];
 const MAX_SAME = 2;
 // Map sizes. Barriers, pits and power cells grow with the board (about 3 barriers and 2 pits per half, and 3 cells, per 64 squares).
 const PRESETS = {
@@ -622,14 +625,14 @@ const P = () => PRESETS[S && S.size] || PRESETS.small;
 let N = 8;   // board width and height for the current game
 const teamSize = () => P().team, winPoints = () => P().win;
 const onBoard = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
-const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Swaps places on a hit', engineer: 'Stuns what it attacks',
+const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Swaps places on a hit', engineer: 'Stuns what it attacks', trapper: 'Places traps, no attack',
   bombard: 'Blast hits around target', hopper: 'Jumps units and pits', raider: 'Hits, then steps away' };
 // Strong, varied teams from the playtests; the computer picks one of these at random.
 const CPU_TEAMS = [['scout','scout','shade','sniper'], ['shade','tank','tank','sniper'], ['striker','scout','shade','shade'], ['scout','scout','lancer','shade'],
   ['lancer','shade','shade','tank'], ['striker','shade','shade','tank'], ['striker','striker','lancer','tank'], ['scout','scout','shade','tank'], ['scout','scout','lancer','lancer'],
-  ['scout','scout','bombard','shade'], ['striker','hopper','raider','shade'], ['scout','archer','grappler','shade'], ['striker','scout','engineer','shade'], ['striker','scout','archer','sniper'], ['scout','bombard','hopper','tank'], ['raider','raider','scout','shade']];
+  ['scout','scout','bombard','shade'], ['striker','hopper','raider','shade'], ['scout','archer','grappler','shade'], ['striker','scout','engineer','shade'], ['striker','scout','trapper','tank'], ['striker','scout','archer','sniper'], ['scout','bombard','hopper','tank'], ['raider','raider','scout','shade']];
 // Bigger teams start from one of the teams above and fill up from the stronger types.
-const CPU_FILL = ['scout', 'shade', 'striker', 'lancer', 'tank', 'bombard', 'hopper', 'raider', 'sniper', 'archer', 'grappler', 'engineer'];
+const CPU_FILL = ['scout', 'shade', 'striker', 'lancer', 'tank', 'bombard', 'hopper', 'raider', 'sniper', 'archer', 'grappler', 'engineer', 'trapper'];
 function cpuTeam() {
   const t = CPU_TEAMS[Math.floor(Math.random() * CPU_TEAMS.length)].slice();
   for (let i = 0; t.length < teamSize() && i < 500; i++) { const k = CPU_FILL[Math.floor(Math.random() * CPU_FILL.length)]; if (countOf(t, k) < MAX_SAME) t.push(k); }
@@ -723,6 +726,7 @@ const HOLO_ICONS = {
   tank:    '<path d="M4 8.5 L8.5 4 H15.5 L20 8.5 V15.5 L15.5 20 H8.5 L4 15.5 Z"/><path d="M8 12 H16 M12 8 V16"/>',
   sniper:  '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 1.5 V6 M12 18 V22.5 M1.5 12 H6 M18 12 H22.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>',
   archer:  '<path d="M7 3 C15.5 6.5 15.5 17.5 7 21"/><path d="M7 3 V21" stroke-dasharray="2 2"/><path d="M3.5 12 H20.5 M17 8.8 L20.5 12 L17 15.2"/>',
+  trapper: '<path d="M3.5 17.5 H20.5"/><path d="M5 17.5 L7.5 10 L10 17.5 M10 17.5 L12 7 L14 17.5 M14 17.5 L16.5 10 L19 17.5"/><circle cx="12" cy="4" r="1.3"/>',
   engineer:'<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.2"/><path d="M13.2 5.5 L8.2 12.6 H12 L10.8 18.5 L15.8 11.2 H12 Z"/>',
   grappler:'<path d="M4 8.5 H17.5 M14 5 L17.5 8.5 L14 12"/><path d="M20 15.5 H6.5 M10 12 L6.5 15.5 L10 19"/>',
   bombard: '<circle cx="12" cy="12" r="3.4"/><path d="M12 2.5 V6.2 M12 17.8 V21.5 M2.5 12 H6.2 M17.8 12 H21.5"/><path d="M5.6 5.6 L7.6 7.6 M18.4 5.6 L16.4 7.6 M5.6 18.4 L7.6 16.4 M18.4 18.4 L16.4 16.4"/>',
@@ -823,13 +827,13 @@ function makeTraps() {
 }
 const trapAt = (r, c) => (S.traps || []).find(t => t.r === r && t.c === c);
 const vtrapAt = (r, c) => (S.vtraps || []).find(t => t.r === r && t.c === c);
-const knownTrapAt = (r, c) => { const t = trapAt(r, c); return (t && t.seen) || vtrapAt(r, c); };
+const knownTrapAt = (r, c, side) => { const t = trapAt(r, c), v = vtrapAt(r, c); return (t && t.seen) || (v && v.owner !== side); };
 // A unit that ends on a trap (by moving, teleporting, stepping away, a swap or knockback) sets it off.
 // Returns null, or { kind, msg } after applying it. Damage can destroy the unit (the caller scores it).
 function springTrap(p) {
   if (!p || p.hp <= 0 || !isPlaced(p)) return null;
   const at = coord(p.r, p.c), v = vtrapAt(p.r, p.c);
-  if (v) {   // a Trapper's trap: 1 damage to anyone, then it is gone
+  if (v && v.owner !== p.owner) {   // a Trapper's trap: 1 damage to an enemy, then it is gone (its own side is safe)
     S.vtraps = S.vtraps.filter(x => x !== v);
     p.hp -= 1;
     return { kind: 'dmg', msg: `${unitName(p)} steps on a ${cap(v.owner)} Trapper’s trap on ${at}: −1 hit point${p.hp <= 0 ? '' : ` (${p.hp}/${hpMax(p)})`}.` };
@@ -889,7 +893,9 @@ const notUsed = p => !(S.used || []).includes(p.id);   // each move in a turn us
 const isStunned = p => p.stunUntil !== undefined && p.stunUntil === (S.turnNo || 0);
 const stunPending = p => p.stunUntil !== undefined && p.stunUntil >= (S.turnNo || 0);
 function stun(p) { p.stunUntil = (S.turnNo || 0) + (p.owner === S.turn ? 2 : 1); }
-const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) && !isStunned(p) &&
+// When the turn's moves are used up, only a Trapper that hasn't had its free move can still go.
+const hasMoveLeft = p => p.owner !== S.turn || !(S.actsLeft <= 0) || (TYPES[p.type].layTrap && !S.freeUsed);
+const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) && !isStunned(p) && hasMoveLeft(p) &&
   (plainMover(passFlags(p)) ? openNeighbors(p.r, p.c, p).length > 0 : walkAll(p, 4).longest > 0);
 const anyCanMove = owner => S.pieces.some(p => p.owner === owner && canMove(p));
 // When none of a player's units can move at the start of the turn, a pinned unit with an enemy in range may attack from where it stands.
@@ -946,6 +952,7 @@ const reachable = (p, steps) => reachFrom(p, walkAll(p, steps), steps);
 // 'w' a barrier, 'u' a unit. Pits never block shots. Sniper: 'wu'; Archer: 'u' (it shoots over barriers).
 function adjacentEnemies(p) {
   const T = TYPES[p.type];
+  if (!T.atk) return [];   // the Trapper never attacks
   const out = T.near === false ? [] : (T.diag ? DIAG : DIRS).map(([dr, dc]) => pieceAt(p.r + dr, p.c + dc));
   if (T.far) for (const [dr, dc] of DIRS) {
     const mr = p.r + dr, mc = p.c + dc, fr = p.r + 2 * dr, fc = p.c + 2 * dc;
@@ -1087,6 +1094,9 @@ function onSquare(r, c) {
   } else if (S.phase === 'raid') {
     if (!((r + ',' + c) in S.reach)) return;
     doRaidStep(r, c);
+  } else if (S.phase === 'lay') {
+    if (!((r + ',' + c) in S.reach)) return;
+    doLay(r, c);
   }
   render();
 }
@@ -1168,10 +1178,33 @@ function doMove(r, c) {
   afterLanding(p);
 }
 function afterLanding(p) {
+  if (TYPES[p.type].layTrap) { startLay(p); return; }
   S.targets = adjacentEnemies(p);
   if (S.targets.length === 1) { S.phase = 'attack'; doAttack(byId(S.targets[0])); }
   else if (S.targets.length > 1) S.phase = 'attack';
   else finishAction();
+}
+// Trapper: after moving it may place a trap on any empty square within 1 square of where it landed (diagonals count).
+function laySquares(p) {
+  const out = {};
+  for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+    const r = p.r + dr, c = p.c + dc;
+    if ((dr || dc) && onBoard(r, c) && freeEnd(r, c) && !cellAt(r, c) && !vtrapAt(r, c) && !(trapAt(r, c) && trapAt(r, c).seen)) out[r + ',' + c] = 1;
+  }
+  return out;
+}
+function startLay(p) {
+  const spots = laySquares(p);
+  if (!Object.keys(spots).length) { log(`${unitName(p)} has no open square to place a trap.`, p.owner); finishAction(); return; }
+  spots[p.r + ',' + p.c] = 0;   // clicking the Trapper itself skips placing
+  S.phase = 'lay'; S.reach = spots;
+}
+function doLay(r, c) {
+  const p = byId(S.selected);
+  S.reach = null;
+  if (r === p.r && c === p.c) log(`${unitName(p)} doesn’t place a trap.`, p.owner);
+  else { S.vtraps = (S.vtraps || []).concat({ r, c, owner: p.owner }); log(`${unitName(p)} places a trap on ${coord(r, c)}.`, p.owner); if (!fxOff()) fxEl0([r, c], 'spark', 30); }
+  finishAction();
 }
 // Teleport cell: the player picks any empty square off the Core. `next` is what happens after: 'attack' or 'end'.
 function startTeleport(p, next) {
@@ -1207,9 +1240,11 @@ function doRaidStep(r, c) {
 }
 // After one unit's move (and any attack) is done: the same player moves another unit if they have moves left.
 function finishAction() {
-  S.actsLeft = (S.actsLeft || 1) - 1;
+  const mover = S.selected && byId(S.selected);
+  if (mover && TYPES[mover.type].layTrap && !S.freeUsed) S.freeUsed = true;   // moving a Trapper doesn't use up a move (once a turn)
+  else S.actsLeft = (S.actsLeft || 1) - 1;
   S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
-  if (S.actsLeft > 0 && anyCanMove(S.turn)) { S.phase = 'select'; return; }
+  if (anyCanMove(S.turn)) { S.phase = 'select'; return; }   // (with no moves left, only a free Trapper move counts)
   endTurn();
 }
 
@@ -1319,7 +1354,7 @@ function endTurn() {
   }
   S.turn = other(S.turn); S.turnNo = (S.turnNo || 0) + 1;
   S.phase = 'select'; S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
-  S.used = []; S.actsLeft = P().moves;
+  S.used = []; S.actsLeft = P().moves; S.freeUsed = false;
 }
 
 /* ---------- rules and opponent dialog ---------- */
@@ -1399,7 +1434,7 @@ function attackValue(p, t, moved) {
   if (T.swap && !kill && isCrown(t.r, t.c)) v += ph * 1.5;   // pulling an enemy off the Core
   if (T.stun) v += (1 - (kill ? ph : 0)) * 1.1;              // the stun lands even on a miss
   if (!kill && !slam && !T.swap) { const nr = t.r + Math.sign(t.r - p.r), nc = t.c + Math.sign(t.c - p.c);
-    if (onBoard(nr, nc) && knownTrapAt(nr, nc)) v += ph * 1.6; }          // knock it onto a trap it can see
+    if (onBoard(nr, nc) && knownTrapAt(nr, nc, t.owner)) v += ph * 1.6; }          // knock it onto a trap it can see
   // the Bombard's blast: count enemies it would catch, and subtract friends
   for (const q of blastVictims(p, t)) {
     const pq = HIT[a + ',' + Math.min(defDiceFor(q), 3)] * (q.hp <= 1 ? 7 : 2.5);
@@ -1427,7 +1462,7 @@ function spotValue(p, r, c, moved) {
     if (p.type === 'guard' || p.type === 'tank') v += 0.6;   // tough units make the best Core holders
   }
   v -= 0.35 * crownDist(r, c);
-  if (knownTrapAt(r, c)) v -= p.hp <= 1 && (vtrapAt(r, c) || trapAt(r, c).kind === 'dmg') ? 8 : 2.2;   // a trap it knows about
+  if (knownTrapAt(r, c, me)) v -= p.hp <= 1 && (vtrapAt(r, c) || trapAt(r, c).kind === 'dmg') ? 8 : 2.2;   // a trap it knows about
   // power cells are worth a detour, especially a kind the unit doesn't already hold
   const cell = cellAt(r, c);
   if (cell) v += cellValue(p, cell.type);
@@ -1508,6 +1543,19 @@ function cpuStep() {
     onSquare(spot[0], spot[1]);
   } else if (S.phase === 'attack') {
     doAttack(bestTarget(byId(S.selected)));
+  } else if (S.phase === 'lay') {
+    const p = byId(S.selected), foes = enemiesOf(p.owner);
+    let best = null, bv = -Infinity;
+    for (const k in S.reach) {
+      if (!S.reach[k]) continue;
+      const [r, c] = k.split(',').map(Number);
+      let v = Math.min(2, .5 * foes.filter(q => Math.abs(q.r - r) + Math.abs(q.c - c) <= 3).length)
+        + .6 * foes.filter(q => Math.abs(q.r - r) + Math.abs(q.c - c) === 1).length
+        + (isCrown(r, c) ? 1 : crownDist(r, c) === 1 ? .5 : 0) + Math.random() * .1;
+      if (v > bv) { bv = v; best = [r, c]; }
+    }
+    if (!best) best = [p.r, p.c];
+    onSquare(best[0], best[1]);
   } else if (S.phase === 'teleport' || S.phase === 'raid') {
     // teleport: the best square anywhere; raid: step away only if it beats staying
     const p = byId(S.selected);
@@ -1592,10 +1640,10 @@ function renderBoard() {
     if (human && S.phase === 'place' && r === backRow(S.turn) && !p) cls.push('place', 'clickable');
     if (human && S.phase === 'select' && p && choosable(p)) cls.push('mine', 'clickable');
     if (sel && p && p.id === sel.id) cls.push('sel');
-    if ((S.phase === 'teleport' || S.phase === 'raid') && S.reach && k in S.reach) {
+    if ((S.phase === 'teleport' || S.phase === 'raid' || S.phase === 'lay') && S.reach && k in S.reach) {
       const stay = p && sel && p.id === sel.id;
-      cls.push(human ? 'clickable' : '', stay ? 'stay' : S.phase === 'teleport' ? 'tele' : 'reach');
-      label += stay ? ', stay here' : S.phase === 'teleport' ? ', teleport here' : ', step here';
+      cls.push(human ? 'clickable' : '', stay ? 'stay' : S.phase === 'teleport' ? 'tele' : S.phase === 'lay' ? 'lay' : 'reach');
+      label += stay ? (S.phase === 'lay' ? ', don’t place a trap' : ', stay here') : S.phase === 'teleport' ? ', teleport here' : S.phase === 'lay' ? ', place a trap here' : ', step here';
     }
     if (S.phase === 'move' && S.reach && k in S.reach) {
       cls.push(human ? 'clickable' : '', p ? 'stay' : 'reach');
@@ -1782,7 +1830,7 @@ $('stage').addEventListener('click', e => {
 function renderPanel() {
   const t = S.phase === 'over' ? S.winner : S.turn;
   const who = side => cap(side) + (S.mode === 'cpu' ? (isCpu(side) ? ' (computer)' : ' (you)') : '');
-  const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', teleport: 'Teleport', raid: 'Step away', over: 'Game over' }[S.phase]
+  const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', teleport: 'Teleport', raid: 'Step away', lay: 'Place a trap', over: 'Game over' }[S.phase]
     + (P().moves > 1 && ['select', 'move', 'attack', 'teleport', 'raid'].includes(S.phase) ? ` &middot; move ${Math.min(P().moves - (S.actsLeft || 1) + 1, P().moves)} of ${P().moves}` : '');
   $('turn').className = 'turn ' + t;
   $('turn').innerHTML = `<span class="chip ${t}"></span><div><div class="phase">${phaseName}</div><h2>${
@@ -1822,6 +1870,9 @@ function renderPanel() {
       prompt = `<b>${TYPES[sel.type].name}</b> on ${coord(sel.r, sel.c)} selected. Roll to see how far it can move.` +
         (firstGuardMove(sel) ? ' This is the Guard&rsquo;s first move, so it rolls 2 dice.' : '');
       btns = `<button class="btn primary" type="button" id="rollBtn">Roll ${n} ${n > 1 ? 'dice' : 'die'} to move</button>`;
+    } else if (S.actsLeft <= 0) {
+      prompt = 'Your moves are used up, but your <b>Trapper</b> still has its free move. Click it to move, or end your turn.';
+      btns = `<button class="btn" type="button" id="endBtn">End turn</button>`;
     } else if (!anyCanMove(S.turn)) {
       if (S.pieces.some(p => p.owner === S.turn && canAttackPinned(p))) {
         prompt = 'None of your units can move. Click a pinned unit that has an enemy in range to attack from where it stands.';
@@ -1850,6 +1901,9 @@ function renderPanel() {
     if (dist >= CHARGE_MIN) prompt += ` <b>Charge:</b> this move is ${dist} squares, so an attack at the end gets +1 attack die.`;
   } else if (S.phase === 'teleport') {
     prompt = `<span class="cc cell-tele">Teleport:</span> click any square with a gold ring to move your <b>${TYPES[sel.type].name}</b> there. It can attack from its new square.`;
+  } else if (S.phase === 'lay') {
+    prompt = `Your <b>Trapper</b> can place a trap on any square with an orange ring (next to it, diagonals count). An enemy that ends there takes 1 damage; your own units are safe. Click the Trapper itself to skip.`;
+    btns = `<button class="btn" type="button" id="stayBtn">Don’t place</button>`;
   } else if (S.phase === 'raid') {
     prompt = `Your <b>${TYPES[sel.type].name}</b> can step 1 square away now. Click a highlighted square, or click the Raider itself to stay.`;
     btns = `<button class="btn" type="button" id="stayBtn">Stay here</button>`;
@@ -1868,6 +1922,7 @@ function renderPanel() {
   on('draftOk', () => { if (!locked()) { draftConfirm(); render(); } });
   on('draftRnd', draftRandom);
   on('passBtn', passTurn);
+  on('endBtn', () => { if (!locked() && S.phase === 'select') { log(`${cap(S.turn)} ends the turn.`, S.turn); endTurn(); render(); } });
   on('stayBtn', () => { const p = byId(S.selected); if (p && !locked()) onSquare(p.r, p.c); });
   on('againBtn', () => openDialog(true));
 }
