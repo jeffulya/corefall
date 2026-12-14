@@ -265,6 +265,38 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 @keyframes lock { 50% { outline-offset: 7px; box-shadow: 0 0 22px var(--danger); } }
 
 /* combat effects */
+/* attack animation layer: projectiles, slashes, blasts, sparks, shattering units */
+.fx2 { position: relative; pointer-events: none; display: grid; place-items: center; transform: translateZ(7px); z-index: 4; }
+.fx2 .bolt { width: 58%; height: 9%; border-radius: 99px; background: linear-gradient(90deg, transparent, rgb(var(--fxc)) 55%, #fff);
+  box-shadow: 0 0 10px rgb(var(--fxc)), 0 0 24px rgb(var(--fxc)); }
+.fx2 .arrow { position: relative; width: 50%; height: 5%; background: linear-gradient(90deg, rgba(var(--fxc), 0), rgb(var(--fxc)) 40%, #fff); box-shadow: 0 0 8px rgb(var(--fxc)); }
+.fx2 .arrow::after { content: ""; position: absolute; right: -14%; top: 50%; width: 18%; aspect-ratio: 1; transform: translateY(-50%); background: #fff; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.fx2 .shell { width: 28%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, rgb(255, 180, 70) 40%, rgba(255, 90, 40, 0) 72%); box-shadow: 0 0 18px rgb(255, 150, 50); }
+.fx2 .trail { position: absolute; width: 40%; height: 40%; border-radius: 50%; background: radial-gradient(circle, rgba(var(--fxc), .55), transparent 70%); }
+.fx2.slash::before, .fx2.slash::after { content: ""; position: absolute; left: 6%; right: 6%; top: 47%; height: 7%; border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #fff 45%, #fff 55%, transparent); box-shadow: 0 0 14px var(--danger), 0 0 4px #fff;
+  transform: rotate(-38deg) scaleX(0); animation: slash .36s cubic-bezier(.2, .8, .3, 1) forwards; }
+.fx2.slash::after { transform: rotate(38deg) scaleX(0); animation-delay: .07s; }
+.fx2.slash.one::after { display: none; }
+@keyframes slash { 35% { opacity: 1; } 100% { transform: rotate(var(--rot, -38deg)) scaleX(1.15); opacity: 0; } }
+.fx2.slash::after { --rot: 38deg; }
+.fx2.boom::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; border: 3px solid rgb(255, 170, 70);
+  box-shadow: 0 0 22px rgb(255, 140, 40), inset 0 0 20px rgba(255, 140, 40, .7); animation: boom .6s ease-out forwards; }
+.fx2.boom::after { content: ""; position: absolute; inset: 20%; border-radius: 50%; background: radial-gradient(circle, #fff, rgb(255, 170, 60) 40%, transparent 72%); animation: boom .45s ease-out forwards; }
+@keyframes boom { from { transform: scale(.15); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.fx2.spark::before { content: ""; position: absolute; inset: 22%; background: #fff; clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 40% 62%, 0 50%, 40% 38%);
+  filter: drop-shadow(0 0 6px #fff) drop-shadow(0 0 12px var(--danger)); animation: spark .4s ease-out forwards; }
+@keyframes spark { from { transform: scale(.2) rotate(0); opacity: 1; } to { transform: scale(1.3) rotate(40deg); opacity: 0; } }
+.fx2.shield::before { content: ""; position: absolute; inset: 4%; border-radius: 50%; border: 3px solid var(--good);
+  box-shadow: 0 0 18px var(--good), inset 0 0 14px var(--good); animation: shield .5s ease-out forwards; }
+@keyframes shield { from { transform: scale(.7); opacity: 0; } 30% { opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+.fx2.ghost .token { width: 74%; }
+.fx2 .shard { position: absolute; left: 44%; top: 44%; width: 12%; height: 12%; background: rgb(var(--fxc)); box-shadow: 0 0 8px rgb(var(--fxc)); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.stage.shake-big { animation: shakeBig .6s cubic-bezier(.36, .07, .19, .97); }
+@keyframes shakeBig {
+  10%, 90% { transform: translate(-2px, 1px); } 20%, 80% { transform: translate(6px, -2px); }
+  30%, 50%, 70% { transform: translate(-9px, 2px); } 40%, 60% { transform: translate(9px, -1px); }
+}
 .fx { position: relative; margin: -10%; pointer-events: none; transform: translateZ(4px); display: grid; place-items: center; z-index: 3; }
 .fx::before { content: ""; position: absolute; inset: 10%; border-radius: 50%; animation: burst .6s ease-out forwards; }
 .fx.hit::before, .fx.kill::before { background: radial-gradient(circle, rgba(255, 255, 255, .9), var(--danger) 35%, transparent 70%); }
@@ -493,17 +525,17 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
     <ul class="rules-list">
           <li><b>Pick your team:</b> choose your units from the 12 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
-          <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them, and a unit knocked back into one takes 1 extra damage.</li>
-          <li><b>Pits:</b> pits are dark holes, also the same number in each half. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> (3 in all) and climbs back out where it stood.</li>
+          <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
+          <li><b>Pits:</b> pits are dark holes, also the same number in each half. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
           <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
           <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
           <li><b>More moves on bigger maps:</b> on Medium and Large you move 2 units each turn, and on Extra large 3. Each move must use a different unit. The Core is scored once, at the end of your whole turn.</li>
           <li><b>Moving is mandatory.</b> If any of your units can move, you must move one.</li>
-          <li><b>Pinned:</b> if none of your units can move at the start of your turn, a unit next to an enemy may attack from where it stands. If none is next to an enemy, the turn passes.</li>
+          <li><b>Pinned:</b> if none of your units can move at the start of your turn, a unit with an enemy in attack range (beside it, or 2 squares away for the Sniper and Archer) may attack from where it stands. If none has one, the turn passes.</li>
           <li><b>Tight spots:</b> a unit with no open square beside it can't be chosen to move. If a unit has only one open square beside it and nowhere further to go, it steps back and forth for the full roll. Otherwise, if there's no room to move the full roll, it moves as far as it can.</li>
-          <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper and Archer shoot from range (see below). If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point. Ties go to the defender.</li>
+          <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper and Archer shoot from range (see below). If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point (2 from a Sniper). Ties go to the defender.</li>
           <li><b>Charge:</b> a unit that moved 3 or more squares this turn adds 1 attack die.</li>
-          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. If the edge of the board, a barrier or another unit is in the way, it takes 1 extra damage instead (2 in all). A pit there means 3 damage in all.</li>
+          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. This happens after ranged hits too, still 1 square. If the edge of the board, a barrier or another unit is in the way, it takes 1 extra damage instead (2 in all, 3 from a Sniper). A pit there means 2 extra damage. The Grappler never knocks back (it swaps places instead), and the Bombard&rsquo;s blast doesn&rsquo;t either.</li>
           <li><b>The Core:</b> the glowing center squares (2&times;2 on Small and Medium, 4&times;4 on Large and Extra large). End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
           <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points). The other units are described below. All units have 3 hit points except the Tank (5), the Grappler (4) and the Sniper (2).</li>
           <li><b>Sniper</b> (Move 1, Attack 2, Defense 1, <b>2 hit points</b>): attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A Sniper hit does <b>2 damage</b> (plus knockback as usual).</li>
@@ -764,7 +796,7 @@ const notUsed = p => !(S.used || []).includes(p.id);   // each move in a turn us
 const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) &&
   (plainMover(passFlags(p)) ? openNeighbors(p.r, p.c, p).length > 0 : walkAll(p, 4).longest > 0);
 const anyCanMove = owner => S.pieces.some(p => p.owner === owner && canMove(p));
-// When none of a player's units can move at the start of the turn, a pinned unit next to an enemy may attack from where it stands.
+// When none of a player's units can move at the start of the turn, a pinned unit with an enemy in range may attack from where it stands.
 const canAttackPinned = p => p.hp > 0 && isPlaced(p) && !(S.used || []).length && !anyCanMove(p.owner) && adjacentEnemies(p).length > 0;
 // Can this unit be chosen during the "choose a unit" step?
 const choosable = p => p.owner === S.turn && (canMove(p) || canAttackPinned(p));
@@ -870,7 +902,7 @@ const CPU_SIDE = 'black';
 let cpuActing = false, cpuTimer = null;
 const isCpu = side => S.mode === 'cpu' && side === CPU_SIDE;
 const cpuTurn = () => isCpu(S.turn) && S.phase !== 'over';
-const locked = () => busy || (cpuTurn() && !cpuActing) || dialogOpen();
+const locked = () => busy || animating || (cpuTurn() && !cpuActing) || dialogOpen();
 function rollDice(groups, done) {
   // groups: [{label, n}]
   const final = groups.map(g => Array.from({ length: g.n }, () => rollDie(g.sides)));
@@ -1103,6 +1135,9 @@ function doAttack(target) {
     ...blast.map(q => ({ label: `Blast &middot; ${unitName(q)}${bufOf(q).def ? ' <span class="cc cell-def">(cell +1)</span>' : ''}`, n: defDiceFor(q), sides: COMBAT_SIDES, best: true })),
   ];
   rollDice(groups, ([atk, def, ...bdef]) => {
+    const T = TYPES[p.type], pFrom = [p.r, p.c], tFrom = [target.r, target.c];
+    const plan = { att: { from: pFrom }, tgt: { type: target.type, owner: target.owner, from: tFrom },
+      shot: T.splash ? 'shell' : T.far && Math.abs(tFrom[0] - pFrom[0]) + Math.abs(tFrom[1] - pFrom[1]) > 1 ? (T.near === false ? 'bolt' : 'arrow') : null, blast: [] };
     bufOf(p).atk = 0; bufOf(target).def = 0;   // combat cells are used up by this fight
     // Attack dice are added up; defense keeps only its highest die. Ties go to the defender.
     const aTotal = sum(atk), dBest = Math.max(...def);
@@ -1112,8 +1147,8 @@ function doAttack(target) {
       bufOf(q).def = 0;
       const best = Math.max(...bdef[i]), bhit = aTotal > best;
       blastLog.push({ name: unitName(q), type: q.type, owner: q.owner, def: bdef[i], hit: bhit });
-      if (bhit) { q.hp -= 1; combatFx(q.r, q.c, q.hp <= 0 ? 'kill' : 'hit', q.hp <= 0 ? 'KO' : '&minus;1'); if (q.hp <= 0) fallen.push(q); }
-      else combatFx(q.r, q.c, 'block', 'BLOCK');
+      if (bhit) { q.hp -= 1; if (q.hp <= 0) fallen.push(q); }
+      plan.blast.push({ at: [q.r, q.c], type: q.type, owner: q.owner, hit: bhit, killed: q.hp <= 0 });
     });
     const hit = aTotal > dBest;
     let dmg = 0, knock = null;
@@ -1136,7 +1171,8 @@ function doAttack(target) {
     }
     const killed = target.hp <= 0;
     if (killed) fallen.push(target);
-    combatFx(target.r, target.c, killed ? 'kill' : hit ? 'hit' : 'block', killed ? 'KO' : hit ? '&minus;' + dmg : 'BLOCK');
+    Object.assign(plan.tgt, { hit, killed, dmg, knock, to: [target.r, target.c] });
+    plan.att.to = [p.r, p.c];
     S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell, blast: blastLog };
     let msg = `${unitName(p)} attacked ${unitName(target)}: ${aTotal} vs best ${dBest}. `;
     if (!hit) msg += 'Blocked.';
@@ -1162,6 +1198,7 @@ function doAttack(target) {
     else if (TYPES[p.type].raid && !S.pinned && p.hp > 0) startRaid(p);
     else finishAction();
     render();
+    playAttack(plan);
   });
   render();
 }
@@ -1378,11 +1415,11 @@ function cpuStep() {
   }
 }
 function scheduleCpu() {
-  if (!cpuTurn() || busy || cpuTimer || dialogOpen()) return;
+  if (!cpuTurn() || busy || animating || cpuTimer || dialogOpen()) return;
   const wait = S.phase === 'draft' ? 900 : S.phase === 'place' ? 450 : S.phase === 'select' && !S.selected ? 700 : 650;
   cpuTimer = setTimeout(() => {
     cpuTimer = null;
-    if (!cpuTurn() || busy || dialogOpen()) return;
+    if (!cpuTurn() || busy || animating || dialogOpen()) return;
     cpuActing = true;
     try { cpuStep(); } finally { cpuActing = false; }
   }, reduceMotion ? 250 : wait);
@@ -1482,16 +1519,138 @@ function renderBoard() {
 }
 
 // Combat effects live on their own layer so re-rendering the board doesn't cut them short.
-function combatFx(r, c, kind, text) {
-  if (reduceMotion) return;
+function combatFx(r, c, kind, text, delay) {
+  if (fxOff()) return;
+  if (delay) { setTimeout(() => combatFx(r, c, kind, text), delay); return; }
   const el = document.createElement('div');
   el.className = 'fx ' + kind;
   el.style.gridArea = `${r + 1} / ${c + 1}`;
   el.innerHTML = `<b>${text}</b>`;
   $('fxlayer').appendChild(el);
   setTimeout(() => el.remove(), 1200);
-  if (kind !== 'block') { const st = $('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); }
+  if (kind !== 'block') { const st = $('stage'), k = kind === 'kill' ? 'shake-big' : 'shake'; st.classList.remove('shake', 'shake-big'); void st.offsetWidth; st.classList.add(k); }
 }
+
+/* ---------- attack animation ----------
+   Plays after the dice: the attacker winds up and lunges (or fires a bolt, arrow or shell), then on impact the target
+   flashes, gets knocked back, slams, drops into a pit, swaps places or shatters. The game state is already final;
+   tokens are drawn at their new squares and animated in from where they were. Input waits until it finishes. */
+let animating = false;
+const fxOff = () => reduceMotion || window.NO_FX;
+const ATK_MS = 820, IMPACT = 0.34;            // total length, and when the hit lands (fraction of the total)
+const SQ = 100 / 0.74;                        // one square, in % of a token's own width (tokens are 74% of a square)
+const tokenAt = (r, c) => $('board').querySelector(`.sq[data-r="${r}"][data-c="${c}"] .token`);
+const tf = (x, y, more = '') => `translateZ(3px) translate(${(x * SQ).toFixed(1)}%, ${(y * SQ).toFixed(1)}%) ${more}`;
+function fxEl(r, c, cls, inner, rgb) {
+  const el = document.createElement('div');
+  el.className = 'fx2 ' + cls; el.style.gridArea = `${r + 1} / ${c + 1}`;
+  if (rgb) el.style.setProperty('--fxc', rgb);
+  el.innerHTML = inner || '';
+  $('fxlayer').appendChild(el);
+  return el;
+}
+const sideRgb = side => `var(--${side === 'white' ? 'w' : 'b'}-rgb)`;
+const later = (ms, fn) => setTimeout(fn, ms);
+function shatter(r, c, type, owner, delay) {
+  later(delay, () => {
+    const g = fxEl(r, c, 'ghost', `<div class="token ${owner}">${svg(type)}</div>`
+      + Array.from({ length: 8 }, () => '<i class="shard"></i>').join(''), sideRgb(owner));
+    g.querySelector('.token').animate([
+      { transform: 'scale(1)', filter: 'brightness(3)', opacity: 1 },
+      { transform: 'scale(1.25) rotate(8deg)', filter: 'brightness(4)', opacity: .9, offset: .25 },
+      { transform: 'scale(.4) rotate(-25deg)', filter: 'brightness(1)', opacity: 0 }], { duration: 560, easing: 'ease-in', fill: 'forwards' });
+    g.querySelectorAll('.shard').forEach((sh, i) => {
+      const a = i / 8 * Math.PI * 2 + Math.random() * .5, d = 120 + Math.random() * 110;
+      sh.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 },
+        { transform: `translate(${Math.cos(a) * d}%, ${Math.sin(a) * d}%) rotate(${200 + Math.random() * 300}deg)`, opacity: 0 }],
+        { duration: 600 + Math.random() * 200, easing: 'cubic-bezier(.1,.7,.3,1)', fill: 'forwards' });
+    });
+    later(900, () => g.remove());
+  });
+}
+// plan: { att: {id, from, to}, tgt: {id, type, owner, from, to, hit, killed, dmg, knock}, shot: 'bolt'|'arrow'|'shell'|null, blast: [...] }
+function playAttack(plan) {
+  if (fxOff()) return;
+  animating = true;               // hold input and the computer now; start once the board has been redrawn
+  setTimeout(() => runAttack(plan), 0);
+}
+function runAttack(plan) {
+  const D = ATK_MS * (window.FX_SLOW || 1), ti = IMPACT, hitAt = Math.round(D * ti);
+  const { att, tgt } = plan;
+  const dy = Math.sign(tgt.from[0] - att.from[0]), dx = Math.sign(tgt.from[1] - att.from[1]);
+  animating = true;
+  // attacker: wind up and lunge, or recoil when it fires
+  const at = tokenAt(att.to[0], att.to[1]);
+  if (at) {
+    const bx = att.from[1] - att.to[1], by = att.from[0] - att.to[0];
+    const frames = plan.shot
+      ? [{ transform: tf(bx, by), offset: 0 }, { transform: tf(bx - .06 * dx, by - .06 * dy, 'scale(1.06)'), offset: .12 },
+         { transform: tf(bx - .16 * dx, by - .16 * dy, 'scale(.96)'), offset: .2 }, { transform: tf(bx, by), offset: .45 }, { transform: tf(0, 0), offset: 1 }]
+      : [{ transform: tf(bx, by), offset: 0 }, { transform: tf(bx - .14 * dx, by - .14 * dy, 'scale(1.08)'), offset: .17 },
+         { transform: tf(bx + .42 * dx, by + .42 * dy, 'scale(1.12)'), offset: ti }, { transform: tf(bx, by), offset: ti + .2 },
+         { transform: tf(bx, by), offset: ti + .25 }, { transform: tf(0, 0), offset: Math.min(1, ti + .55) }, ...(ti + .55 < 1 ? [{ transform: tf(0, 0), offset: 1 }] : [])];
+    at.animate(frames, { duration: D, easing: 'ease-out' });
+  }
+  // projectile from the attacker's square to the target's
+  if (plan.shot) {
+    const inner = plan.shot === 'shell' ? '<i class="trail"></i><i class="shell"></i>' : `<i class="${plan.shot}"></i>`;
+    const p = fxEl(att.from[0], att.from[1], 'proj', inner, sideRgb(tgt.owner === 'white' ? 'black' : 'white'));
+    const ang = Math.atan2(dy, dx) * 180 / Math.PI, gx = (tgt.from[1] - att.from[1]) * 100, gy = (tgt.from[0] - att.from[0]) * 100;
+    const t0 = Math.round(D * .14), fly = hitAt - t0;
+    const kf = plan.shot === 'shell'
+      ? [{ transform: 'translate(0,0) scale(.7)' }, { transform: `translate(${gx / 2}%, ${gy / 2}%) scale(1.9)` }, { transform: `translate(${gx}%, ${gy}%) scale(1)` }]
+      : [{ transform: `translate(0,0) rotate(${ang}deg) scaleX(.4)` }, { transform: `translate(${gx}%, ${gy}%) rotate(${ang}deg) scaleX(1.2)` }];
+    p.style.opacity = 0;
+    later(t0, () => { p.style.opacity = 1; p.animate(kf, { duration: fly, easing: plan.shot === 'shell' ? 'linear' : 'cubic-bezier(.5,0,1,1)', fill: 'forwards' }); });
+    later(hitAt + 30, () => p.remove());
+  }
+  // impact on the target
+  const kx = dx, ky = dy;
+  if (!tgt.hit) {
+    fxEl0(tgt.from, 'shield', hitAt);
+    const t = tokenAt(tgt.to[0], tgt.to[1]);
+    if (t) t.animate([{ transform: tf(0, 0), offset: 0 }, { transform: tf(0, 0), offset: ti }, { transform: tf(.12 * kx, .12 * ky), offset: ti + .1 },
+      { transform: tf(0, 0), offset: ti + .3 }, { transform: tf(0, 0), offset: 1 }], { duration: D, easing: 'ease-out' });
+    combatFx(tgt.from[0], tgt.from[1], 'block', 'BLOCK', hitAt);
+  } else {
+    if (!plan.shot) fxEl0(tgt.from, 'slash' + (tgt.dmg > 1 || tgt.killed ? '' : ' one'), hitAt);
+    if (tgt.killed) shatter(tgt.from[0], tgt.from[1], tgt.type, tgt.owner, hitAt);
+    else {
+      const t = tokenAt(tgt.to[0], tgt.to[1]), k = tgt.knock || {};
+      const bx = tgt.from[1] - tgt.to[1], by = tgt.from[0] - tgt.to[0];
+      let frames;
+      if (k.to || k.swap) frames = [{ transform: tf(bx, by), offset: 0 }, { transform: tf(bx, by), offset: ti },
+        { transform: tf(k.swap ? 0 : .1 * kx, k.swap ? 0 : .1 * ky, 'scale(.92)'), offset: ti + .28 }, { transform: tf(0, 0), offset: ti + .42 }, { transform: tf(0, 0), offset: 1 }];
+      else if (k.pit) frames = [{ transform: tf(0, 0), offset: 0 }, { transform: tf(0, 0), offset: ti }, { transform: tf(.42 * kx, .42 * ky, 'scale(.5)'), offset: ti + .14 },
+        { transform: tf(.42 * kx, .42 * ky, 'scale(.35)'), offset: ti + .3 }, { transform: tf(0, 0, 'scale(1)'), offset: ti + .55 }, { transform: tf(0, 0), offset: 1 }];
+      else if (k.slam) frames = [{ transform: tf(0, 0), offset: 0 }, { transform: tf(0, 0), offset: ti }, { transform: tf(.26 * kx, .26 * ky, 'scale(.9)'), offset: ti + .08 },
+        { transform: tf(-.06 * kx, -.06 * ky), offset: ti + .2 }, { transform: tf(0, 0), offset: ti + .3 }, { transform: tf(0, 0), offset: 1 }];
+      else frames = [{ transform: tf(0, 0), offset: 0 }, { transform: tf(0, 0), offset: ti }, { transform: tf(.1, 0), offset: ti + .05 }, { transform: tf(-.1, 0), offset: ti + .12 },
+        { transform: tf(.05, 0), offset: ti + .19 }, { transform: tf(0, 0), offset: ti + .26 }, { transform: tf(0, 0), offset: 1 }];
+      if (t) {
+        t.animate(frames, { duration: D, easing: 'ease-out' });
+        t.animate([{ filter: 'none', offset: 0 }, { filter: 'none', offset: ti }, { filter: 'brightness(2.8) saturate(.3) drop-shadow(0 0 10px #ff4a6a)', offset: ti + .03 },
+          { filter: 'none', offset: ti + .3 }, { filter: 'none', offset: 1 }], { duration: D });
+      }
+      if (k.slam && !k.pit) {
+        later(hitAt + 60, () => { const e = fxEl(tgt.from[0], tgt.from[1], 'spark'); e.style.transform = `translateZ(7px) translate(${kx * 50}%, ${ky * 50}%)`; later(500, () => e.remove()); }); }
+    }
+    combatFx(tgt.from[0], tgt.from[1], tgt.killed ? 'kill' : 'hit', tgt.killed ? 'KO' : '&minus;' + tgt.dmg, hitAt);
+  }
+  // the Bombard's blast: rings on every square around the target, and each unit caught reacts
+  if (plan.shot === 'shell') {
+    fxEl0(tgt.from, 'boom', hitAt);
+    for (const [r0, c0] of DIRS) { const r = tgt.from[0] + r0, c = tgt.from[1] + c0; if (onBoard(r, c) && !(r === att.from[0] && c === att.from[1])) fxEl0([r, c], 'boom', hitAt + 60); }
+  }
+  for (const b of plan.blast || []) {
+    if (b.killed) shatter(b.at[0], b.at[1], b.type, b.owner, hitAt + 60);
+    else { const t = tokenAt(b.at[0], b.at[1]);
+      if (t && b.hit) t.animate([{ filter: 'none' }, { filter: 'none', offset: ti }, { filter: 'brightness(2.6) drop-shadow(0 0 10px #ff9a3a)', offset: ti + .05 }, { filter: 'none' }], { duration: D }); }
+    combatFx(b.at[0], b.at[1], b.killed ? 'kill' : b.hit ? 'hit' : 'block', b.killed ? 'KO' : b.hit ? '&minus;1' : 'BLOCK', hitAt + 60);
+  }
+  later(D + 40, () => { animating = false; render(); });
+}
+function fxEl0(at, cls, delay) { later(delay, () => { const e = fxEl(at[0], at[1], cls); later(700 * (window.FX_SLOW || 1), () => e.remove()); }); }
 
 // Clicks anywhere on the table count: a click in the thin gap between squares snaps to the nearest square.
 $('stage').addEventListener('click', e => {
@@ -1553,9 +1712,9 @@ function renderPanel() {
       btns = `<button class="btn primary" type="button" id="rollBtn">Roll ${n} ${n > 1 ? 'dice' : 'die'} to move</button>`;
     } else if (!anyCanMove(S.turn)) {
       if (S.pieces.some(p => p.owner === S.turn && canAttackPinned(p))) {
-        prompt = 'None of your units can move. Click a pinned unit that is next to an enemy to attack from where it stands.';
+        prompt = 'None of your units can move. Click a pinned unit that has an enemy in range to attack from where it stands.';
       } else {
-        prompt = 'None of your units can move, and none is next to an enemy. Your turn passes.';
+        prompt = 'None of your units can move, and none has an enemy in range. Your turn passes.';
         btns = `<button class="btn primary" type="button" id="passBtn">Pass turn</button>`;
       }
     } else {
@@ -1583,7 +1742,7 @@ function renderPanel() {
     prompt = `Your <b>${TYPES[sel.type].name}</b> can step 1 square away now. Click a highlighted square, or click the Raider itself to stay.`;
     btns = `<button class="btn" type="button" id="stayBtn">Stay here</button>`;
   } else if (S.phase === 'attack') {
-    prompt = `Your <b>${TYPES[sel.type].name}</b> ${S.pinned ? 'is pinned' : 'landed'} next to ${S.targets.length} enemies. Click the red-ringed unit you want to attack.`;
+    prompt = `Your <b>${TYPES[sel.type].name}</b> ${S.pinned ? 'is pinned' : 'landed'} with ${S.targets.length} enemies in range. Click the red-ringed unit you want to attack.`;
   } else if (S.phase === 'over') {
     prompt = S.winBy === 'points'
       ? `${cap(S.winner)} reached ${winPoints()} points (${S.points[S.winner]} to ${S.points[other(S.winner)]}).`
