@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 
-<meta name="claude:search" content="Corefall: a two-player tactics board game on a tilted 8 by 8 board, played against a friend or the computer. Each player picks a team of four from seven unit types (Striker, Scout, Guard, Lancer, Shade, Tank, Sniper), at most two of a kind, then moves with four-sided dice and fights with six-sided dice around random barriers and one-use power cells. Win by holding the glowing center squares, called the Core, to reach 15 points or by wiping out the other side. It looks like a neon holographic war table with eight team colors to choose from.">
+<meta name="claude:search" content="Corefall: a two-player tactics board game on a tilted board in four sizes (8 by 8 up to 14 by 14), played against a friend or the computer. Each player picks a team of four to nine from 14 unit types (Striker, Scout, Guard, Lancer, Shade, Tank, Sniper, Archer, Grappler, Engineer, Trapper, Bombard, Hopper, Raider), at most two of a kind, then moves with four-sided dice and fights with six-sided dice around random barriers, pits, hidden traps and one-use power cells. Win by holding the glowing center squares, called the Core, to reach the points target or by wiping out the other side. It looks like a neon holographic war table with eight team colors to choose from.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +111,8 @@ LAYOUT: board left as the hero, side panel right; stacks below 860px.
   background: repeating-linear-gradient(45deg, rgba(255, 180, 58, .2) 0 5px, transparent 5px 11px), rgba(40, 28, 40, .55);
   box-shadow: inset 0 0 0 1px rgba(255, 180, 58, .7), inset 0 0 22px rgba(255, 180, 58, .3);
 }
+:root[data-skin="holo"] .sq.crown.wall { background: repeating-linear-gradient(45deg, rgba(255, 190, 90, .55) 0 3px, rgba(24, 14, 22, .95) 3px 9px); box-shadow: inset 0 0 0 2px rgba(255, 190, 90, .9), inset 0 0 14px rgba(0, 0, 0, .6); }
+:root[data-skin="holo"] .sq.crown.pit { background: radial-gradient(circle at 50% 50%, #000 0 36%, rgba(6, 2, 6, .95) 54%, rgba(255, 170, 60, .5) 100%); box-shadow: inset 0 0 0 2px rgba(255, 180, 58, .85), inset 0 0 12px 5px #000; }
 :root[data-skin="holo"] .sq .crownmark { stroke: var(--crown); filter: drop-shadow(0 0 4px var(--crown)); opacity: .75; }
 :root[data-skin="holo"] .board.held-white .sq.crown { box-shadow: inset 0 0 0 2px var(--w), inset 0 0 26px rgba(var(--w-rgb), .5); }
 :root[data-skin="holo"] .board.held-black .sq.crown { box-shadow: inset 0 0 0 2px var(--b), inset 0 0 26px rgba(var(--b-rgb), .5); }
@@ -174,6 +176,19 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 @media (max-width: 520px) and (min-height: 640px) {
   .boardwrap { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-bottom: 6px;
     box-shadow: 0 10px 14px -8px var(--bg); }
+}
+/* Desktop: the log sits under the board, or in its own full-height column when the window is wide enough */
+@media (min-width: 861px) {
+  .boardwrap { grid-area: 1 / 1; } .panel { grid-area: 1 / 2 / span 2; } .logcard { grid-area: 2 / 1; align-self: start; }
+  .layout { grid-template-rows: auto 1fr; }
+  .logcard .log { max-height: 340px; }
+}
+@media (min-width: 1280px) {
+  .app { max-width: 1460px; }
+  .layout { grid-template-columns: minmax(0, 600px) minmax(0, 1fr) minmax(300px, 360px); grid-template-rows: auto; gap: 24px; }
+  .panel { grid-area: 1 / 2; }
+  .logcard { grid-area: 1 / 3; position: sticky; top: 16px; }
+  .logcard .log { max-height: calc(100vh - 110px); font-size: 14px; }
 }
 @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } .boardwrap { max-width: 600px; width: 100%; margin: 0 auto; } }
 
@@ -408,12 +423,19 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .unit.out .nm { text-decoration: line-through; }
 
 details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
-.log { list-style: none; margin: 10px 0 0; padding: 0; max-height: 200px; overflow-y: auto; font-size: 13.5px; display: flex; flex-direction: column; gap: 4px; }
-.log li { padding-left: 14px; position: relative; color: var(--muted); }
-.log li::before { content: ""; position: absolute; left: 0; top: .55em; width: 7px; height: 7px; border-radius: 50%; background: var(--line); }
-.log li.white::before { background: var(--w); box-shadow: 0 0 5px var(--w); }
-.log li.black::before { background: var(--b); box-shadow: 0 0 5px var(--b); }
-.log li:first-child { color: var(--ink); }
+.logcard summary small { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.log { margin-top: 10px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; font-size: 13.5px; line-height: 1.45; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.log h4 { position: sticky; top: 0; z-index: 1; margin: 0; padding: 5px 0 4px; background: var(--log-bg, #0c0e24); display: flex; align-items: center; gap: 8px;
+  font-family: var(--f-mono); font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.log h4 i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+.log h4.white i { background: var(--w); box-shadow: 0 0 5px var(--w); } .log h4.black i { background: var(--b); box-shadow: 0 0 5px var(--b); }
+.log h4 b { color: var(--ink); }
+.log ol { list-style: none; margin: 0 0 8px; padding: 0 0 0 16px; }
+.log li { padding: 3px 6px; border-radius: 4px; color: var(--muted); overflow-wrap: anywhere; }
+.log section:first-child li { color: var(--ink); }
+.log li.big { color: var(--ink); font-weight: 600; }
+.log li[data-sq]:hover { background: var(--surface-2); color: var(--ink); cursor: default; }
+.sq.logmark::before { content: ""; position: absolute; inset: 4%; border-radius: 12%; border: 3px solid #fff; box-shadow: 0 0 14px #fff, inset 0 0 12px rgba(255, 255, 255, .5); pointer-events: none; z-index: 3; }
 
 .overlay {
   position: fixed; inset: 0; z-index: 20; background: var(--scrim); display: grid; place-items: center;
@@ -428,6 +450,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dlg-head h2 { font-family: var(--f-display); font-size: 24px; text-transform: uppercase; letter-spacing: .03em; margin: 0; }
 .dlg-intro { margin: 0; }
+.sizes-wrap { overflow-x: auto; }
 .sizes { width: 100%; border-collapse: collapse; font-size: 13px; margin: 10px 0 4px; }
 .sizes th, .sizes td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); }
 .sizes th { color: var(--muted); font-weight: 600; }
@@ -514,12 +537,12 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
         <div class="card roster" id="roster-black"></div>
       </div>
 
-      <details class="card" open>
-        <summary>Game log</summary>
-        <ol class="log" id="log"></ol>
-      </details>
-
     </aside>
+
+    <details class="card logcard" open>
+      <summary>Game log <small>newest first</small></summary>
+      <div class="log" id="log" tabindex="0" role="log" aria-label="Game log, newest first"></div>
+    </details>
   </main>
   <footer class="credit">Corefall &copy; 2026 Jeff Gorovits. All rights reserved.</footer>
 </div>
@@ -531,21 +554,21 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       <button class="btn" id="dlgClose" type="button">Close</button>
     </div>
     <p class="dlg-intro">Each side picks a team, then the two sides take turns moving and fighting. Win by reaching the <b>points target</b> or by wiping out the other side. Pick a map size when you start: bigger maps mean bigger teams and longer games.</p>
-    <table class="sizes">
-      <thead><tr><th>Map</th><th>Board</th><th>Team</th><th>Moves a turn</th><th>Core</th><th>Win at</th><th>About</th></tr></thead>
+    <div class="sizes-wrap"><table class="sizes">
+      <thead><tr><th>Map</th><th>Board</th><th>Team</th><th>Moves a turn</th><th>Core</th><th>Win at</th><th>Barriers</th><th>Pits</th><th>Traps</th><th>About</th></tr></thead>
       <tbody>
-        <tr><td>Small</td><td>8&times;8</td><td>4</td><td>1</td><td>2&times;2</td><td>15</td><td>6 min</td></tr>
-        <tr><td>Medium</td><td>10&times;10</td><td>6</td><td>2</td><td>2&times;2</td><td>20</td><td>13 min</td></tr>
-        <tr><td>Large</td><td>12&times;12</td><td>8</td><td>2</td><td>4&times;4</td><td>25</td><td>21 min</td></tr>
-        <tr><td>Extra large</td><td>14&times;14</td><td>10</td><td>3</td><td>4&times;4</td><td>30</td><td>28 min</td></tr>
+        <tr><td>Small</td><td>8&times;8</td><td>4</td><td>1</td><td>2&times;2</td><td>15</td><td>4</td><td>3</td><td>3</td><td>6 min</td></tr>
+        <tr><td>Medium</td><td>10&times;10</td><td>5</td><td>2</td><td>2&times;3</td><td>16</td><td>9</td><td>5</td><td>5</td><td>11 min</td></tr>
+        <tr><td>Large</td><td>12&times;12</td><td>7</td><td>2</td><td>3&times;3</td><td>22</td><td>10</td><td>6</td><td>5</td><td>17 min</td></tr>
+        <tr><td>Extra large</td><td>14&times;14</td><td>9</td><td>3</td><td>3&times;3</td><td>26</td><td>15</td><td>10</td><td>10</td><td>24 min</td></tr>
       </tbody>
-    </table>
+    </table></div>
     <ul class="rules-list">
           <li><b>Pick your team:</b> choose your units from the 14 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
-          <li><b>Barriers:</b> barriers sit in random places, the same number in each half of the board. Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
-          <li><b>Hidden traps:</b> each map hides traps (4 on Small, 6 on Medium, 9 on Large, 12 on Extra large), split between the two halves and never on back rows, the Core, barriers or pits. Nobody knows where they are. A unit that ends on one (by moving, teleporting, stepping away, a swap or being knocked back) sets it off. Half are <b>stun traps</b> (the unit can&rsquo;t move or attack on its side&rsquo;s next turn) and half are <b>damage traps</b> (1 damage, which can destroy it; the other side scores the points). Passing over a trap does nothing. A sprung trap stays on the board, now visible, and goes off again for the next unit that ends there.</li>
-          <li><b>Pits:</b> pits are dark holes, also the same number in each half. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
+          <li><b>Barriers:</b> barriers sit in random places, split evenly between the two halves of the board (one half gets one more when the number is odd). Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
+          <li><b>Hidden traps:</b> each map hides traps (3 on Small, 5 on Medium and Large, 10 on Extra large), split between the two halves and never on back rows, the Core, barriers or pits. Nobody knows where they are. A unit that ends on one (by moving, teleporting, stepping away, a swap or being knocked back) sets it off. Each is at random a <b>stun trap</b> (the unit can&rsquo;t move or attack on its side&rsquo;s next turn) or a <b>damage trap</b> (1 damage, which can destroy it; the other side scores the points). Passing over a trap does nothing. A sprung trap stays on the board, now visible, and goes off again for the next unit that ends there.</li>
+          <li><b>Pits:</b> pits are dark holes, also split evenly between the halves. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
           <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
           <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
           <li><b>More moves on bigger maps:</b> on Medium and Large you move 2 units each turn, and on Extra large 3. Each move must use a different unit. The Core is scored once, at the end of your whole turn.</li>
@@ -554,13 +577,13 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Tight spots:</b> a unit with no open square beside it can't be chosen to move. If a unit has only one open square beside it and nowhere further to go, it steps back and forth for the full roll. Otherwise, if there's no room to move the full roll, it moves as far as it can.</li>
           <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper and Archer shoot from range (see below). If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point (2 from a Sniper). Ties go to the defender.</li>
           <li><b>Charge:</b> a unit that moved 3 or more squares this turn adds 1 attack die.</li>
-          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. This happens after ranged hits too, still 1 square. If the edge of the board, a barrier or another unit is in the way, it takes 1 extra damage instead (2 in all, 3 from a Sniper). A pit there means 2 extra damage. The Grappler never knocks back (it swaps places instead), and the Bombard&rsquo;s blast doesn&rsquo;t either.</li>
-          <li><b>The Core:</b> the glowing center squares (2&times;2 on Small and Medium, 4&times;4 on Large and Extra large). End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
-          <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points). The other units are described below. All units have 3 hit points except the Tank (5), the Grappler (4) and the Sniper (2).</li>
+          <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. This happens after ranged hits too, still 1 square. If the edge of the board, a barrier or another unit is in the way, it takes 1 extra damage instead (2 in all, 3 from a Sniper). A pit there means 2 extra damage. The Grappler never knocks back (it flips the enemy over instead), and the Bombard&rsquo;s blast doesn&rsquo;t either.</li>
+          <li><b>The Core:</b> the glowing center squares (see the table). On every map but Small, <b>one Core square is a barrier or a pit</b>, so fighting there is riskier. The 3&times;3 Core sits one row closer to <span data-side="black">Black</span>; its barrier or pit is always in that closest row, which evens it out. End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
+          <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points). The other units are described below. All units have 3 hit points except the Tank (5), the Grappler (4), the Sniper (2) and the Trapper (2).</li>
           <li><b>Sniper</b> (Move 1, Attack 2, Defense 1, <b>2 hit points</b>): attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A Sniper hit does <b>2 damage</b> (plus knockback as usual).</li>
           <li><b>Archer</b> (Move 1, Attack 1, Defense 1): attacks an enemy beside it, or 2 squares away in a straight line. It <b>shoots over barriers</b> and pits, but not over a unit.</li>
-          <li><b>Grappler</b> (Move 1, Attack 2, Defense 1, <b>4 hit points</b>): when it hits and the target survives, there is no knockback; instead the two <b>swap places</b>. Good for pulling an enemy off the Core.</li>
-          <li><b>Trapper</b> (Move 1, Attack 0, Defense 1): it never attacks. After it moves, it may place a <b>trap</b> on any empty square next to where it landed (diagonals count). Its traps are visible (orange) and hit only enemies: an enemy that ends on one, by moving or being knocked back, takes 1 damage and the trap is used up. Your own units can stand on them safely. <b>Free move:</b> once a turn, moving a Trapper doesn&rsquo;t use up one of your moves.</li>
+          <li><b>Grappler</b> (Move 1, Attack 2, Defense 1, <b>4 hit points</b>): when it hits, it <b>flips the enemy over first</b>: the enemy lands on the Grappler&rsquo;s square and the Grappler takes the enemy&rsquo;s square (setting off any traps there). <b>Then</b> the damage lands. It takes the square even when the hit destroys the enemy, so it&rsquo;s good for throwing a unit off the Core. No knockback.</li>
+          <li><b>Trapper</b> (Move 1, Attack 1, Defense 1, <b>2 hit points</b>): after it moves, it may place a <b>trap</b> on any empty square next to where it landed (diagonals count). <b>Then</b> it attacks if an enemy is beside it. Its traps are visible (orange) and hit only enemies: an enemy that ends on one, by moving or being knocked back, takes 1 damage and the trap is used up. Your own units can stand on them safely.</li>
           <li><b>Engineer</b> (Move 1, Attack 1, Defense 1): every unit it attacks is <b>stunned</b>, whether the attack hits or is blocked (a hit also does damage and knockback as usual). A stunned unit can&rsquo;t move or attack on its side&rsquo;s next turn; it is marked with a yellow lightning badge. A stunned unit standing on the Core still counts there.</li>
           <li><b>Bombard</b> (Move 1, Attack 2, Defense 1): its blast also hits the squares straight beside the target (not the Bombard&rsquo;s own square), <b>friends included</b>. Everyone in the blast rolls their own defense against the same attack total. A blast hit does 1 damage with no knockback. If the blast destroys one of your own units, the other side scores the 2 points.</li>
           <li><b>Hopper</b> (Move 1, Attack 2, Defense 1): can move over other units and pits, counting them as squares, but must end on an empty square. It can&rsquo;t cross barriers. If no empty square fits its roll (say it rolls 1 while boxed in by units), it stays put and the move is used up.</li>
@@ -605,7 +628,7 @@ const TYPES = {
   tank:    { name: 'Tank',    move: 1, atk: 1, def: 1, hp: 5, icon: '<rect x="4" y="7" width="16" height="10" rx="2"/>' },
   sniper:  { name: 'Sniper',  move: 1, atk: 2, def: 1, hp: 2, dmg: 2, near: false, far: true, farBlock: 'wu', icon: '<circle cx="12" cy="12" r="7"/>' },
   archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, far: true, farBlock: 'u', icon: '<path d="M6 4 C14 8 14 16 6 20 M6 4 V20 M4 12 H20"/>' },
-  trapper: { name: 'Trapper', move: 1, atk: 0, def: 1, layTrap: true },
+  trapper: { name: 'Trapper', move: 1, atk: 1, def: 1, hp: 2, layTrap: true },
   engineer:{ name: 'Engineer', move: 1, atk: 1, def: 1, stun: true, icon: '<path d="M13 3 L6 13 H11 L10 21 L18 10 H13 Z"/>' },
   grappler:{ name: 'Grappler', move: 1, atk: 2, def: 1, hp: 4, swap: true, icon: '<path d="M5 9 H17 L14 6 M19 15 H7 L10 18"/>' },
   bombard: { name: 'Bombard', move: 1, atk: 2, def: 1, splash: true, icon: '<circle cx="12" cy="12" r="5"/>' },
@@ -614,18 +637,18 @@ const TYPES = {
 };
 const ORDER = ['striker', 'scout', 'guard', 'lancer', 'shade', 'tank', 'sniper', 'archer', 'grappler', 'engineer', 'trapper', 'bombard', 'hopper', 'raider'];
 const MAX_SAME = 2;
-// Map sizes. Barriers, pits and power cells grow with the board (about 3 barriers and 2 pits per half, and 3 cells, per 64 squares).
+// Map sizes. walls, pits and traps are totals for the whole board. core is [rows, columns]; coreObs of the walls and pits stand inside it.
 const PRESETS = {
-  small:  { name: 'Small',       n: 8,  team: 4,  moves: 1, core: 2, win: 15, walls: 3, pits: 2, cells: 3, traps: 4, time: 'about 6 min' },
-  medium: { name: 'Medium',      n: 10, team: 6,  moves: 2, core: 2, win: 20, walls: 5, pits: 3, cells: 5, traps: 6, time: 'about 13 min' },
-  large:  { name: 'Large',       n: 12, team: 8,  moves: 2, core: 4, win: 25, walls: 7, pits: 5, cells: 7, traps: 9, time: 'about 21 min' },
-  xl:     { name: 'Extra large', n: 14, team: 10, moves: 3, core: 4, win: 30, walls: 9, pits: 6, cells: 9, traps: 12, time: 'about 28 min' },
+  small:  { name: 'Small',       n: 8,  team: 4, moves: 1, core: [2, 2], coreObs: 0, win: 15, walls: 4,  pits: 3,  cells: 3, traps: 3,  time: 'about 6 min' },
+  medium: { name: 'Medium',      n: 10, team: 5, moves: 2, core: [2, 3], coreObs: 1, win: 16, walls: 9,  pits: 5,  cells: 5, traps: 5,  time: 'about 11 min' },
+  large:  { name: 'Large',       n: 12, team: 7, moves: 2, core: [3, 3], coreObs: 1, win: 22, walls: 10, pits: 6,  cells: 7, traps: 5,  time: 'about 17 min' },
+  xl:     { name: 'Extra large', n: 14, team: 9, moves: 3, core: [3, 3], coreObs: 1, win: 26, walls: 15, pits: 10, cells: 9, traps: 10, time: 'about 24 min' },
 };
 const P = () => PRESETS[S && S.size] || PRESETS.small;
 let N = 8;   // board width and height for the current game
 const teamSize = () => P().team, winPoints = () => P().win;
 const onBoard = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
-const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Swaps places on a hit', engineer: 'Stuns what it attacks', trapper: 'Places traps, no attack',
+const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Flips enemies behind it', engineer: 'Stuns what it attacks', trapper: 'Sets traps, then attacks',
   bombard: 'Blast hits around target', hopper: 'Jumps units and pits', raider: 'Hits, then steps away' };
 // Strong, varied teams from the playtests; the computer picks one of these at random.
 const CPU_TEAMS = [['scout','scout','shade','sniper'], ['shade','tank','tank','sniper'], ['striker','scout','shade','shade'], ['scout','scout','lancer','shade'],
@@ -738,8 +761,11 @@ const svg = type => `<svg viewBox="0 0 24 24" aria-hidden="true">${skin === 'hol
 // The Core ruleset (the center squares were called the Crown in earlier versions)
 const KILL_POINTS = 2;   // points for destroying an enemy unit
 const CHARGE_MIN = 3;    // moving this many squares or more adds 1 attack die
-const coreLo = () => N / 2 - P().core / 2, coreHi = () => coreLo() + P().core - 1;
-const isCrown = (r, c) => r >= coreLo() && r <= coreHi() && c >= coreLo() && c <= coreHi();   // the Core: 2x2 or 4x4 in the middle
+// The Core: a block of squares in the middle, saved with the game as { r, c, h, w } (older saves had a 2x2 or 4x4 one).
+const coreBox = () => { if (S && S.core) return S.core; const k = N >= 12 ? 4 : 2; return { r: N / 2 - k / 2, c: N / 2 - k / 2, h: k, w: k }; };
+// How far (r, c) is from the Core block, by rows and by columns
+const coreGap = (r, c) => { const b = coreBox(); return [Math.max(0, b.r - r, r - (b.r + b.h - 1)), Math.max(0, b.c - c, c - (b.c + b.w - 1))]; };
+const isCrown = (r, c) => { const b = coreBox(); return r >= b.r && r < b.r + b.h && c >= b.c && c < b.c + b.w; };
 const CROWN_ICON = '<circle cx="12" cy="12" r="8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="1" fill="currentColor"/>';   // reactor core
 // Power cells sit on the outer squares (3 on Small, more on bigger maps). Red, blue, green and violet are held until used;
 // gold (teleport) and pink (repair) work the moment they are picked up.
@@ -755,7 +781,7 @@ const HELD = ['atk', 'def', 'mv', 'phase'];   // kinds a unit carries until used
 // outer squares: not the back rows, and not the Core or the ring of squares around it
 const TRAP_STUN = '<path d="M13.5 3 L6.5 13.5 H11.5 L10.5 21 L17.5 10.5 H12.5 Z"/>';
 const TRAP_DMG = '<path d="M4 20 L7 9 L10 20 M10 20 L12 5 L14 20 M14 20 L17 9 L20 20"/>';
-const isCellSquare = (r, c) => r >= 1 && r <= N - 2 && !(r >= coreLo() - 1 && r <= coreHi() + 1 && c >= coreLo() - 1 && c <= coreHi() + 1);
+const isCellSquare = (r, c) => r >= 1 && r <= N - 2 && Math.max(...coreGap(r, c)) > 1;
 const noBuf = () => ({ atk: 0, def: 0, mv: 0, phase: 0 });
 const bufOf = p => p.buf || (p.buf = noBuf());
 
@@ -788,18 +814,27 @@ function buildTeam(owner, picks) {
     S.pieces.push({ id: `${owner}-${type}-${n}`, owner, type, label: TYPES[type].name + (twin ? ' ' + n : ''), r: null, c: null, hp: TYPES[type].hp || MAXHP, buf: noBuf() });
   }
 }
-// Barriers and pits: the same number of each in each half, placed at random, never on back rows or the Core;
-// every open square stays reachable from every other.
+// Barriers and pits: the map's totals, split evenly between the halves (an odd one goes to a random half), placed at random,
+// never on back rows. P().coreObs of them (barrier or pit at random) stand inside the Core; the rest stay off it.
+// Every open square stays reachable from every other.
 function makeTerrain() {
-  const pr = P(), half = N / 2;
-  for (let tries = 0; tries < 400; tries++) {
+  const pr = P(), half = N / 2, b = coreBox(), rnd = n => Math.floor(Math.random() * n);
+  for (let tries = 0; tries < 600; tries++) {
     const walls = [], pits = [], taken = i => walls.includes(i) || pits.includes(i);
-    for (const [lo, hi] of [[1, half - 1], [half, N - 2]]) for (const [list, want] of [[walls, pr.walls], [pits, pr.pits]]) {
-      let got = 0;
-      while (got < want) {
-        const r = lo + Math.floor(Math.random() * (hi - lo + 1)), c = Math.floor(Math.random() * N), i = r * N + c;
-        if (!isCrown(r, c) && !taken(i)) { list.push(i); got++; }
-      }
+    for (let k = 0; k < (pr.coreObs || 0); k++) {
+      // a Core with an odd number of rows sits one row nearer the second player, so its obstacle goes in that nearest row to even things out
+      let i; do i = (b.r + (b.h % 2 ? 0 : rnd(b.h))) * N + b.c + rnd(b.w); while (taken(i));
+      (Math.random() < .5 ? walls : pits).push(i);
+    }
+    for (const [list, total] of [[walls, pr.walls], [pits, pr.pits]]) {
+      const want = total - list.length, extra = rnd(2);
+      [[1, half - 1], [half, N - 2]].forEach(([lo, hi], h) => {
+        let got = 0;
+        while (got < Math.floor(want / 2) + (want % 2 && h === extra ? 1 : 0)) {
+          const r = lo + rnd(hi - lo + 1), c = rnd(N), i = r * N + c;
+          if (!isCrown(r, c) && !taken(i)) { list.push(i); got++; }
+        }
+      });
     }
     const start = N * N - 1, seen = new Set([start]), q = [start];
     while (q.length) { const i = q.pop(), r = Math.floor(i / N), c = i % N;
@@ -878,7 +913,7 @@ function landTrap(p) {
   if (!scoreFallen([p])) finishAction();
   return true;
 }
-function log(msg, who) { S.log.unshift({ msg, who: who || '' }); }
+function log(msg, who) { S.log.unshift({ msg, who: who || '', t: ['draft', 'place'].includes(S.phase) ? -1 : S.turnNo || 0, by: S.turn }); }
 
 // Open squares a unit can step to: straight for most units, diagonal for the Shade. Units and barriers block.
 const openNeighbors = (r, c, p) => (p && TYPES[p.type].diagMove ? DIAG : DIRS).map(([dr, dc]) => [r + dr, c + dc])
@@ -893,9 +928,7 @@ const notUsed = p => !(S.used || []).includes(p.id);   // each move in a turn us
 const isStunned = p => p.stunUntil !== undefined && p.stunUntil === (S.turnNo || 0);
 const stunPending = p => p.stunUntil !== undefined && p.stunUntil >= (S.turnNo || 0);
 function stun(p) { p.stunUntil = (S.turnNo || 0) + (p.owner === S.turn ? 2 : 1); }
-// When the turn's moves are used up, only a Trapper that hasn't had its free move can still go.
-const hasMoveLeft = p => p.owner !== S.turn || !(S.actsLeft <= 0) || (TYPES[p.type].layTrap && !S.freeUsed);
-const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) && !isStunned(p) && hasMoveLeft(p) &&
+const canMove = p => p.hp > 0 && isPlaced(p) && notUsed(p) && !isStunned(p) &&
   (plainMover(passFlags(p)) ? openNeighbors(p.r, p.c, p).length > 0 : walkAll(p, 4).longest > 0);
 const anyCanMove = owner => S.pieces.some(p => p.owner === owner && canMove(p));
 // When none of a player's units can move at the start of the turn, a pinned unit with an enemy in range may attack from where it stands.
@@ -952,7 +985,6 @@ const reachable = (p, steps) => reachFrom(p, walkAll(p, steps), steps);
 // 'w' a barrier, 'u' a unit. Pits never block shots. Sniper: 'wu'; Archer: 'u' (it shoots over barriers).
 function adjacentEnemies(p) {
   const T = TYPES[p.type];
-  if (!T.atk) return [];   // the Trapper never attacks
   const out = T.near === false ? [] : (T.diag ? DIAG : DIRS).map(([dr, dc]) => pieceAt(p.r + dr, p.c + dc));
   if (T.far) for (const [dr, dc] of DIRS) {
     const mr = p.r + dr, mc = p.c + dc, fr = p.r + 2 * dr, fc = p.c + 2 * dc;
@@ -1042,7 +1074,7 @@ function renderDice() {
       const stunNote = lr.stun ? ` ${def} is <b>stunned</b>: it can&rsquo;t move on its next turn.` : '';
       if (!lr.hit) verdict = `<div class="verdict block">Blocked. The attack total must beat the defender&rsquo;s best die; ties go to the defender.${stunNote}</div>`;
       else if (lr.killed) verdict = `<div class="verdict hit">Hit. ${def} is out.${pts}</div>`;
-      else if (lr.knock && lr.knock.swap) verdict = `<div class="verdict hit">Hit. ${def} loses 1 hit point and swaps places with the Grappler.${stunNote}</div>`;
+      else if (lr.knock && lr.knock.swap) verdict = `<div class="verdict hit">Hit. ${def} is flipped over to ${lr.knock.swap}, then loses 1 hit point. The Grappler takes its square.${stunNote}</div>`;
       else if (lr.knock && lr.knock.to) verdict = `<div class="verdict hit">Hit. ${def} loses ${(lr.dmg || 1) === 1 ? '1 hit point' : lr.dmg + ' hit points'} and is knocked back to ${lr.knock.to}.${stunNote}</div>`;
       else if (lr.knock && lr.knock.pit) verdict = `<div class="verdict hit">Hit. ${def} is knocked into a pit and loses ${lr.dmg} hit points.${stunNote}</div>`;
       else if (lr.knock && lr.knock.slam) verdict = `<div class="verdict hit">Hit. ${def} slams into ${lr.knock.slam} and loses ${lr.dmg} hit points.${stunNote}</div>`;
@@ -1178,7 +1210,10 @@ function doMove(r, c) {
   afterLanding(p);
 }
 function afterLanding(p) {
-  if (TYPES[p.type].layTrap) { startLay(p); return; }
+  if (TYPES[p.type].layTrap) { startLay(p); return; }   // it sets its trap first, then attacks
+  startAttack(p);
+}
+function startAttack(p) {
   S.targets = adjacentEnemies(p);
   if (S.targets.length === 1) { S.phase = 'attack'; doAttack(byId(S.targets[0])); }
   else if (S.targets.length > 1) S.phase = 'attack';
@@ -1195,7 +1230,7 @@ function laySquares(p) {
 }
 function startLay(p) {
   const spots = laySquares(p);
-  if (!Object.keys(spots).length) { log(`${unitName(p)} has no open square to place a trap.`, p.owner); finishAction(); return; }
+  if (!Object.keys(spots).length) { log(`${unitName(p)} has no open square to place a trap.`, p.owner); startAttack(p); return; }
   spots[p.r + ',' + p.c] = 0;   // clicking the Trapper itself skips placing
   S.phase = 'lay'; S.reach = spots;
 }
@@ -1204,7 +1239,7 @@ function doLay(r, c) {
   S.reach = null;
   if (r === p.r && c === p.c) log(`${unitName(p)} doesn’t place a trap.`, p.owner);
   else { S.vtraps = (S.vtraps || []).concat({ r, c, owner: p.owner }); log(`${unitName(p)} places a trap on ${coord(r, c)}.`, p.owner); if (!fxOff()) fxEl0([r, c], 'spark', 30); }
-  finishAction();
+  startAttack(p);
 }
 // Teleport cell: the player picks any empty square off the Core. `next` is what happens after: 'attack' or 'end'.
 function startTeleport(p, next) {
@@ -1240,11 +1275,9 @@ function doRaidStep(r, c) {
 }
 // After one unit's move (and any attack) is done: the same player moves another unit if they have moves left.
 function finishAction() {
-  const mover = S.selected && byId(S.selected);
-  if (mover && TYPES[mover.type].layTrap && !S.freeUsed) S.freeUsed = true;   // moving a Trapper doesn't use up a move (once a turn)
-  else S.actsLeft = (S.actsLeft || 1) - 1;
+  S.actsLeft = (S.actsLeft || 1) - 1;
   S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
-  if (anyCanMove(S.turn)) { S.phase = 'select'; return; }   // (with no moves left, only a free Trapper move counts)
+  if (S.actsLeft > 0 && anyCanMove(S.turn)) { S.phase = 'select'; return; }
   endTurn();
 }
 
@@ -1287,13 +1320,20 @@ function doAttack(target) {
     });
     const hit = aTotal > dBest;
     let dmg = 0, knock = null;
+    const trapHits = [];   // a knockback or a flip can land a unit on a trap
+    const land = q => {
+      const m = springTrap(q);
+      if (m) { trapHits.push({ at: [q.r, q.c], kind: m.kind, msg: m.msg, killed: q.hp <= 0 }); if (q === p && p.hp <= 0) fallen.push(p); }
+    };
     if (hit) {
       dmg = TYPES[p.type].dmg || 1;   // the Sniper deals 2
-      if (TYPES[p.type].swap && target.hp > dmg) {
-        // Grappler: no knockback; the two units swap places
+      if (TYPES[p.type].swap) {
+        // Grappler: no knockback. First it flips the target over (the two swap places, setting off any traps they land on), then the damage lands.
         const [ar, ac] = [p.r, p.c];
         p.r = target.r; p.c = target.c; target.r = ar; target.c = ac;
         knock = { swap: coord(ar, ac) };
+        land(target); land(p);
+        if (target.hp <= 0) dmg = 0;   // the trap it landed on already finished it
       } else if (target.hp > dmg) {
         // Knockback: shove the defender one square straight away. If it can't move, it slams for +1 damage (+2 into a pit).
         const nr = target.r + Math.sign(target.r - p.r), nc = target.c + Math.sign(target.c - p.c);
@@ -1304,12 +1344,7 @@ function doAttack(target) {
       }
       target.hp -= dmg;
     }
-    // a knockback or a swap can land a unit on a trap
-    const trapHits = [];
-    if (hit && knock && (knock.to || knock.swap)) for (const q of knock.swap ? [target, p] : [target]) {
-      const m = springTrap(q);
-      if (m) { trapHits.push({ at: [q.r, q.c], kind: m.kind, msg: m.msg, killed: q.hp <= 0 }); if (q === p && p.hp <= 0) fallen.push(p); }
-    }
+    if (knock && knock.to) land(target);
     plan.traps = trapHits;
     const killed = target.hp <= 0;
     if (killed) fallen.push(target);
@@ -1320,13 +1355,13 @@ function doAttack(target) {
     S.lastRoll = { kind: 'attack', who: p.owner, attacker: p.type, defender: target.type, atk, def, hit, killed, dmg, knock, charge, aCell, dCell, blast: blastLog, stun: stunned };
     let msg = `${unitName(p)} attacked ${unitName(target)}: ${aTotal} vs best ${dBest}. `;
     if (!hit) msg += 'Blocked.';
-    else if (knock && knock.swap) msg += `Hit, and the two swap places (${unitName(target)} is pulled to ${knock.swap}).`;
+    else if (knock && knock.swap) msg += `Hit: flips ${unitName(target)} over to ${knock.swap} and takes its square.` + trapHits.map(x => ' ' + x.msg).join('') + (dmg ? ` Then it deals ${dmg} damage.` : '');
     else if (knock && knock.to) msg += `Hit${dmg > 1 ? ` for ${dmg} damage` : ''}, knocked back to ${knock.to}.`;
     else if (knock && knock.pit) msg += `Hit, knocked into a pit for ${dmg} damage.`;
     else if (knock && knock.slam) msg += `Hit, slammed into ${knock.slam} for ${dmg} damage.`;
     else msg += dmg > 1 ? `Hit for ${dmg} damage.` : 'Hit.';
     if (stunned) msg += ` ${unitName(target)} is stunned and can’t move on its next turn.`;
-    for (const x of trapHits) msg += ' ' + x.msg;
+    if (!(knock && knock.swap)) for (const x of trapHits) msg += ' ' + x.msg;
     if (blastLog.length) msg += ' Blast: ' + blastLog.map(x => `${x.name} ${x.hit ? 'hit' : 'blocked'}`).join(', ') + '.';
     log(msg, p.owner);
     // Points for each unit destroyed go to the other side, even when a blast or a trap takes out a friend.
@@ -1354,7 +1389,7 @@ function endTurn() {
   }
   S.turn = other(S.turn); S.turnNo = (S.turnNo || 0) + 1;
   S.phase = 'select'; S.selected = null; S.roll = null; S.reach = null; S.targets = null; S.pinned = false; S.moved = 0;
-  S.used = []; S.actsLeft = P().moves; S.freeUsed = false;
+  S.used = []; S.actsLeft = P().moves;
 }
 
 /* ---------- rules and opponent dialog ---------- */
@@ -1384,6 +1419,8 @@ function newGame(mode) {
   S.colors = { white: w, black: b };
   S.terrain = 1 + Math.floor(Math.random() * 2147483000);
   drawTerrain(S.terrain);
+  const [ch, cw] = P().core;
+  S.core = { r: Math.floor((N - ch) / 2), c: Math.floor((N - cw) / 2), h: ch, w: cw };
   Object.assign(S, makeTerrain());
   S.traps = makeTraps();
   for (let i = 0; i < P().cells; i++) spawnCell();
@@ -1421,7 +1458,7 @@ for (let a = 1; a <= 4; a++) for (let d = 1; d <= 3; d++) {
   for (const x of rollsA(a)) for (const y of rollsD(d)) { tot++; if (x > y) win++; }
   HIT[a + ',' + d] = win / tot;
 }
-const crownDist = (r, c) => Math.max(0, coreLo() - r, r - coreHi()) + Math.max(0, coreLo() - c, c - coreHi());
+const crownDist = (r, c) => { const g = coreGap(r, c); return g[0] + g[1]; };
 const enemiesOf = side => S.pieces.filter(q => q.owner !== side && q.hp > 0 && isPlaced(q));
 
 // Value of attacking `t` with `p` (charge if it moved far enough).
@@ -1431,7 +1468,7 @@ function attackValue(p, t, moved) {
   const T = TYPES[p.type], d = T.dmg || 1, slam = T.swap ? false : slamSpot(p, t);
   const kill = t.hp <= d || (t.hp === d + 1 && slam) || (t.hp === d + 2 && slam === 'pit');
   let v = ph * (kill ? 7 : 2.5 * d);
-  if (T.swap && !kill && isCrown(t.r, t.c)) v += ph * 1.5;   // pulling an enemy off the Core
+  if (T.swap && isCrown(t.r, t.c)) v += ph * 1.5;   // flipping an enemy off the Core and taking its square
   if (T.stun) v += (1 - (kill ? ph : 0)) * 1.1;              // the stun lands even on a miss
   if (!kill && !slam && !T.swap) { const nr = t.r + Math.sign(t.r - p.r), nc = t.c + Math.sign(t.c - p.c);
     if (onBoard(nr, nc) && knownTrapAt(nr, nc, t.owner)) v += ph * 1.6; }          // knock it onto a trap it can see
@@ -1651,7 +1688,7 @@ function renderBoard() {
     }
     if (S.phase === 'attack' && p && S.targets.includes(p.id)) { cls.push('target', human ? 'clickable' : ''); label += ', attack'; }
     let inner = '';
-    if (isCrown(r, c) && !p) inner += `<svg class="crownmark" viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>`;
+    if (isCrown(r, c) && !p && !isWall(r, c) && !isPit(r, c)) inner += `<svg class="crownmark" viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>`;
     const tr = trapAt(r, c), vt = vtrapAt(r, c), shown = vt ? 'trapper' : tr && tr.seen ? tr.kind : null;
     if (shown) { cls.push('trapsq', 'trap-' + shown); label += shown === 'trapper' ? `, ${cap(vt.owner)} Trapper trap` : shown === 'stun' ? ', stun trap' : ', damage trap'; }
     if (shown && !p) inner += `<span class="trap" aria-hidden="true"><svg viewBox="0 0 24 24">${shown === 'stun' ? TRAP_STUN : TRAP_DMG}</svg></span>`;
@@ -1771,14 +1808,16 @@ function runAttack(plan) {
       { transform: tf(0, 0), offset: ti + .3 }, { transform: tf(0, 0), offset: 1 }], { duration: D, easing: 'ease-out' });
     combatFx(tgt.from[0], tgt.from[1], 'block', 'BLOCK', hitAt);
   } else {
+    if (tgt.knock && tgt.knock.swap) { flipFx(plan, D); }
+    else {
     if (!plan.shot) fxEl0(tgt.from, 'slash' + (tgt.dmg > 1 || tgt.killed ? '' : ' one'), hitAt);
     if (tgt.killed) shatter(tgt.from[0], tgt.from[1], tgt.type, tgt.owner, hitAt);
     else {
       const t = tokenAt(tgt.to[0], tgt.to[1]), k = tgt.knock || {};
       const bx = tgt.from[1] - tgt.to[1], by = tgt.from[0] - tgt.to[0];
       let frames;
-      if (k.to || k.swap) frames = [{ transform: tf(bx, by), offset: 0 }, { transform: tf(bx, by), offset: ti },
-        { transform: tf(k.swap ? 0 : .1 * kx, k.swap ? 0 : .1 * ky, 'scale(.92)'), offset: ti + .28 }, { transform: tf(0, 0), offset: ti + .42 }, { transform: tf(0, 0), offset: 1 }];
+      if (k.to) frames = [{ transform: tf(bx, by), offset: 0 }, { transform: tf(bx, by), offset: ti },
+        { transform: tf(.1 * kx, .1 * ky, 'scale(.92)'), offset: ti + .28 }, { transform: tf(0, 0), offset: ti + .42 }, { transform: tf(0, 0), offset: 1 }];
       else if (k.pit) frames = [{ transform: tf(0, 0), offset: 0 }, { transform: tf(0, 0), offset: ti }, { transform: tf(.42 * kx, .42 * ky, 'scale(.5)'), offset: ti + .14 },
         { transform: tf(.42 * kx, .42 * ky, 'scale(.35)'), offset: ti + .3 }, { transform: tf(0, 0, 'scale(1)'), offset: ti + .55 }, { transform: tf(0, 0), offset: 1 }];
       else if (k.slam) frames = [{ transform: tf(0, 0), offset: 0 }, { transform: tf(0, 0), offset: ti }, { transform: tf(.26 * kx, .26 * ky, 'scale(.9)'), offset: ti + .08 },
@@ -1794,8 +1833,9 @@ function runAttack(plan) {
         later(hitAt + 60, () => { const e = fxEl(tgt.from[0], tgt.from[1], 'spark'); e.style.transform = `translateZ(7px) translate(${kx * 50}%, ${ky * 50}%)`; later(500, () => e.remove()); }); }
     }
     combatFx(tgt.from[0], tgt.from[1], tgt.killed ? 'kill' : 'hit', tgt.killed ? 'KO' : '&minus;' + tgt.dmg, hitAt);
+    }
   }
-  for (const x of plan.traps || []) trapFx(x.at[0], x.at[1], x.kind, hitAt + 260, false);
+  for (const x of plan.traps || []) trapFx(x.at[0], x.at[1], x.kind, hitAt + (tgt.knock && tgt.knock.swap ? Math.round(D * FLIP) : 260), false);
   if (tgt.stun) { fxEl0(tgt.from[0] === tgt.to[0] && tgt.from[1] === tgt.to[1] ? tgt.from : tgt.to, 'zap', hitAt + 120); }
   // the Bombard's blast: rings on every square around the target, and each unit caught reacts
   if (plan.shot === 'shell') {
@@ -1809,6 +1849,29 @@ function runAttack(plan) {
     combatFx(b.at[0], b.at[1], b.killed ? 'kill' : b.hit ? 'hit' : 'block', b.killed ? 'KO' : b.hit ? '&minus;1' : 'BLOCK', hitAt + 60);
   }
   later(D + 40, () => { animating = false; render(); });
+}
+// The Grappler's throw: the target arcs over it, spinning, and lands behind; only then does the damage show.
+const FLIP = .3;
+function flipFx(plan, D) {
+  const { tgt } = plan, ti = IMPACT, landAt = Math.round(D * (ti + FLIP));
+  const bx = tgt.from[1] - tgt.to[1], by = tgt.from[0] - tgt.to[0];
+  const arc = [{ transform: tf(bx, by), offset: 0 }, { transform: tf(bx, by), offset: ti },
+    { transform: tf(bx / 2, by / 2, 'scale(1.7) rotate(-200deg)'), offset: ti + FLIP / 2 }, { transform: tf(0, 0, 'scale(.88) rotate(-360deg)'), offset: ti + FLIP },
+    { transform: tf(0, 0, 'rotate(-360deg)'), offset: ti + FLIP + .1 }, { transform: tf(0, 0, 'rotate(-360deg)'), offset: 1 }];
+  if (tgt.killed) {   // its piece is already off the board, so a stand-in makes the flight
+    const g = fxEl(tgt.to[0], tgt.to[1], 'ghost', `<div class="token ${tgt.owner}">${svg(tgt.type)}</div>`, sideRgb(tgt.owner));
+    g.querySelector('.token').animate(arc, { duration: D, easing: 'linear' });
+    later(landAt, () => g.remove());
+    shatter(tgt.to[0], tgt.to[1], tgt.type, tgt.owner, landAt);
+  } else {
+    const t = tokenAt(tgt.to[0], tgt.to[1]);
+    if (t) {
+      t.animate(arc, { duration: D, easing: 'linear' });
+      t.animate([{ filter: 'none', offset: 0 }, { filter: 'none', offset: ti + FLIP }, { filter: 'brightness(2.8) saturate(.3) drop-shadow(0 0 10px #ff4a6a)', offset: ti + FLIP + .03 }, { filter: 'none', offset: 1 }], { duration: D });
+    }
+  }
+  fxEl0(tgt.to, 'boom', landAt);
+  combatFx(tgt.to[0], tgt.to[1], tgt.killed ? 'kill' : 'hit', tgt.killed ? 'KO' : '&minus;' + tgt.dmg, landAt);
 }
 function fxEl0(at, cls, delay) { later(delay, () => { const e = fxEl(at[0], at[1], cls); later(700 * (window.FX_SLOW || 1), () => e.remove()); }); }
 
@@ -1831,7 +1894,7 @@ function renderPanel() {
   const t = S.phase === 'over' ? S.winner : S.turn;
   const who = side => cap(side) + (S.mode === 'cpu' ? (isCpu(side) ? ' (computer)' : ' (you)') : '');
   const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', teleport: 'Teleport', raid: 'Step away', lay: 'Place a trap', over: 'Game over' }[S.phase]
-    + (P().moves > 1 && ['select', 'move', 'attack', 'teleport', 'raid'].includes(S.phase) ? ` &middot; move ${Math.min(P().moves - (S.actsLeft || 1) + 1, P().moves)} of ${P().moves}` : '');
+    + (P().moves > 1 && ['select', 'move', 'attack', 'teleport', 'raid', 'lay'].includes(S.phase) ? ` &middot; move ${Math.min(P().moves - (S.actsLeft || 1) + 1, P().moves)} of ${P().moves}` : '');
   $('turn').className = 'turn ' + t;
   $('turn').innerHTML = `<span class="chip ${t}"></span><div><div class="phase">${phaseName}</div><h2>${
     S.phase === 'over' ? (S.mode === 'cpu' ? (isCpu(t) ? 'The computer wins' : 'You win') : cap(t) + ' wins') : who(t) + ' to play'}</h2></div>`;
@@ -1870,9 +1933,6 @@ function renderPanel() {
       prompt = `<b>${TYPES[sel.type].name}</b> on ${coord(sel.r, sel.c)} selected. Roll to see how far it can move.` +
         (firstGuardMove(sel) ? ' This is the Guard&rsquo;s first move, so it rolls 2 dice.' : '');
       btns = `<button class="btn primary" type="button" id="rollBtn">Roll ${n} ${n > 1 ? 'dice' : 'die'} to move</button>`;
-    } else if (S.actsLeft <= 0) {
-      prompt = 'Your moves are used up, but your <b>Trapper</b> still has its free move. Click it to move, or end your turn.';
-      btns = `<button class="btn" type="button" id="endBtn">End turn</button>`;
     } else if (!anyCanMove(S.turn)) {
       if (S.pieces.some(p => p.owner === S.turn && canAttackPinned(p))) {
         prompt = 'None of your units can move. Click a pinned unit that has an enemy in range to attack from where it stands.';
@@ -1902,7 +1962,7 @@ function renderPanel() {
   } else if (S.phase === 'teleport') {
     prompt = `<span class="cc cell-tele">Teleport:</span> click any square with a gold ring to move your <b>${TYPES[sel.type].name}</b> there. It can attack from its new square.`;
   } else if (S.phase === 'lay') {
-    prompt = `Your <b>Trapper</b> can place a trap on any square with an orange ring (next to it, diagonals count). An enemy that ends there takes 1 damage; your own units are safe. Click the Trapper itself to skip.`;
+    prompt = `Your <b>Trapper</b> can place a trap on any square with an orange ring (next to it, diagonals count). An enemy that ends there takes 1 damage; your own units are safe. ${adjacentEnemies(sel).length ? 'Then it attacks. ' : ''}Click the Trapper itself to skip.`;
     btns = `<button class="btn" type="button" id="stayBtn">Don’t place</button>`;
   } else if (S.phase === 'raid') {
     prompt = `Your <b>${TYPES[sel.type].name}</b> can step 1 square away now. Click a highlighted square, or click the Raider itself to stay.`;
@@ -1922,7 +1982,6 @@ function renderPanel() {
   on('draftOk', () => { if (!locked()) { draftConfirm(); render(); } });
   on('draftRnd', draftRandom);
   on('passBtn', passTurn);
-  on('endBtn', () => { if (!locked() && S.phase === 'select') { log(`${cap(S.turn)} ends the turn.`, S.turn); endTurn(); render(); } });
   on('stayBtn', () => { const p = byId(S.selected); if (p && !locked()) onSquare(p.r, p.c); });
   on('againBtn', () => openDialog(true));
 }
@@ -1955,10 +2014,34 @@ document.querySelector('.rosters').addEventListener('click', e => {
   if (u) onUnit(u.dataset.id);
 });
 
+// The log is grouped by turn, newest first. Pointing at a line lights up the squares it mentions.
 function renderLog() {
-  const items = S.log.length ? S.log : [{ msg: 'Choose an opponent to begin.', who: '' }];
-  $('log').innerHTML = items.map(l => `<li class="${l.who}">${renameSides(l.msg).replace(/the Crown/g, 'the Core')}</li>`).join('');
+  const box = $('log'), oldH = box.scrollHeight, oldTop = box.scrollTop;
+  if (!S.log.length) { box.innerHTML = '<ol><li>Choose an opponent to begin.</li></ol>'; return; }
+  let html = '', cur = null;
+  for (const l of S.log) {
+    const t = l.t === undefined ? 'old' : l.t;   // lines saved by older versions carry no turn number
+    if (t !== cur) {
+      if (cur !== null) html += '</ol></section>';
+      html += '<section>' + (t === 'old' ? '' : t < 0 ? '<h4><i></i>Setup</h4>' : `<h4 class="${l.by}"><i></i><b>Round ${Math.floor(t / 2) + 1}</b> ${cap(l.by)}&rsquo;s turn</h4>`) + '<ol>';
+      cur = t;
+    }
+    const sq = [...new Set(l.msg.match(/\b[a-n](?:1[0-4]|[1-9])\b/g) || [])];
+    const big = /is out\.|holds the Core|wins/.test(l.msg);
+    html += `<li class="${big ? 'big' : ''}"${sq.length ? ` data-sq="${sq.join(' ')}"` : ''}>${renameSides(l.msg).replace(/the Crown/g, 'the Core')}</li>`;
+  }
+  box.innerHTML = html + '</ol></section>';
+  if (oldTop > 4) box.scrollTop = oldTop + box.scrollHeight - oldH;   // reading older turns: keep the same lines in view
 }
+function markLog(li) {
+  document.querySelectorAll('.sq.logmark').forEach(e => e.classList.remove('logmark'));
+  if (li) for (const k of li.dataset.sq.split(' ')) {
+    const e = document.querySelector(`.sq[data-r="${N - +k.slice(1)}"][data-c="${FILES.indexOf(k[0])}"]`);
+    if (e) e.classList.add('logmark');
+  }
+}
+$('log').addEventListener('mouseover', e => markLog(e.target.closest('li[data-sq]')));
+$('log').addEventListener('mouseleave', () => markLog(null));
 
 /* ---------- boot ---------- */
 function start(data) {
@@ -1976,6 +2059,7 @@ function start(data) {
   if (!S.pits) S.pits = [];
   if (!S.traps) S.traps = [];
   if (!S.vtraps) S.vtraps = [];
+  for (const p of S.pieces) p.hp = Math.min(p.hp, hpMax(p));   // a Trapper saved when it had 3 hit points
   if (!S.used) S.used = [];
   if (!S.actsLeft) S.actsLeft = 1;
   if (!S.turnNo) S.turnNo = 0;
