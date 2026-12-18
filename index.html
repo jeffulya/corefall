@@ -161,6 +161,12 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.1); }
+.giveup:empty { display: none; }
+.giveup { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.giveup span { flex: 1 1 100%; }
+.giveup .btn { padding: 7px 12px; font-size: 14px; }
+.giveup .quiet { background: none; border-color: transparent; color: var(--muted); padding-left: 0; text-decoration: underline; text-underline-offset: 3px; }
+.giveup .quiet:hover { color: var(--ink); }
 .btn:disabled { opacity: .4; cursor: not-allowed; filter: none; box-shadow: none; }
 
 .layout { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -530,6 +536,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
         <p id="prompt"></p>
         <div class="buttons" id="buttons"></div>
         <div class="dice" id="dice" aria-live="polite"></div>
+        <div class="giveup" id="giveup"></div>
       </div>
 
       <div class="rosters">
@@ -564,8 +571,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       </tbody>
     </table></div>
     <ul class="rules-list">
-          <li><b>Pick your team:</b> choose your units from the 14 types below, with at most 2 of any type. The team size depends on the map (see the table). <span data-side="white">White</span> picks first, then <span data-side="black">Black</span> picks after seeing that team.</li>
-          <li><b>Setup:</b> players take turns placing their units on their back row, <span data-side="white">White</span> first.</li>
+          <li><b>Who goes first:</b> each side rolls one six-sided die and the higher roll goes first (ties roll again). The map appears after the roll.</li>
+          <li><b>Pick your team:</b> choose your units from the 14 types below, with at most 2 of any type. The team size depends on the map (see the table). The first player picks first, then the second player picks after seeing that team.</li>
+          <li><b>Setup:</b> players take turns placing their units on their back row, the first player first.</li>
           <li><b>Barriers:</b> barriers sit in random places, split evenly between the two halves of the board (one half gets one more when the number is odd). Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
           <li><b>Hidden traps:</b> each map hides traps (3 on Small, 5 on Medium and Large, 10 on Extra large), split between the two halves and never on back rows, the Core, barriers or pits. Nobody knows where they are. A unit that ends on one (by moving, teleporting, stepping away, a swap or being knocked back) sets it off. Each is at random a <b>stun trap</b> (the unit can&rsquo;t move or attack on its side&rsquo;s next turn) or a <b>damage trap</b> (1 damage, which can destroy it; the other side scores the points). Passing over a trap does nothing. A sprung trap stays on the board, now visible, and goes off again for the next unit that ends there.</li>
           <li><b>Pits:</b> pits are dark holes, also split evenly between the halves. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
@@ -578,7 +586,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Attack:</b> landing next to an enemy (not diagonally) starts an attack automatically. The Lancer is the exception: it attacks only diagonally. The Sniper and Archer shoot from range (see below). If you land next to two or more, you choose which one. The attacker adds up their attack dice. The defender rolls their defense dice and keeps only the highest one. If the attack total is higher, the defender loses 1 hit point (2 from a Sniper). Ties go to the defender.</li>
           <li><b>Charge:</b> a unit that moved 3 or more squares this turn adds 1 attack die.</li>
           <li><b>Knockback:</b> a hit pushes the defender 1 square straight away from the attacker. This happens after ranged hits too, still 1 square. If the edge of the board, a barrier or another unit is in the way, it takes 1 extra damage instead (2 in all, 3 from a Sniper). A pit there means 2 extra damage. The Grappler never knocks back (it flips the enemy over instead), and the Bombard&rsquo;s blast doesn&rsquo;t either.</li>
-          <li><b>The Core:</b> the glowing center squares (see the table). On every map but Small, <b>one Core square is a barrier or a pit</b>, so fighting there is riskier. The 3&times;3 Core sits one row closer to <span data-side="black">Black</span>; its barrier or pit is always in that closest row, which evens it out. End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
+          <li><b>The Core:</b> the glowing center squares (see the table). On every map but Small, <b>one Core square is a barrier or a pit</b>, so fighting there is riskier. The 3&times;3 Core sits one row closer to the second player; its barrier or pit is always in that closest row, which evens it out. End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
           <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points). The other units are described below. All units have 3 hit points except the Tank (5), the Grappler (4), the Sniper (2) and the Trapper (2).</li>
           <li><b>Sniper</b> (Move 1, Attack 2, Defense 1, <b>2 hit points</b>): attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A Sniper hit does <b>2 damage</b> (plus knockback as usual).</li>
           <li><b>Archer</b> (Move 1, Attack 1, Defense 1): attacks an enemy beside it, or 2 squares away in a straight line. It <b>shoots over barriers</b> and pits, but not over a unit.</li>
@@ -597,7 +605,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
             <b class="cc cell-heal">pink, repair</b>: right away, the unit gets back 1 hit point.
             A unit can hold one of each lasting kind (red, blue, green, violet).</li>
           <li><b>Guard&rsquo;s first move:</b> the first time one of your Guards moves, it rolls 2 movement dice instead of 1. If you have 2 Guards, only the first one to move gets this.</li>
-          <li><b>Win:</b> be the first to the points target, or remove all enemy units.</li>
+          <li><b>Win:</b> be the first to the points target, or remove all enemy units. You can also <b>surrender</b> on your turn, which gives the other side the win.</li>
         </ul>
     <p class="dlg-credit">Corefall &copy; 2026 Jeff Gorovits. All rights reserved. Game design by Jeff Gorovits.</p>
     <div class="dlg-start" id="dlgStart">
@@ -674,6 +682,7 @@ const $ = id => document.getElementById(id);
 const coord = (r, c) => FILES[c] + (N - r);
 const backRow = p => (p === 'white' ? N - 1 : 0);
 const other = p => (p === 'white' ? 'black' : 'white');
+const firstSide = () => (S && S.first) || 'white';   // who won the opening roll: picks, places and moves first
 // Side names follow the chosen look.
 const SKINS = { holo: { white: 'Cyan', black: 'Magenta' } };
 const skin = 'holo';   // the Arena look was retired; Holo is the only look
@@ -823,7 +832,8 @@ function makeTerrain() {
     const walls = [], pits = [], taken = i => walls.includes(i) || pits.includes(i);
     for (let k = 0; k < (pr.coreObs || 0); k++) {
       // a Core with an odd number of rows sits one row nearer the second player, so its obstacle goes in that nearest row to even things out
-      let i; do i = (b.r + (b.h % 2 ? 0 : rnd(b.h))) * N + b.c + rnd(b.w); while (taken(i));
+      const near = firstSide() === 'white' ? 0 : b.h - 1;
+      let i; do i = (b.r + (b.h % 2 ? near : rnd(b.h))) * N + b.c + rnd(b.w); while (taken(i));
       (Math.random() < .5 ? walls : pits).push(i);
     }
     for (const [list, total] of [[walls, pr.walls], [pits, pr.pits]]) {
@@ -913,7 +923,7 @@ function landTrap(p) {
   if (!scoreFallen([p])) finishAction();
   return true;
 }
-function log(msg, who) { S.log.unshift({ msg, who: who || '', t: ['draft', 'place'].includes(S.phase) ? -1 : S.turnNo || 0, by: S.turn }); }
+function log(msg, who) { S.log.unshift({ msg, who: who || '', t: ['roll', 'draft', 'place'].includes(S.phase) ? -1 : S.turnNo || 0, by: S.turn }); }
 
 // Open squares a unit can step to: straight for most units, diagonal for the Shade. Units and barriers block.
 const openNeighbors = (r, c, p) => (p && TYPES[p.type].diagMove ? DIAG : DIRS).map(([dr, dc]) => [r + dr, c + dc])
@@ -1061,7 +1071,10 @@ function renderDice() {
   let groups = anim, verdict = '';
   const lr = S.lastRoll;
   if (!groups && lr) {
-    if (lr.kind === 'move') {
+    if (lr.kind === 'first') {
+      groups = [['white', lr.w], ['black', lr.b]].map(([side, v]) => ({ label: cap(side), values: [v] }));
+      verdict = `<div class="verdict block">${lr.w === lr.b ? 'A tie. Roll again.' : `${cap(lr.w > lr.b ? 'white' : 'black')} goes first.`}</div>`;
+    } else if (lr.kind === 'move') {
       groups = [{ label: `${cap(lr.who)} ${TYPES[lr.unit].name} &middot; movement`, values: lr.dice }];
     } else {
       groups = [
@@ -1105,8 +1118,8 @@ function onSquare(r, c) {
     p.r = r; p.c = c;
     log(`${unitName(p)} placed on ${coord(r, c)}.`, p.owner);
     if (S.pieces.every(isPlaced)) {
-      S.phase = 'select'; S.turn = 'white';
-      log(`All units placed. ${cap('white')} moves first.`);
+      S.phase = 'select'; S.turn = firstSide();
+      log(`All units placed. ${cap(S.turn)} moves first.`);
     } else {
       const nxt = other(S.turn);
       if (S.pieces.some(q => q.owner === nxt && !isPlaced(q))) S.turn = nxt;
@@ -1149,8 +1162,8 @@ function draftConfirm() {
   if (S.phase !== 'draft' || S.draft[side].length !== teamSize()) return;
   buildTeam(side, S.draft[side]);
   log(`${cap(side)} picked ${S.draft[side].slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(t => TYPES[t].name).join(', ')}.`, side);
-  if (side === 'white') { S.turn = 'black'; }
-  else { S.phase = 'place'; S.turn = 'white'; S.placeId = S.pieces.find(q => q.owner === 'white').id; log(`Teams are set. ${cap('white')} places first.`); }
+  if (side === firstSide()) S.turn = other(side);
+  else { S.phase = 'place'; S.turn = firstSide(); S.placeId = S.pieces.find(q => q.owner === S.turn).id; log(`Teams are set. ${cap(S.turn)} places first.`); }
 }
 $('prompt').addEventListener('click', e => {
   const a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
@@ -1376,7 +1389,7 @@ function doAttack(target) {
 
 function gameOver(winner, how) {
   S.phase = 'over'; S.winner = winner; S.winBy = how; S.selected = null; S.targets = null; S.reach = null;
-  log(how === 'points' ? `${cap(winner)} reaches ${winPoints()} points and wins!` : `${cap(winner)} wins by wiping out the other side!`, winner);
+  log(how === 'surrender' ? `${cap(other(winner))} surrenders. ${cap(winner)} wins!` : how === 'points' ? `${cap(winner)} reaches ${winPoints()} points and wins!` : `${cap(winner)} wins by wiping out the other side!`, winner);
 }
 
 function endTurn() {
@@ -1419,14 +1432,30 @@ function newGame(mode) {
   S.colors = { white: w, black: b };
   S.terrain = 1 + Math.floor(Math.random() * 2147483000);
   drawTerrain(S.terrain);
-  const [ch, cw] = P().core;
-  S.core = { r: Math.floor((N - ch) / 2), c: Math.floor((N - cw) / 2), h: ch, w: cw };
-  Object.assign(S, makeTerrain());
-  S.traps = makeTraps();
-  for (let i = 0; i < P().cells; i++) spawnCell();
+  S.phase = 'roll'; S.core = { r: -9, c: -9, h: 0, w: 0 };   // the map appears once the opening roll has decided who goes first
   log((mode === 'cpu' ? `New game against the computer. You are ${cap('white')}; the computer is ${cap('black')}.` : 'New game for two players.') +
     ` ${P().name} map: ${N}×${N}, teams of ${P().team}, ${P().moves === 1 ? '1 move' : P().moves + ' moves'} a turn, first to ${P().win} points.`);
   closeDialog();
+}
+// Opening roll: one six-sided die each, the higher goes first; ties roll again.
+function rollFirst() {
+  if (locked() || S.phase !== 'roll') return;
+  rollDice(['white', 'black'].map(side => ({ label: cap(side), n: 1, sides: 6 })), ([[w], [b]]) => {
+    S.lastRoll = { kind: 'first', w, b };
+    if (w === b) { log(`Opening roll: ${w} each. Roll again.`); render(); return; }
+    S.first = S.turn = w > b ? 'white' : 'black';
+    log(`Opening roll: ${cap('white')} ${w}, ${cap('black')} ${b}. ${cap(S.first)} goes first.`);
+    buildMap(); S.phase = 'draft'; render();
+  });
+  render();
+}
+function buildMap() {
+  const [ch, cw] = P().core, r = (N - ch) / 2;
+  // an odd number of rows can't be centered: the Core sits one row nearer the second player
+  S.core = { r: firstSide() === 'white' ? Math.floor(r) : Math.ceil(r), c: Math.floor((N - cw) / 2), h: ch, w: cw };
+  Object.assign(S, makeTerrain());
+  S.traps = makeTraps();
+  for (let i = 0; i < P().cells; i++) spawnCell();
 }
 // Map size picker in the New game dialog (remembered between visits)
 let sizePick = 'small';
@@ -1890,14 +1919,15 @@ $('stage').addEventListener('click', e => {
   if (sq) onSquare(+sq.dataset.r, +sq.dataset.c);
 });
 
+let quitAsk = false;
 function renderPanel() {
   const t = S.phase === 'over' ? S.winner : S.turn;
   const who = side => cap(side) + (S.mode === 'cpu' ? (isCpu(side) ? ' (computer)' : ' (you)') : '');
-  const phaseName = { draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', teleport: 'Teleport', raid: 'Step away', lay: 'Place a trap', over: 'Game over' }[S.phase]
+  const phaseName = { roll: 'Opening roll', draft: 'Pick your team', place: 'Setup', select: 'Choose a unit', move: 'Move', attack: 'Attack', teleport: 'Teleport', raid: 'Step away', lay: 'Place a trap', over: 'Game over' }[S.phase]
     + (P().moves > 1 && ['select', 'move', 'attack', 'teleport', 'raid', 'lay'].includes(S.phase) ? ` &middot; move ${Math.min(P().moves - (S.actsLeft || 1) + 1, P().moves)} of ${P().moves}` : '');
-  $('turn').className = 'turn ' + t;
-  $('turn').innerHTML = `<span class="chip ${t}"></span><div><div class="phase">${phaseName}</div><h2>${
-    S.phase === 'over' ? (S.mode === 'cpu' ? (isCpu(t) ? 'The computer wins' : 'You win') : cap(t) + ' wins') : who(t) + ' to play'}</h2></div>`;
+  $('turn').className = 'turn ' + (S.phase === 'roll' ? '' : t);
+  $('turn').innerHTML = `${S.phase === 'roll' ? '' : `<span class="chip ${t}"></span>`}<div><div class="phase">${phaseName}</div><h2>${
+    S.phase === 'roll' ? 'Who goes first?' : S.phase === 'over' ? (S.mode === 'cpu' ? (isCpu(t) ? 'The computer wins' : 'You win') : cap(t) + ' wins') : who(t) + ' to play'}</h2></div>`;
   $('score').innerHTML = `<div class="score-head"><svg viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>Points <span>first to ${winPoints()}</span></div>` +
     ['white', 'black'].map(side => `<div class="score-row ${side}" aria-label="${cap(side)}: ${S.points[side]} of ${winPoints()} points">
       <span class="chip ${side}"></span><span class="score-name">${S.mode === 'cpu' ? (isCpu(side) ? 'CPU' : 'You') : cap(side)}</span>
@@ -1908,12 +1938,15 @@ function renderPanel() {
   let prompt = '', btns = '';
   if (busy) {
     prompt = 'Rolling…';
+  } else if (S.phase === 'roll') {
+    prompt = `Each side rolls one die. The higher roll picks a team, places and moves first; the other side picks after seeing that team${P().core[0] % 2 ? ', and the Core sits one row closer to it' : ''}. The map appears after the roll.`;
+    btns = `<button class="btn primary" type="button" id="firstBtn">${S.lastRoll ? 'Roll again' : 'Roll for first move'}</button>`;
   } else if (cpuTurn()) {
     prompt = `<span class="thinking">${S.phase === 'draft' ? 'The computer is picking its team' : `The computer is taking its turn${sel ? ` with its ${labelOf(sel)}` : ''}`}…</span>`;
   } else if (S.phase === 'draft') {
     const mine = S.draft[S.turn], full = mine.length === teamSize();
-    const theirs = S.turn === 'black' && S.draft.white.length === teamSize()
-      ? `<div class="draft-note">${cap('white')} picked: ${S.draft.white.map(t => TYPES[t].name).join(', ')}.</div>` : '';
+    const foe = other(S.turn), theirs = S.turn !== firstSide() && S.draft[foe].length === teamSize()
+      ? `<div class="draft-note">${cap(foe)} picked: ${S.draft[foe].map(t => TYPES[t].name).join(', ')}.</div>` : '';
     prompt = `Pick <b>${teamSize()} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
       `<div class="team-slots">${Array.from({ length: teamSize() }, (_, i) => mine[i]
         ? `<button type="button" class="slot" data-del="${i}" aria-label="Remove ${TYPES[mine[i]].name}"><span class="mini token ${S.turn}">${svg(mine[i])}</span>${TYPES[mine[i]].name} &times;</button>`
@@ -1970,19 +2003,29 @@ function renderPanel() {
   } else if (S.phase === 'attack') {
     prompt = `Your <b>${TYPES[sel.type].name}</b> ${S.pinned ? 'is pinned' : 'landed'} with ${S.targets.length} enemies in range. Click the red-ringed unit you want to attack.`;
   } else if (S.phase === 'over') {
-    prompt = S.winBy === 'points'
+    prompt = S.winBy === 'surrender' ? `${cap(other(S.winner))} surrendered with the score at ${S.points.white} to ${S.points.black}.` : S.winBy === 'points'
       ? `${cap(S.winner)} reached ${winPoints()} points (${S.points[S.winner]} to ${S.points[other(S.winner)]}).`
       : `${cap(S.winner)} has removed all of ${cap(other(S.winner))}'s units.`;
     btns = `<button class="btn primary" type="button" id="againBtn">Play again</button>`;
   }
   $('prompt').innerHTML = prompt;
   $('buttons').innerHTML = btns;
+  // Surrender: whoever's turn it is can give up (the human only, against the computer), after a second click to confirm
+  const canQuit = !['roll', 'draft', 'over'].includes(S.phase) && !cpuTurn();
+  if (!canQuit) quitAsk = false;
+  $('giveup').innerHTML = !canQuit ? '' : quitAsk
+    ? `<span>Surrender? ${S.mode === 'cpu' ? 'The computer' : `<b>${cap(other(S.turn))}</b>`} wins the game right away.</span><button class="btn" type="button" id="quitYes">Yes, surrender</button><button class="btn" type="button" id="quitNo">Keep playing</button>`
+    : '<button class="btn quiet" type="button" id="quitBtn">Surrender</button>';
   const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
+  on('firstBtn', rollFirst);
   on('rollBtn', rollMove);
   on('draftOk', () => { if (!locked()) { draftConfirm(); render(); } });
   on('draftRnd', draftRandom);
   on('passBtn', passTurn);
   on('stayBtn', () => { const p = byId(S.selected); if (p && !locked()) onSquare(p.r, p.c); });
+  on('quitBtn', () => { if (locked()) return; quitAsk = true; render(); $('quitNo').focus({ preventScroll: true }); });
+  on('quitNo', () => { quitAsk = false; render(); });
+  on('quitYes', () => { if (locked() || S.phase === 'over') return; quitAsk = false; gameOver(other(S.turn), 'surrender'); render(); });
   on('againBtn', () => openDialog(true));
 }
 
@@ -1991,7 +2034,7 @@ function renderRosters() {
     const units = S.pieces.filter(p => p.owner === owner);
     const left = units.filter(p => p.hp > 0).length;
     let html = `<h3>${cap(owner)}<span class="count">${units.length ? `${left}/${units.length} left` : 'picking'}</span></h3>`;
-    if (!units.length) html += `<p class="where" style="margin:6px 0 0;font-size:13px;color:var(--muted)">${S.phase === 'draft' && S.turn === owner ? 'Choosing a team…' : 'Waiting to pick'}</p>`;
+    if (!units.length) html += `<p class="where" style="margin:6px 0 0;font-size:13px;color:var(--muted)">${S.phase === 'draft' && S.turn === owner ? 'Choosing a team…' : S.phase === 'roll' ? 'Waiting for the opening roll' : 'Waiting to pick'}</p>`;
     for (const p of units) {
       const T = TYPES[p.type];
       const out = p.hp <= 0;
