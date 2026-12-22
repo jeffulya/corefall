@@ -660,17 +660,17 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 
 /* ---------- the dock: one fixed spot for the button that matters now, and for the roll it makes ---------- */
 .dock { display: none; }
-:root.deep .dock:not(:empty) { --dk: var(--w); --dkl: color-mix(in srgb, var(--dk) 78%, white); display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 6; }
-:root.deep .dock.black { --dk: var(--b); }
+:root.deep .dock:not(:empty) { --dk: var(--w-rgb); display: flex; align-items: center; justify-content: center; gap: 14px; z-index: 6; }
+:root.deep .dock.black { --dk: var(--b-rgb); }
 .dock .btn.primary { position: relative; min-width: 300px; min-height: 60px; padding: 10px 26px; display: flex; align-items: center; justify-content: center; gap: 13px; border-radius: 0; clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); font: 700 20px/1 var(--f-display); letter-spacing: .05em; text-transform: uppercase; }
-:root.deep .dock .btn.primary { background: linear-gradient(color-mix(in srgb, var(--dk) 72%, white), var(--dk)); color: #0A0626; }
-:root.deep .dock .btn.primary:hover { background: linear-gradient(color-mix(in srgb, var(--dk) 45%, white), color-mix(in srgb, var(--dk) 80%, white)); }
+:root.deep .dock .btn.primary { background: linear-gradient(rgba(255, 255, 255, .28), rgba(255, 255, 255, 0)) rgb(var(--dk)); color: #0A0626; }
+:root.deep .dock .btn.primary:hover { background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .20)) rgb(var(--dk)); }
 :root.deep .dock .btn.primary:active { transform: translateY(2px); }
 :root.deep .dock .btn.primary:focus-visible { outline: 3px solid #0A0626; outline-offset: -7px; }
-:root.deep .dock:has(.btn.primary:not(:disabled)) { filter: drop-shadow(0 0 14px color-mix(in srgb, var(--dk) 60%, transparent)); }
+:root.deep .dock.go { filter: drop-shadow(0 0 14px rgba(var(--dk), .6)); }
 .dock .btn .ico { width: 26px; height: 26px; flex: none; }
 .dock kbd { font: 600 13px/1 var(--f-display); padding: 5px 7px; border: 1.5px solid currentColor; opacity: .62; }
-.dock .plate { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 60px; min-width: 300px; padding: 8px 22px; background: color-mix(in srgb, var(--dk) 75%, #0A0728); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.dock .plate { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 60px; min-width: 300px; padding: 8px 22px; background: linear-gradient(rgba(10, 7, 40, .25), rgba(10, 7, 40, .25)) rgb(var(--dk)); clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
 .dock .plate::before { content: ""; position: absolute; inset: 2px; z-index: 0; background: linear-gradient(#120D44, #0A0728); clip-path: inherit; } .dock .plate > * { position: relative; z-index: 1; }
 .dock .note { font: 600 16px/1.2 var(--f-display); letter-spacing: .03em; color: var(--muted); }
 .dock .plate .dgroup { gap: 9px; flex-wrap: nowrap; } .dock .plate .dl { display: none !important; } .dock .plate .dgroup + .dgroup { margin-left: 10px; }
@@ -678,14 +678,14 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 :root.deep .dock > .btn:not(.primary) { min-height: 48px; background: rgba(40, 32, 110, .96); }
 
 /* dice: dark glass with a lit edge in the roller's color; totals are lit segments, the way a scoreboard shows them */
-:root.deep .dgroup { --dc: color-mix(in srgb, var(--w) 82%, white); } :root.deep .dgroup.black { --dc: color-mix(in srgb, var(--b) 82%, white); }
-.ndie { width: 46px; height: 46px; flex: none; color: var(--dc); overflow: visible; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--dc) 60%, transparent)); }
-.ndie .f { fill: #0B0730; stroke: currentColor; stroke-width: 2; } .ndie .g { fill: currentColor; opacity: .13; } .ndie .p { fill: color-mix(in srgb, var(--dc) 45%, white); } .ndie .k { stroke: currentColor; stroke-width: 1.4; opacity: .5; fill: none; }
+:root.deep .dgroup { --dc: var(--w-lit, var(--w-rgb)); --dp: var(--w-pip, 255, 255, 255); } :root.deep .dgroup.black { --dc: var(--b-lit, var(--b-rgb)); --dp: var(--b-pip, 255, 255, 255); }
+.ndie { width: 46px; height: 46px; flex: none; color: rgb(var(--dc)); overflow: visible; filter: drop-shadow(0 0 5px rgba(var(--dc), .6)); }
+.ndie .f { fill: #0B0730; stroke: currentColor; stroke-width: 2; } .ndie .g { fill: currentColor; opacity: .13; } .ndie .p { fill: rgb(var(--dp)); } .ndie .k { stroke: currentColor; stroke-width: 1.4; opacity: .5; fill: none; }
 .ndie.dim { filter: none; opacity: .36; } .ndie.dim .f { stroke-dasharray: 4 3; }
 .seg { height: 1.36em; width: auto; vertical-align: middle; overflow: visible; color: inherit; } .seg .off { fill: currentColor; opacity: .07; } .seg .on { fill: currentColor; }
-:root.deep .dsum { display: flex; align-items: center; gap: 9px; font: 600 14px/1 var(--f-display); color: var(--muted); } .dsum .seg { font-size: 28px; color: var(--dc); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--dc) 70%, transparent)); }
+:root.deep .dsum { display: flex; align-items: center; gap: 9px; font: 600 14px/1 var(--f-display); color: var(--muted); } .dsum .seg { font-size: 28px; color: rgb(var(--dc)); filter: drop-shadow(0 0 6px rgba(var(--dc), .7)); }
 :root.deep .dgroup .dl { color: var(--ink); }
-:root.deep .score-row .num { display: flex; justify-content: flex-end; } .score-row .num .seg { font-size: 15px; } .score-row.white .num { color: color-mix(in srgb, var(--w) 82%, white); } .score-row.black .num { color: color-mix(in srgb, var(--b) 82%, white); } .score-row .num .seg { filter: drop-shadow(0 0 4px color-mix(in srgb, currentColor 60%, transparent)); }
+:root.deep .score-row .num { display: flex; justify-content: flex-end; } .score-row .num .seg { font-size: 15px; } .score-row.white .num { color: rgb(var(--w-lit, var(--w-rgb))); } .score-row.black .num { color: rgb(var(--b-lit, var(--b-rgb))); } .score-row .num .seg { filter: drop-shadow(0 0 4px currentColor); }
 :root.deep .score-row { grid-template-columns: 14px 64px minmax(0, 1fr) 30px; }
 .roll .ndie { animation: dieSpin .24s linear infinite; animation-delay: var(--ad, 0s); } .roll .ndie:nth-of-type(even) { animation-direction: reverse; } .land .ndie { animation: dieLand .34s cubic-bezier(.2, 1.5, .4, 1); } .land .dsum .seg { animation: segOn .42s steps(1); }
 @keyframes dieSpin { from { transform: rotate(0) scale(.92); } 50% { transform: rotate(180deg) scale(1.04); } to { transform: rotate(360deg) scale(.92); } }
@@ -698,8 +698,8 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
   :root.deep .dock:not(:empty) { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 14px max(12px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(transparent, rgba(8, 6, 32, .96) 22%); filter: none !important; z-index: 11; }
   .dock .btn.primary, .dock .plate { flex: 1; min-width: 0; max-width: 460px; }
   :root.deep .panel .dock .btn.primary, .dock .btn.primary { font-size: 19px; }
-  :root.deep .app:has(.dock:not(:empty)) { padding-bottom: 92px; }
-  :root.deep .layout:has(.dock:not(:empty)) .info { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-height: 40vh; }
+  :root.deep .app { padding-bottom: 92px; }
+  :root.deep .dock:not(:empty) ~ .info { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-height: 40vh; }
 }
 @media (pointer: coarse), (max-width: 860px) { .dock kbd { display: none; } }
 :root.deep .dice.duo { display: grid; grid-template-columns: 1fr 1fr; } :root.deep .dice.duo:empty { display: none; } .dice.duo .verdict { grid-column: 1 / -1; }
@@ -919,12 +919,14 @@ const cap = side => skin === 'holo' && TEAM[side] ? colorName(teamOf(side))
   : SKINS[skin][side] || side[0].toUpperCase() + side.slice(1);
 function applyColors() {
   const st = document.documentElement.style;
-  const props = ['--w-rgb', '--w-deep', '--w-edge', '--b-rgb', '--b-deep', '--b-edge', '--accent', '--accent-wash', '--accent-ink'];
+  const props = ['--w-rgb', '--w-lit', '--w-pip', '--w-deep', '--w-edge', '--b-rgb', '--b-lit', '--b-pip', '--b-deep', '--b-edge', '--accent', '--accent-wash', '--accent-ink'];
   if (skin !== 'holo') { props.forEach(p => st.removeProperty(p)); return; }
   for (const [side, k] of [['white', 'w'], ['black', 'b']]) {
     const c = COLORS[teamOf(side)] || COLORS[side === 'white' ? 'cyan' : 'pink'];
     const mix = f => `rgb(${c.map(v => Math.round(v * f)).join(', ')})`;
     st.setProperty(`--${k}-rgb`, c.join(', '));
+    const pale = f => c.map(v => Math.round(v + (255 - v) * f)).join(', ');   // mixed here, because older browsers can't do it in CSS
+    st.setProperty(`--${k}-lit`, pale(.18)); st.setProperty(`--${k}-pip`, pale(.63));
     st.setProperty(`--${k}-deep`, mix(.13));
     st.setProperty(`--${k}-edge`, mix(.36));
   }
@@ -1395,6 +1397,7 @@ function drawDock() {
   const d = $('dock'); d.className = 'dock ' + (S.phase === 'roll' ? '' : S.phase === 'over' ? S.winner : S.turn);
   d.setAttribute('aria-busy', anim ? 'true' : 'false');
   if (dockBtns === null) { setHTML(d, ''); return; }
+  if (!dockDice && /primary/.test(dockBtns) && !/disabled/.test(dockBtns)) d.className += ' go';
   const cpu = cpuTurn() && S.phase !== 'over' && S.phase !== 'roll';
   if (dockDice) {
     const left = !anim && S.path && S.moveKind !== 'bounce' ? S.need - S.path.length : 0;
