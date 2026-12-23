@@ -703,15 +703,68 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 }
 @media (pointer: coarse), (max-width: 860px) { .dock kbd { display: none; } }
 :root.deep .dice.duo { display: grid; grid-template-columns: 1fr 1fr; } :root.deep .dice.duo:empty { display: none; } .dice.duo .verdict { grid-column: 1 / -1; }
+
+/* ---------- the scoreboard ---------- */
+.hud { display: none; } .hdr-btns svg { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+:root.deep .hud:not(:empty) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 0; }
+.hs { --c: var(--w-lit, var(--w-rgb)); position: relative; display: grid; grid-template: auto auto / minmax(0, 1fr) auto; gap: 5px 12px; align-items: center; padding: 8px 20px 11px 16px; background: rgba(12, 9, 44, .90); color: rgb(var(--c)); clip-path: polygon(12px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 12px); }
+.hs.black { --c: var(--b-lit, var(--b-rgb)); grid-template-columns: auto minmax(0, 1fr); padding: 8px 16px 11px 20px; clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 14px 100%); }
+.hs .hn { font: 600 16px/1 var(--f-display); letter-spacing: .02em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .hs.now .hn { color: rgb(var(--c)); }
+.hs .hp-n { grid-column: 2; grid-row: 1 / 3; } .hs.black .hp-n { grid-column: 1; } .hs .hn, .hs .hu { grid-column: 1; } .hs.black .hn, .hs.black .hu { grid-column: 2; justify-self: end; }
+.hs .seg { height: 34px; display: block; filter: drop-shadow(0 0 5px rgba(var(--c), .55)); }
+.hs .hu { display: flex; gap: 3px; } .hs .hu i { width: 8px; height: 9px; background: rgba(150, 130, 240, .26); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); } .hs .hu i.on { background: rgb(var(--c)); }
+.hs .hbar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(150, 130, 240, .22); } .hs .hbar i { position: absolute; top: 0; bottom: 0; left: 0; background: rgb(var(--c)); transition: width .6s; } .hs.black .hbar i { left: auto; right: 0; }
+.hs.now { background: linear-gradient(rgba(var(--c), .30), rgba(var(--c), .12)) rgba(12, 9, 44, .92); } .hs.now::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: rgb(var(--c)); }
+.hc { --h: 233, 227, 255; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 0 5px; min-width: 60px; } .hc.white { --m: var(--w-lit, var(--w-rgb)); }
+.hc .hg { position: relative; display: grid; place-items: center; width: 40px; height: 40px; } .hc .hg svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(12, 9, 44, .9); stroke: rgba(150, 130, 240, .75); stroke-width: 1.4; } .hc .hg .in { display: none; } .hc .hg b { position: relative; font: 700 16px/1 var(--f-display); color: var(--ink); }
+.hc[class*="hc white "] .hg svg { fill: rgba(var(--w-rgb), .55); stroke: rgb(var(--w-lit, var(--w-rgb))); } .hc[class*="hc black "] .hg svg { fill: rgba(var(--b-rgb), .55); stroke: rgb(var(--b-lit, var(--b-rgb))); } .hc.both .hg svg { fill: rgba(233, 227, 255, .5); stroke: #fff; }
+.hc .hm { display: flex; gap: 4px; } .hc .hm:empty { display: none; } .hc .hm i { width: 9px; height: 5px; background: rgba(150, 130, 240, .30); transform: skewX(-18deg); } .hc .hm i.on { background: #F3EDFF; box-shadow: 0 0 6px rgba(233, 227, 255, .7); }
+:root.deep .score { display: none; }
+
+/* pictures with health: what a unit holds sits on its corner, units that are finished this turn step back */
+:root.deep .roster .unit { position: relative; } .tags { position: absolute; right: -3px; top: -3px; display: flex; flex-direction: column; gap: 1px; } .tags i { width: 16px; height: 16px; display: grid; place-items: center; background: #0C0930; color: rgb(var(--cell, 255, 214, 64)); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); } .tags svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 3; } .tags .tz { color: #FFD640; } .tags .tz svg { fill: currentColor; stroke: none; width: 13px; height: 13px; }
+.tags .cell-atk { color: rgb(255, 84, 104); } .tags .cell-def { color: rgb(110, 180, 255); } .tags .cell-mv { color: rgb(61, 255, 160); } .tags .cell-phase { color: rgb(200, 150, 255); }
+:root.deep .roster .unit.done .pic { opacity: .5; } :root.deep .roster .unit.can .pic { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .55); } :root.deep .roster .unit.active .pic { box-shadow: 0 0 0 2.5px #fff; opacity: 1; }
+
+@media (min-width: 861px) {
+  :root.deep header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; padding-top: 16px; } :root.deep .hud:not(:empty) { width: min(460px, 100%); justify-self: center; } :root.deep header .hdr-btns { grid-column: 3; }
+  :root.deep .panel .turn { padding-bottom: 12px; } :root.deep.playing #prompt { font-size: 14.5px; line-height: 1.5; color: var(--muted); } :root.deep.playing #prompt b { color: var(--ink); }
+  :root.deep .roster .unit { width: 40px !important; grid-template-columns: 40px !important; } :root.deep .roster .unit .pic { width: 40px !important; height: 40px !important; } 
+}
+@media (min-width: 861px) and (max-width: 1240px) { :root.deep.playing h1 { display: none; } :root.deep header { padding-left: 22px; gap: 12px; } :root.deep.playing header { grid-template-columns: minmax(0, 1fr) auto; } :root.deep.playing header .hdr-btns { grid-column: 2; } :root.deep .hdr-btns .btn { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; } .hdr-btns span { display: none; } :root.deep .hdr-btns svg { display: block; } }
+
+/* phone and narrow windows: scoreboard, board, last roll and both teams fit one screen; reading matter comes after */
+@media (max-width: 860px) {
+  :root.deep header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 7; gap: 6px; padding: 7px 8px; min-height: 60px; align-items: center; } :root.deep.playing h1 { display: none; } :root.deep:not(.playing) h1 { margin-left: 8px; }
+  :root.deep .hud { flex: 1; min-width: 0; } :root.deep .hdr-btns { gap: 4px; } :root.deep.playing .hdr-btns { flex-direction: column; } :root.deep.playing .hdr-btns .btn { width: 34px; min-height: 0; height: 25px; padding: 0; display: grid; place-items: center; border-radius: 7px; position: relative; } :root.deep.playing .hdr-btns .btn::after { content: ""; position: absolute; inset: -3px -8px -3px -6px; } :root.deep.playing .hdr-btns span { display: none; } :root.deep.playing .hdr-btns svg { display: block; width: 17px; height: 17px; }
+  .hs { gap: 4px 8px; padding: 6px 14px 9px 11px; } .hs.black { padding: 6px 11px 9px 14px; } .hs .hn { font-size: 14px; } .hs .seg { height: 30px; } .hs .hu { gap: 2px; } .hs .hu i { width: 6.5px; height: 7.5px; } .hc { min-width: 46px; padding: 0 2px; } .hc .hg { width: 34px; height: 34px; } .hc .hg b { font-size: 14px; }
+  :root.deep .boardwrap { top: calc(60px + env(safe-area-inset-top, 0px)); }
+  :root.deep .turn { display: none; } :root.deep:not(.playing) .turn { display: flex; }
+  :root.deep .action { display: contents; } :root.deep .panel { gap: 10px; padding: 4px 10px 0; } :root.deep .panel > * { order: 5; } :root.deep .dice { order: 1; grid-column: 1 / -1; } :root.deep .rosters { order: 2; } :root.deep #prompt { order: 3; grid-column: 1 / -1; margin: 0; padding: 4px 6px 0; font-size: 14.5px; line-height: 1.5; color: var(--muted); } :root.deep #prompt b { color: var(--ink); } :root.deep .buttons { order: 4; grid-column: 1 / -1; } :root.deep .giveup { order: 6; grid-column: 1 / -1; margin: 0; padding: 10px 6px 0; }
+  :root.deep[data-phase="draft"] .rosters, :root.deep[data-phase="roll"] .rosters, :root.deep[data-phase="draft"] .dice { display: none; }
+  :root.deep .rosters { display: grid; grid-template-columns: 1fr; gap: 9px; } :root.deep .roster.card { padding: 0; background: none; flex-wrap: nowrap; gap: 5px; position: relative; padding-left: 9px; } :root.deep .roster h3 { display: none; } :root.deep .roster.card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: rgb(var(--w-lit, var(--w-rgb))); } :root.deep #roster-black::before { background: rgb(var(--b-lit, var(--b-rgb))); }
+  :root.deep .roster .unit { flex: 0 1 40px; width: auto; min-width: 0; max-width: 44px; grid-template-columns: minmax(0, 1fr); gap: 4px; } :root.deep .roster .unit .pic { width: 100%; height: auto; aspect-ratio: 1; border-radius: 8px; } :root.deep .roster .hpb { gap: 1.5px; } :root.deep .roster .hpb i { width: 6px; height: 5px; }
+  :root.deep .rosters.few { grid-template-columns: 1fr 1fr; } :root.deep .rosters.few #roster-black { justify-content: flex-start; }
+  /* a fight on one line: attack, result, defense */
+  :root.deep .dice:not(:empty) { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; align-items: end; margin: 0; } .dice .dgroup { min-width: 0; gap: 4px !important; margin: 0; flex-wrap: wrap; } .dice .dgroup .dl { flex: 1 0 100%; font-size: 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0; } .dice .ndie { width: 26px; height: 26px; } .dice .dsum { gap: 5px !important; font-size: 12px !important; } .dice .dsum .seg { font-size: 19px; } .dice .verdict { grid-column: 1 / -1; margin: 0; font-size: 14px; line-height: 1.35; }
+}
+/* phone: the info card is a slim strip under the board; a tap opens the rest */
+@media (max-width: 860px) {
+  :root.deep .info { padding: 9px 11px; } .info .ic-top { gap: 10px; } .info .ic-top .pt { width: 42px; height: 42px; border-radius: 8px; } .info h3 { font-size: 18px; } .info .tag { margin-top: 2px; font-size: 12.5px; } .info .pat { width: 42px; height: 42px; } .info .ic-x { top: 11px; right: 8px; } .info .dot, .info .dot.cell { width: 26px; height: 26px; }
+  .info .stats { margin-top: 7px; gap: 5px; } .info .stats div { padding: 4px 6px; border-radius: 7px; display: flex; justify-content: center; align-items: baseline; gap: 5px; } .info .stats b { font-size: 15px; } .info .stats span { font-size: 11.5px; }
+  .info > p { margin-top: 6px; font-size: 13.5px; line-height: 1.4; } .info:not(.more):has(.stats) > p:not(.warn):not(.holds), .info:not(.more) > details, .info:not(.more) > .hint { display: none; }
+  .info::after { content: ""; position: absolute; left: 50%; top: 4px; width: 34px; height: 3px; margin-left: -17px; border-radius: 2px; background: rgba(200, 190, 255, .4); }
+}
 </style>
 </head>
 <body>
 <div class="app">
   <header>
     <h1>Corefall<small>Two players, one screen. Hold the Core or wipe out the other side.</small></h1>
+    <div class="hud" id="hud" role="status"></div>
     <div class="hdr-btns">
-      <button class="btn" id="rulesBtn" type="button">Rules</button>
-      <button class="btn" id="newGame" type="button">New game</button>
+      <button class="btn" id="rulesBtn" type="button" aria-label="Rules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 9.2a3.5 3.5 0 1 1 5.2 3.1c-1.2.7-1.8 1.3-1.8 2.6"/><path d="M12 18.4v.2"/></svg><span>Rules</span></button>
+      <button class="btn" id="newGame" type="button" aria-label="New game"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.2 3.6v4.2H15"/></svg><span>New game</span></button>
     </div>
   </header>
 
@@ -727,7 +780,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       </div>
     </section>
 
-    <aside class="panel">
+    <aside class="panel" id="panel">
       <div class="turn" id="turn"></div>
       <div class="card score" id="score"></div>
 
@@ -783,7 +836,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Pits:</b> pits are dark holes, also split evenly between the halves. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
           <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
           <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
-          <li><b>Pick your route:</b> after rolling, click your unit&rsquo;s path one square at a time (or click a faintly lit square to go straight there by the best route). <b>Power cells you pass over are picked up</b> along the way (except the gold teleport cell, which you must land on). <b>A trap on your route stops you</b> on that square and goes off; then the unit can still attack from there. Your own side&rsquo;s Trapper traps don&rsquo;t stop you.</li>
+          <li><b>Pick your route:</b> after rolling, drag from your unit to draw its path, and drag back to undo (or click a lit square to go straight there by the best route). On a touch screen, a tap draws the route and <b>Move</b> confirms it. <b>Power cells you pass over are picked up</b> along the way (except the gold teleport cell, which you must land on). <b>A trap on your route stops you</b> on that square and goes off; then the unit can still attack from there. Your own side&rsquo;s Trapper traps don&rsquo;t stop you.</li>
           <li><b>More moves on bigger maps:</b> on Medium and Large you move 2 units each turn, and on Extra large 3. Each move must use a different unit. The Core is scored once, at the end of your whole turn.</li>
           <li><b>Moving is mandatory.</b> If any of your units can move, you must move one.</li>
           <li><b>Pinned:</b> if none of your units can move at the start of your turn, a unit with an enemy in attack range (beside it, or 2 squares away for the Sniper and Archer) may attack from where it stands. If none has one, the turn passes.</li>
@@ -1247,7 +1300,7 @@ const reachable = (p, steps) => reachFrom(p, walkAll(p, steps), steps);
 // While a player traces a route: the squares that can come next (with a way to finish), and where it can still end.
 let routeCache = null;
 function routeOptions() {
-  const p = byId(S.selected), path = S.path || [], key = S.selected + '|' + S.need + '|' + JSON.stringify(path);
+  const p = byId(S.selected), path = (S.path || []).length < S.need ? S.path || [] : [], key = S.selected + '|' + S.need + '|' + JSON.stringify(path);   // a finished route can still be swapped for another
   if (routeCache && routeCache.key === key) return routeCache;
   const [r0, c0] = path.length ? path[path.length - 1] : [p.r, p.c], rem = S.need - path.length;
   const w = walkAll(p, rem, true, r0, c0, path.map(([r, c]) => r + ',' + c));
@@ -1265,6 +1318,38 @@ function stepRoute(r, c) {
   else if (k in o.ends) path.push(...o.ends[k]);   // finish there by the best route
   else return;
   if (path.length === S.need) doPathMove(path.slice());
+}
+// Pointing at a square means "end there" if it can, otherwise "step there". commit: go at once when the route is complete.
+function routeTo(r, c, commit) {
+  const path = S.path, k = r + ',' + c, end = path[path.length - 1], done = path.length === S.need;
+  if (done && end[0] === r && end[1] === c) { doPathMove(path.slice()); return; }
+  if (path.some(([pr, pc]) => pr === r && pc === c) || pieceAt(r, c) === byId(S.selected)) { stepRoute(r, c); return; }
+  const o = routeOptions(); if (!(k in o.ends) && !(k in o.next)) return;
+  if (done) path.length = 0;
+  path.push(...(k in o.ends ? o.ends[k] : [[r, c]]));
+  if (commit && path.length === S.need) doPathMove(path.slice());
+}
+// Drawing a route by dragging: take the line to this square, keeping as much of it as makes sense, and only in ways that can still be finished.
+function traceTo(r, c) {
+  const p = byId(S.selected), path = S.path; if (!p || !path) return false;
+  if (r === p.r && c === p.c) { if (!path.length) return false; path.length = 0; return true; }
+  const at = path.findIndex(([a, b]) => a === r && b === c); if (at >= 0) { if (at === path.length - 1) return false; path.length = at + 1; return true; }
+  const f = passFlags(p), T = TYPES[p.type], adj = T.diagMove ? DIAG : DIRS, far = (a, b) => T.diagMove ? Math.max(Math.abs(a - r), Math.abs(b - c)) : Math.abs(a - r) + Math.abs(b - c);
+  const snag = (a, b) => { const v = vtrapAt(a, b); return !pieceAt(a, b) && (trapAt(a, b) || (v && v.owner !== p.owner)); };
+  let best = null;
+  for (let L = path.length; L >= 0; L--) {
+    const drop = (path.length - L) * .6, left = S.need - L; if (best && drop + 1 >= best.cost) break; if (left < 1) continue;
+    const pre = path.slice(0, L), [r0, c0] = L ? pre[L - 1] : [p.r, p.c], before = L > 1 ? pre[L - 2] : L ? [p.r, p.c] : null, seen = new Set([p.r + ',' + p.c, ...pre.map(q => q.join())]);
+    for (const wary of [true, false]) {   // round a trap if there is a way round
+      let got = null; for (let d = Math.max(1, far(r0, c0)); d <= left && !got && !(best && d + drop >= best.cost); d++) got = (function dig(a, b, n, cur, dir) {
+        if (n === 0) { if (a !== r || b !== c) return null; const rest = left - d; return (rest ? walkAll(p, rest, false, r, c, [...seen]).byLen[rest] : freeEnd(r, c)) ? cur.slice() : null; }
+        for (const [dr, dc] of [...adj].sort((x, y) => (y[0] === dir[0] && y[1] === dir[1]) - (x[0] === dir[0] && x[1] === dir[1]))) { const nr = a + dr, nc = b + dc, k = nr + ',' + nc; if (seen.has(k) || far(nr, nc) > n - 1 || !canPass(f, nr, nc) || (wary && n > 1 && snag(nr, nc))) continue;
+          seen.add(k); cur.push([nr, nc]); const res = dig(nr, nc, n - 1, cur, [dr, dc]); cur.pop(); seen.delete(k); if (res) return res; } return null;
+      })(r0, c0, d, [], before ? [r0 - before[0], c0 - before[1]] : [0, 0]);
+      if (got) { const cost = got.length + drop + (wary ? 0 : 2); if (!best || cost < best.cost) best = { cost, path: pre.concat(got) }; break; }
+    }
+  }
+  if (!best) return false; path.splice(0, path.length, ...best.path); return true;
 }
 // Walk the chosen route: collect power cells on the way; a trap on the way stops the unit there.
 function doPathMove(path) {
@@ -1399,14 +1484,16 @@ function drawDock() {
   if (dockBtns === null) { setHTML(d, ''); return; }
   if (!dockDice && /primary/.test(dockBtns) && !/disabled/.test(dockBtns)) d.className += ' go';
   const cpu = cpuTurn() && S.phase !== 'over' && S.phase !== 'roll';
-  if (dockDice) {
+  if (dockDice && !anim && /goBtn/.test(dockBtns)) setHTML(d, dockBtns);
+  else if (dockDice) {
     const left = !anim && S.path && S.moveKind !== 'bounce' ? S.need - S.path.length : 0;
-    setHTML(d, `<div class="plate">${dockDice}${left ? `<span class="left">${S.path.length ? `${left} left` : 'Pick a square'}</span>` : ''}</div>${anim ? '' : dockBtns}`);
+    setHTML(d, `<div class="plate">${dockDice}${left ? `<span class="left">${S.path.length ? `${left} left` : 'Draw a route'}</span>` : ''}</div>${anim ? '' : dockBtns}`);
   } else if (/primary/.test(dockBtns) && !/disabled/.test(dockBtns)) {
     const roll = /rollBtn|firstBtn/.test(dockBtns);
     setHTML(d, roll ? dockBtns.replace(/(<button[^>]*>)(.*?)<\/button>/, (_, a, t) => `${a}<svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 2H46V37L37 46H2V11Z" fill="none" stroke="currentColor" stroke-width="4"/>${[[15, 15], [24, 24], [33, 33]].map(([x, y]) => `<polygon points="${HEXPIP(x, y, 4.6)}" fill="currentColor"/>`).join('')}</svg>${t}<kbd aria-hidden="true">R</kbd></button>`) : dockBtns);
   } else {
-    const note = busy ? 'Rolling…' : cpu ? 'Computer’s turn' : { place: 'Place your unit', select: 'Pick a unit, then roll', attack: 'Pick a target', teleport: 'Pick a square', lay: 'Pick a square', build: 'Pick a square', shove: 'Pick a square', raid: 'Pick a square', move: 'Pick a square' }[S.phase] || '';
+    const tap = matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click', left = S.actsLeft || 1, u = S.phase === 'place' ? byId(S.placeId) : byId(S.selected), nm = u ? TYPES[u.type].name : 'unit';
+    const note = busy ? 'Rolling…' : cpu ? 'Computer’s turn' : { place: `Place your ${nm}`, select: S.used && S.used.length ? `Pick another unit` : 'Pick a unit to move', attack: `${tap} an enemy to attack`, teleport: 'Teleport: pick a square', lay: 'Place a trap', build: 'Build a wall', shove: 'Pick where it lands', raid: 'Step away?', move: `${tap} the marked square` }[S.phase] || '';
     setHTML(d, note ? `<div class="plate"><span class="note">${note}</span></div>${cpu || busy || /disabled/.test(dockBtns) ? '' : dockBtns}` : dockBtns);
   }
 }
@@ -2196,7 +2283,7 @@ const GFX = (() => {
     clear() { this.n = 0; this.m = null; this.tint = null; this.glowAdd = 0; }
     // m: { x, y, z, c, s, k, lx, ly } = turn, scale, move, and lean (shear by height)
     P(p) { const m = this.m; if (!m) return p; const kx = p[0] * m.k * (m.sx || 1), ky = p[1] * m.k * (m.sx || 1), z = p[2] * m.k * (m.sz || 1);
-      return [m.x + kx * m.c - ky * m.s + z * (m.lx || 0), m.y + kx * m.s + ky * m.c + z * (m.ly || 0), m.z + z]; }
+      const ox = kx * m.c - ky * m.s, oy = kx * m.s + ky * m.c, lx = m.lx || 0, ly = m.ly || 0; return [m.x + ox + z * lx, m.y + oy + z * ly, m.z + z - (m.rg ? (ox * lx + oy * ly) * m.rg : 0)]; }
     D(v) { const m = this.m; return m ? [v[0] * m.c - v[1] * m.s, v[0] * m.s + v[1] * m.c, v[2]] : v; }
     v(p, n, c, g, ao, u, w, kind) {
       if ((this.n + 1) * STRIDE > this.a.length) { const b = new Float32Array(this.a.length * 2); b.set(this.a); this.a = b; }
@@ -2495,7 +2582,8 @@ const UNITS = (() => {
     const blade = (b, t, w, h, o = {}) => { const ax = t.map((v, i) => v - b[i]), len = Math.hypot(...ax) || 1, a = ax.map(v => v / len), hl = Math.hypot(a[0], a[1]) || 1, sv = [-a[1] / hl, a[0] / hl, 0], up = [-a[2] * a[0] / hl, -a[2] * a[1] / hl, hl];
       cone([[sv, w], [up, h], [sv, -w], [up, -h]].map(([v, m]) => b.map((q, i) => q + v[i] * m)), t, o.col || C.pale, { lo: o.lo || C.body, base: true, g: (o.g ?? .12) + (atk && !u.use ? .25 : 0) }); };
     const PED = .055;
-    const pedestal = r => { if (ghost) return; M.loft([ngon(6, r * 1.04, 0), ngon(6, r * 1.04, PED * .55), ngon(6, r * .94, PED)], [C.foot, C.foot], { bands: true, topCol: C.deep });
+    const pedestal = r => { if (ghost) return; const m0 = M.m; if (m0.lx || m0.ly) M.m = Object.assign({}, m0, { lx: 0, ly: 0, sz: 1 }); ped(r); M.m = m0; };
+    const ped = r => { M.loft([ngon(6, r * 1.04, 0), ngon(6, r * 1.04, PED * .55), ngon(6, r * .94, PED)], [C.foot, C.foot], { bands: true, topCol: C.deep });
       const a = ngon(6, r * .86, PED + .003), b = ngon(6, r * .74, PED + .003); for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; M.face([a[i], a[j], b[j], b[i]], C.t, { n: [0, 0, 1], g: 1.05 }); } };
     const uvHex = (key, i) => { const q = GFX.guv(key), a = -Math.PI / 2 + i / 6 * Math.PI * 2, fx = .5 + Math.cos(a) * .5, fy = .5 + Math.sin(a) * .5; return [q[0][0] + (q[2][0] - q[0][0]) * fx, q[0][1] + (q[2][1] - q[0][1]) * fy]; };
     // the unit's icon, set into whichever side faces the viewer
@@ -2512,37 +2600,37 @@ const UNITS = (() => {
     const orb = (p, r, col, g) => M.revolve(p[0], p[1], [[0.001, -1], [.5, -.86], [.87, -.5], [1, 0], [.87, .5], [.5, .86], [0.001, 1]].map(([a, z]) => [a * r, p[2] + z * r]), 12, col, { g });
     const shift = (x, y, z) => { const m = M.m, d = M.D([x, y, 0]); M.m = Object.assign({}, m, { x: m.x + d[0] * m.k, y: m.y + d[1] * m.k, z: m.z + z * m.k }); return () => { M.m = m; }; };
     const lunge = (back, peak, a, b, c) => A < a ? -back * e3(A / a) : A < b ? -back + (peak + back) * e3((A - a) / (b - a)) : A < c ? peak : peak * (1 - e3((A - c) / (1 - c)));
-    const reach = u.dist || 1, ex = 1 / kk, vis = (w => Math.max(-1, Math.min(1, (w[0] * cam.V[0] + w[1] * cam.V[1]) * 2.6)))(M.D([0, 1, 0]));   // one square in this unit's own scale
+    const go = u.go || 0, st8 = u.s || 0, lag = u.lag || [0, 0, 0], foot = n => go * Math.sin(Math.PI * st8 + (n > 0 ? 0 : Math.PI)), reach = u.dist || 1, ex = 1 / kk, vis = (w => Math.max(-1, Math.min(1, (w[0] * cam.V[0] + w[1] * cam.V[1]) * 2.6)))(M.D([0, 1, 0]));   // one square in this unit's own scale
 
     if (type === 'scout') {   // a hovering dart; it darts at its target and back
       const d = atk ? lunge(.08, .6 * ex, .14, .36, .44) : 0; pedestal(.20); const back = shift(0, d, 0), h = PED + .15 + br(2.1, .018) + (u.air || 0) * .06;
       if (!ghost) F.beam(W([0, 0, PED]), W([0, 0, h + .04]), .07 * kk, C.t, .75, .1, 10);
       const b = prism(-.10, .10, -.13, .11, h, h + .25, { ts: .34, dy: .13, bottom: true, fade: .5 });
-      for (const n of [-1, 1]) { const p = [[n * .07, .08, h + .05], [n * .31, -.21, h - .02], [n * .06, -.12, h + .20], [n * .06, -.10, h + .02]]; M.face([p[0], p[1], p[2]], [C.body, C.pale, C.pale], { from: [0, 0, h - .3], g: .1 }); M.face([p[0], p[1], p[3]], [C.mid, C.body, C.mid], { from: [0, 0, h + .6] }); M.face([p[2], p[1], p[3]], [C.body, C.pale, C.mid], { from: [0, .5, h] }); }
+      for (const n of [-1, 1]) { const p = [[n * .07, .08, h + .05], [n * (.31 - .05 * go), -.21 - .12 * go, h - .02 + .05 * go], [n * .06, -.12, h + .20], [n * .06, -.10, h + .02]]; M.face([p[0], p[1], p[2]], [C.body, C.pale, C.pale], { from: [0, 0, h - .3], g: .1 }); M.face([p[0], p[1], p[3]], [C.mid, C.body, C.mid], { from: [0, 0, h + .6] }); M.face([p[2], p[1], p[3]], [C.body, C.pale, C.mid], { from: [0, .5, h] }); }
       emblem(b, h + .10, .072); back(); if (atk && A < .9 && !ghost) for (let i = 1; i < 4; i++) cell([0, d - .1 - i * .11, h + .08], .045 - i * .006, .8 * clamp(Math.abs(d) * 3) - i * .18, i === 1 ? .6 : .1);
     } else if (type === 'striker') {   // three blades raked forward; winds up, lunges and cuts
-      const l = atk ? lunge(.10, .34, .28, .40, .52) : 0, rake = atk ? lunge(.10, .20, .28, .40, .52) : 0; pedestal(.26); const back = shift(0, l, 0), r = .13 + rake, z = PED;
+      const l = atk ? lunge(.10, .34, .28, .40, .52) : 0, rake = (atk ? lunge(.10, .20, .28, .40, .52) : 0) + go * (.10 + .05 * Math.cos(2 * Math.PI * st8)); pedestal(.26); const back = shift(0, l, 0), r = .13 + rake, z = PED;
       prism(-.15, .15, -.12, .12, z, z + .11, { ts: .82 });
       for (const n of [-1, 1]) cone([[n * .10 - .055, -.055], [n * .10 + .055, -.055], [n * .10 + .055, .055], [n * .10 - .055, .055]].map(p => [...p, z + .10]), [n * .28, r * 1.2, z + .60], C.pale, { lo: C.body, g: .12 + (atk ? .3 : 0) });
       cone([[-.09, -.085], [.09, -.085], [.09, .085], [-.09, .085]].map(p => [...p, z + .10]), [0, r, z + 1.0], C.pale, { lo: C.mid, g: .14 + (atk ? .4 : 0) }); emblemAt([0, .10 * vis, z + .25], .083); back();
       const st = atk ? (A - .33) / .40 : -1; if (st > 0 && st < 1 && !ghost) for (let i = 0; i < 11; i++) { const f = i / 10, ap = clamp(st * 2.6 - f * .9), a = -1.25 + f * 2.5, q = .52; cell([Math.sin(a) * q, .55 * ex + Math.cos(a) * .16, .28 + (f - .5) * -.62 * -1], .062 * (1.25 - Math.abs(f - .5) * 1.5), ap * (1 - clamp((st - .4) / .6)), .85); }
     } else if (type === 'lancer') {   // blades on its four diagonals, the only squares it attacks; levels its lance and thrusts
-      const D = u.aim || [S2, S2], at = d => [D[0] * d, D[1] * d], p = atk ? lunge(.10, .44, .30, .42, .55) : 0, lv = atk ? (A < .3 ? e3(A / .3) : A < .55 ? 1 : 1 - e3((A - .55) / .45)) : 0; pedestal(.24); const q = at(p), back = shift(q[0], q[1], 0), z = PED;
+      const D = u.aim || [S2, S2], at = d => [D[0] * d, D[1] * d], p = atk ? lunge(.10, .44, .30, .42, .55) : 0, lv = atk ? (A < .3 ? e3(A / .3) : A < .55 ? 1 : 1 - e3((A - .55) / .45)) : go * .78; pedestal(.24); const q = at(p), back = shift(q[0], q[1], 0), z = PED;
       const b = prism(-.125, .125, -.125, .125, z, z + .46, { ts: .70 }); for (const [a, c] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) blade([a * .10, c * .10, z + .10], [a * .275, c * .275, z + .06], .045, .05, { g: .1 });
       const lb = [...at(.02 + .06 * lv), z + .47 - .10 * lv], lt = [...at(.16 + .56 * lv), z + 1.02 - .64 * lv]; blade(lb, lt, .052, .052, { g: .2 }); emblem(b, z + .22, .082); back();
       const st = atk ? (A - .36) / .4 : -1; if (st > 0 && st < 1 && !ghost) for (let i = 0; i < 6; i++) cell([...at(.85 + i * .11), .36], .06 - i * .006, clamp(st * 3 - i * .25) * (1 - st), .8);
     } else if (type === 'raider') {   // daggers forward, tail blades back; dashes in, crosses them, springs away
       const d = atk ? (A < .28 ? .42 * e3(A / .28) : A < .44 ? .42 : .42 * (1 - e3((A - .44) / .4))) : 0, x = atk ? (A < .22 ? 0 : A < .36 ? e3((A - .22) / .14) : clamp(1 - (A - .36) / .3)) : 0; pedestal(.23); const back = shift(0, d, 0), z = PED;
-      const b = prism(-.12, .12, -.11, .11, z, z + .40, { ts: .52, dy: .09 }); for (const n of [-1, 1]) { blade([n * .11, .04, z + .22], [n * (.16 - .32 * x), .43, z + .27 + .07 * x], .04, .055, { g: .2 }); blade([n * .07, -.05, z + .26], [n * .22, -.33, z + .54], .036, .06, { g: .08 }); } emblem(b, z + .17, .074); back();
+      const b = prism(-.12, .12, -.11, .11, z, z + .40, { ts: .52, dy: .09 }); for (const n of [-1, 1]) { blade([n * .11, .04, z + .22], [n * (.16 - .32 * x + .05 * go), .43 + .13 * foot(n), z + .27 + .07 * x - .06 * foot(n)], .04, .055, { g: .2 }); blade([n * .07, -.05, z + .26], [n * (.22 + .05 * go), -.33 - .09 * go, z + .54 - .16 * go], .036, .06, { g: .08 }); } emblem(b, z + .17, .074); back();
       const st = atk ? (A - .28) / .4 : -1; if (st > 0 && st < 1 && !ghost) for (const n of [-1, 1]) for (let i = 0; i < 7; i++) { const f = i / 6 - .5; cell([n * f * .62, .92 * ex, .34 - f * .5], .052 * (1.3 - Math.abs(f) * 1.4), clamp(st * 4 - i * .25) * (1 - st), .8); }
     } else if (type === 'grappler') {   // broad, with two pincers; clamps the target and throws it over
       let open = .5 + br(1.2, .03), ext = 0, over = 0; if (atk) { if (A < .2) open = .5 + .6 * e3(A / .2); else if (A < .36) { const q = e3((A - .2) / .16); open = 1.1 - q; ext = .2 * q; } else if (A < .7) { const q = e3((A - .36) / .34); open = .1 + .3 * q; ext = .2 * (1 - q); over = Math.sin(Math.PI * .5 * q); } else { const q = e3((A - .7) / .3); open = .4 + .1 * q; over = 1 - q; } }
       pedestal(.35); const z = PED, b = prism(-.21, .21, -.16, .16, z, z + .32, { ts: .84 }); prism(-.10, .10, -.09, .09, z + .32, z + .42, { ts: .8 });
-      for (const n of [-1, 1]) { const el = [n * (.27 + .1 * open), .18 - .16 * over, z + .27 + .34 * over], tip = [n * (.03 + .2 * open), .48 + ext - .62 * over, z + .2 + .72 * over]; blade(el, [n * .13, 0, z + .24], .06, .07, { g: 0, col: C.mid }); orb(el, .062, C.body); blade(el, tip, .055, .075, { g: .16 }); } emblem(b, z + .165, .095);
+      for (const n of [-1, 1]) { const el = [n * (.27 + .1 * open), .18 - .16 * over, z + .27 + .34 * over], st = foot(n), tip = [n * (.03 + .2 * open + .09 * go), .48 + ext - .62 * over + .16 * st - .06 * go, z + .2 + .72 * over - .13 * go + .15 * Math.max(0, -st) * go]; el[1] += .10 * st; blade(el, [n * .13, 0, z + .24], .06, .07, { g: 0, col: C.mid }); orb(el, .062, C.body); blade(el, tip, .055, .075, { g: .16 }); } emblem(b, z + .165, .095);
     } else if (type === 'shade') {   // a floating diamond whose edges point along its diagonals; streaks through the target and re-forms
       pedestal(.19); const z0 = PED + .05 + br(1.4, .022), q = S2; for (const [a, b] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) if (!ghost) F.floor(W([a * .23, b * .23, 0])[0], W([a * .23, b * .23, 0])[1], M.m.z + .012, .035 * kk, C.lit, .8, 9, 0, 0, 1);
-      const gem = (y, al, core) => { if (al < .02) return; const back = shift(0, y, 0), w = .20, zm = z0 + .42, ring = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [a * w * q * 1.05, b * w * q * 1.05, zm]);
-        if (al > .85) { cone(ring, [0, 0, z0], C.foot, { lo: C.body }); cone(ring, [0, .03, z0 + .90], C.pale, { lo: C.body, g: .08 }); if (core) emblemAt([0, .02, zm], .078); }
+      const sink = e3(go), gem = (y, al, core) => { if (al < .02) return; const back0 = shift(0, y, 0), back = () => back0(); if (sink > 0) M.m = Object.assign({}, M.m, { sz: (M.m.sz || 1) * (1 - .80 * sink), sx: 1 + .22 * sink }); const w = .20, zm = z0 + .42, ring = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => [a * w * q * 1.05, b * w * q * 1.05, zm]);
+        if (al > .85) { cone(ring, [0, 0, z0], C.foot, { lo: C.body }); cone(ring, [0, .03, z0 + .90], C.pale, { lo: C.body, g: .08 }); if (core && sink < .9) emblemAt([0, .02, zm], .078 * (1 - .6 * sink)); }
         else { const R = GFX.cam.R, U = GFX.cam.U, p = W([0, 0, zm]), h = .44 * kk, ww = .17 * kk, v = (a, b) => [0, 1, 2].map(i => p[i] + R[i] * a + U[i] * b); F.quad([v(0, h), v(ww, 0), v(0, -h), v(-ww, 0)], [[0, 0], [0, 0], [0, 0], [0, 0]], C.lit, al * .6, 7, 0, 0, 1); } back(); };
       if (!atk) gem(0, 1, true); else { const home = A < .16 ? 1 - A / .16 : A < .70 ? 0 : e3((A - .70) / .24), st = (A - .10) / .50; if (home > 0) { if (home > .92) gem(0, 1, true); else gem(0, home * .84); } if (st > 0 && st < 1) for (let i = 4; i >= 0; i--) { const p = st - i * .06; if (p > 0) gem(1.75 * ex * e3(p), i ? (.8 - i * .15) * Math.min(1, (1 - st) * 3) : 1 - Math.max(0, st - .75) * 1, false); }
         const sl = (A - .38) / .35; if (sl > 0 && sl < 1 && !ghost) for (let i = 0; i < 8; i++) { const f = i / 7 - .5; cell([f * .8, 1 * ex, .36 + f * .5], .06 * (1.3 - Math.abs(f) * 1.7), 1 - sl, .8); } }
@@ -2553,38 +2641,39 @@ const UNITS = (() => {
       const b = prism(-.135, .135, -.115, .115, h, h + .21, { ts: .8, dy: .04, bottom: true, fade: .45 }); for (const n of [-1, 1]) { const knee = [n * (.34 - .14 * air), -(.1 + .16 * air), h + .2 - .2 * air], foot = [n * (.33 - .1 * air), .13 - .6 * air, .02 + (h - .1) * air]; blade([n * .06, 0, h + .08], [knee[0] * 1.06, knee[1], knee[2] + .02], .06, .075, { g: 0, col: C.body, lo: C.mid }); blade(knee, foot, .048, .048, { g: .16 }); } emblem(b, h + .10, .075); back();
       const st = atk ? (A - .46) / .3 : -1; if (st > 0 && st < 1 && !ghost) { const p = W([0, ex, 0]); F.floor(p[0], p[1], M.m.z + .03, .25 + .5 * st, C.lit, 1 - st, 1, .86, .10 * (1 - st) + .01, 1); }
     } else if (type === 'engineer') {   // a boxy generator; two prongs hold a spark that arcs onto the target
-      const ch = atk ? (A < .38 ? e3(A / .38) : clamp(1 - (A - .38) / .3)) : 0, z = PED; pedestal(.24); const b = prism(-.15, .15, -.125, .125, z, z + .34, { ts: .92 }); prism(-.165, .165, -.14, .14, z + .34, z + .385, { col: C.pale, fade: .25 });
+      const ch = atk ? (A < .38 ? e3(A / .38) : clamp(1 - (A - .38) / .3)) : go * .6, z = PED; pedestal(.24); const b = prism(-.15, .15, -.125, .125, z, z + .34, { ts: .92 }); prism(-.165, .165, -.14, .14, z + .34, z + .385, { col: C.pale, fade: .25 });
       for (const n of [-1, 1]) prism(n * .10 - .034, n * .10 + .034, -.034, .034, z + .385, z + .66, { ts: .6, dx: -n * .02, c: 0, col: C.pale, lo: C.body }); const sp = [0, 0, z + .60]; orb(sp, .036 + .03 * ch, mix(STUN, WHITE, .3), 1.2 + ch); glow(sp, .16 + .22 * ch, .5 + .4 * ch, STUN); emblem(b, z + .175, .092);
       if (atk && A > .34 && A < .74 && !ghost) { const a = 1 - (A - .34) / .40, sd = Math.floor(now * 24), zig = (p, q, am, al, w) => { let o = p; for (let i = 1; i <= 7; i++) { const f = i / 7, j = k => i < 7 ? Math.sin(sd * 7.3 + i * 12.9 + k * 5) * am : 0, n = [p[0] + (q[0] - p[0]) * f + j(0), p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f + j(1)]; F.beam(W(o), W(n), w, mix(STUN, WHITE, .25), al); o = n; } }; zig(sp, [0, ex, .34], .07, a * 1.2, .032); zig(sp, [0, ex, .42], .13, a * .7, .018); for (let i = 0; i < 5; i++) { const an = i / 5 * Math.PI * 2; zig([Math.cos(an) * .3, ex + Math.sin(an) * .3, .05], [Math.cos(an + 1.2) * .22, ex + Math.sin(an + 1.2) * .22, .62], .045, a, .016); } }
     } else if (type === 'trapper') {   // slim, with its trap discs stacked overhead; each trap it has out leaves the stack
       pedestal(.21); const z = PED, b = prism(-.105, .105, -.095, .095, z, z + .38, { ts: .86 }), disc = (p, r, sp) => { const o = shift(p[0], p[1], 0), a = [ngon(6, r * .8, p[2] - .035, sp), ngon(6, r, p[2], sp)]; M.loft(a, [C.mid], { topCol: C.deep }); const i0 = ngon(6, r * .98, p[2] + .003, sp), i1 = ngon(6, r * .78, p[2] + .003, sp); for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; M.face([i0[i], i0[j], i1[j], i1[i]], SETC, { n: [0, 0, 1], g: 1.1 }); if (i % 2 === 0) { const a1 = sp + (i + .5) / 6 * Math.PI * 2, x = Math.cos(a1) * r * .55, y = Math.sin(a1) * r * .55; cone(ngon(4, r * .17, p[2], a1, x, y), [x * .8, y * .8, p[2] + r * .6], mix(SETC, WHITE, .4), { lo: SETC, g: .5 }); } } o(); };
-      const toss = u.use && atk && A < .6, left = Math.max(0, 2 - (u.out || 0) + (toss ? 1 : 0)), lift = atk && !u.use ? .06 * Math.sin(Math.PI * A) : 0; for (let i = 0; i < Math.min(2, left); i++) { if (toss && i === Math.min(2, left) - 1) continue; disc([0, 0, z + .47 + i * .12 + lift + br(1.5 + i * .1, .012)], .135, now * .3 + i * .5); }
+      const toss = u.use && atk && A < .6, left = Math.max(0, 2 - (u.out || 0) + (toss ? 1 : 0)), lift = atk && !u.use ? .06 * Math.sin(Math.PI * A) : 0; for (let i = 0; i < Math.min(2, left); i++) { if (toss && i === Math.min(2, left) - 1) continue; disc([lag[0] * (.45 + i * .5), lag[1] * (.45 + i * .5), z + .47 + i * .12 + lag[2] * (.3 + i * .3) + lift + br(1.5 + i * .1, .012)], .135, now * .3 + i * .5); }
       if (toss) { const f = e3(A / .6); disc([0, reach * ex * f, (z + .58) * (1 - f) + .05 + Math.sin(Math.PI * f) * .6], .135 + .10 * f, now * .3 + f * 5); } emblem(b, z + .19, .078);
       if (atk && !u.use && !ghost) { const c = A < .33 ? .52 : A < .46 ? .52 - .40 * e3((A - .33) / .13) : .12, on = Math.min(1, A / .2) * Math.min(1, (1 - A) / .3); if (on > .15) for (const n of [-1, 1]) for (let i = -1; i <= 1; i++) blade([n * c, ex + i * .15, .05 * on], [n * (c - .12), ex + i * .15, .36 * on], .055 * on, .055 * on, { g: .4 }); }
     } else if (type === 'bouncer') {   // broad, behind a ram plate on pistons; the plate shoots out and shoves
-      const o = atk ? (A < .22 ? -.06 * e3(A / .22) : A < .33 ? -.06 + .50 * e3((A - .22) / .11) : A < .48 ? .44 : .44 * (1 - e3((A - .48) / .52))) : 0, z = PED; pedestal(.35); const b = prism(-.19, .19, -.19, .07, z, z + .38, { ts: .92 }); for (const n of [-1, 1]) prism(n * .11 - .035, n * .11 + .035, .04, .2 + o, z + .16, z + .24, { c: 0, col: C.pale, lo: C.body, bottom: true });
+      const o = atk ? (A < .22 ? -.06 * e3(A / .22) : A < .33 ? -.06 + .50 * e3((A - .22) / .11) : A < .48 ? .44 : .44 * (1 - e3((A - .48) / .52))) : .10 * go, z = PED; pedestal(.35); const b = prism(-.19, .19, -.19, .07, z, z + .38, { ts: .92 }); for (const n of [-1, 1]) prism(n * .11 - .035, n * .11 + .035, .04, .2 + o, z + .16, z + .24, { c: 0, col: C.pale, lo: C.body, bottom: true });
       const p = prism(-.29, .29, .18 + o, .265 + o, z + .0, z + .45, { c: .02, bottom: true }); prism(-.29, .29, .175 + o, .27 + o, z + .45, z + .485, { c: .02, col: C.pale, fade: .2 }); const front = M.D([0, 1, 0]); emblem(front[0] * cam.V[0] + front[1] * cam.V[1] > 0 ? p : b, z + .215, .105);
+      if (go > .05 && !ghost) for (let i = 0; i < 2; i++) { const y0 = .42 + i * .12, al = go * (.85 - i * .4); F.beam(W([-.30 - i * .03, y0 - .14, .06]), W([0, y0 + .10, .06]), .03, C.lit, al * .2, al, 5); F.beam(W([0, y0 + .10, .06]), W([.30 + i * .03, y0 - .14, .06]), .03, C.lit, al, al * .2, 5); }
       if (atk && A > .25 && A < .85 && !ghost) for (let i = 0; i < 3; i++) { const f = (A - .25) / .6, y0 = .62 + i * .30 + f * .4, al = clamp(1 - Math.abs(f * 1.6 - .2 - i * .35) * 1.5); F.beam(W([-.27, y0, .06]), W([0, y0 + .18, .06]), .035, C.lit, al, al, 5); F.beam(W([0, y0 + .18, .06]), W([.27, y0, .06]), .035, C.lit, al, al, 5); }
     } else if (type === 'mason') {   // built of the bricks it lays, the next one ready overhead
-      const z = PED; pedestal(.34); let side; [[.22, .165, -.012], [.22, .165, .014], [.195, .15, -.006]].forEach(([w, d, dx], i) => { const s = prism(-w + dx, w + dx, -d, d, z + i * .150, z + i * .150 + .136, { c: .018, col: i === 1 ? C.body : mix(C.body, C.pale, .22), fade: .45 }); if (i === 1) side = s; });
+      const z = PED; pedestal(.34); let side; [[.22, .165, -.012], [.22, .165, .014], [.195, .15, -.006]].forEach(([w, d, dx], i) => { const jx = lag[0] * i * .42, jy = lag[1] * i * .42, jz = go * i * .035 * (1 - Math.cos(2 * Math.PI * (st8 - i * .10))), s = prism(-w + dx + jx, w + dx + jx, -d + jy, d + jy, z + i * .150 + jz, z + i * .150 + .136 + jz, { c: .018, col: i === 1 ? C.body : mix(C.body, C.pale, .22), fade: .45 }); if (i === 1) side = s; });
       const brick = (x, y, zz, s, al = 1) => { if (al < .05) return; s *= al; prism(x - s, x + s, y - s * .6, y + s * .6, zz, zz + s * .75, { c: .012, col: C.pale, lo: C.body, bottom: true, g: .1 }); }, rest = z + .52 + br(1.4, .015); emblem(side, z + .22, .092);
-      if (!atk) brick(0, 0, rest, .10); else if (u.use) { for (let i = 0; i < 4; i++) { const f = clamp((A - i * .1) / .32); if (f > 0 && f < 1) brick((i % 2 ? .14 : -.14) * f, reach * ex * e3(f), rest * (1 - f) + (i >> 1) * .18 * f + Math.sin(Math.PI * f) * .55, .10 + .05 * f); } if (A > .8) brick(0, 0, rest, .10, (A - .8) / .2); }
+      if (!atk) brick(lag[0] * 1.5, lag[1] * 1.5, rest + lag[2] * .5 + go * .05, .10); else if (u.use) { for (let i = 0; i < 4; i++) { const f = clamp((A - i * .1) / .32); if (f > 0 && f < 1) brick((i % 2 ? .14 : -.14) * f, reach * ex * e3(f), rest * (1 - f) + (i >> 1) * .18 * f + Math.sin(Math.PI * f) * .55, .10 + .05 * f); } if (A > .8) brick(0, 0, rest, .10, (A - .8) / .2); }
       else { const f = A < .2 ? 0 : A < .5 ? (A - .2) / .3 : 1, hot = A < .25 ? e3(A / .25) : clamp(1 - (A - .25) / .5); brick(0, ex * e3(f), rest + .15 * hot * (1 - f) + Math.sin(Math.PI * f) * .5 - f * .3, .10 + .05 * f, A < .5 ? 1 : clamp(1 - (A - .5) / .2)); if (A > .8) brick(0, 0, rest, .10, (A - .8) / .2); }
     } else if (type === 'jammer') {   // a boxy transmitter; rings of signal round its mast
-      const ch = atk ? (A < .4 ? A / .4 : clamp(1 - (A - .4) / .4)) : 0, z = PED; pedestal(.24); const b = prism(-.15, .15, -.125, .125, z, z + .31, { ts: .9 }); prism(-.155, .155, -.13, .13, z + .31, z + .345, { col: C.pale, fade: .25, ts: .92 }); prism(-.035, .035, -.035, .035, z + .345, z + .60, { ts: .6, c: 0, col: C.pale, lo: C.body }); const o = [0, 0, z + .64]; orb(o, .05 + .015 * ch, C.lit, .9 + ch); emblem(b, z + .155, .088);
+      const ch = atk ? (A < .4 ? A / .4 : clamp(1 - (A - .4) / .4)) : 0, z = PED; pedestal(.24); const b = prism(-.15, .15, -.125, .125, z, z + .31, { ts: .9 }); prism(-.155, .155, -.13, .13, z + .31, z + .345, { col: C.pale, fade: .25, ts: .92 }); prism(-.035, .035, -.035, .035, z + .345, z + .60, { ts: .6, c: 0, col: C.pale, lo: C.body }); const o = [lag[0] * .25, lag[1] * .25, z + .64]; orb(o, .05 + .015 * ch, C.lit, .9 + ch); emblem(b, z + .155, .088);
       if (!ghost) for (let i = 0; i < 3; i++) { const r = (.12 + i * .075) * (1 + ch * .15), al = (.95 - i * .22) * (.75 + (u.still ? 0 : .25 * Math.sin(now * 1.8 - i * 1.1))) + ch * .3; const p = W(o), R = cam.R, U = cam.U; for (const m of [0, Math.PI]) { let q = null; for (let j = 0; j <= 6; j++) { const a = m - .72 + j / 6 * 1.44, v = [0, 1, 2].map(k => p[k] + (R[k] * Math.cos(a) + U[k] * Math.sin(a)) * r * kk); if (q) F.beam(q, v, .014, C.lit, al); q = v; } } }
       if (atk && A > .24 && A < .85 && !ghost) for (let i = 0; i < 4; i++) { const f = (A - .24 - i * .07) / .34; if (f > 0 && f < 1) cell([0, ex * f, o[2] - .3 * f], .08 + .24 * f, 1 - f * .7, 0); }
     } else if (type === 'sniper') {   // a needle-thin spire; its long bolt floats in front, charges and fires
       const z = PED, ch = atk ? (A < .50 ? A / .50 : 0) : 0, rec = atk && A >= .5 ? -.10 * clamp(1 - (A - .5) / .3) : 0; pedestal(.20); const b = prism(-.08, .08, -.08, .08, z, z + .60, { ts: .58, c: .018 }); cone([[-.05, -.05], [.05, -.05], [.05, .05], [-.05, .05]].map(p => [...p, z + .60]), [0, 0, z + .80], C.pale, { lo: C.body, g: .1 });
-      const nz = z + .45 + br(1.5, .014), g = .17 + rec, bk = [0, g, nz], md = g + .13, tip = [0, g + .48, nz], rg = [[.042, md, nz], [0, md, nz + .042], [-.042, md, nz], [0, md, nz - .042]]; cone(rg, tip, C.pale, { lo: C.pale, g: .25 + ch }); cone(rg, bk, C.body, { lo: C.pale, g: .1 }); if (ch) glow(tip, .10 + .26 * ch, .4 + .6 * ch, C.lit); emblem(b, z + .27, .066);
+      const nz = z + .45 + br(1.5, .014), g = .17 + rec + .07 * go, sx = -lag[0] * .9 * go, bk = [0, g, nz], md = g + .13, tip = [sx, g + .48, nz], rg = [[.042 + sx * .3, md, nz], [sx * .3, md, nz + .042], [-.042 + sx * .3, md, nz], [sx * .3, md, nz - .042]]; cone(rg, tip, C.pale, { lo: C.pale, g: .25 + ch }); cone(rg, bk, C.body, { lo: C.pale, g: .1 }); if (ch) glow(tip, .10 + .26 * ch, .4 + .6 * ch, C.lit); emblem(b, z + .27, .066);
       const fr = atk && A >= .50 && A < .68 ? 1 - (A - .5) / .18 : 0; if (fr && !ghost) { F.beam(W(tip), W([0, reach * ex, .34]), .10 * fr + .02, C.lit, 1.4 * fr); glow([0, reach * ex, .34], .5, fr, C.lit); }
     } else if (type === 'archer') {   // slender, three arrowheads floating above; one lofts in a high arc onto its target
       const z = PED; pedestal(.23); const b = prism(-.10, .10, -.10, .10, z, z + .40, { ts: .50, c: .018 }); cone([[-.056, -.056], [.056, -.056], [.056, .056], [-.056, .056]].map(p => [...p, z + .40]), [0, 0, z + .54], C.pale, { lo: C.body }); emblem(b, z + .17, .076);
       const arrow = (x, y, zz, s, pt) => { if (s < .05) return; const l = .15 * s, w = .062 * s, tip = [x, y + l, zz + pt * l], bl = [x - w, y - l * .5, zz - pt * l * .5], br2 = [x + w, y - l * .5, zz - pt * l * .5], nt = [x, y - l * .12, zz + .04 * s], un = [x, y - l * .12, zz - .025 * s], f = [x, y, zz], o = { from: f, g: .28 + (atk ? .2 : 0) }; M.face([tip, bl, nt], C.pale, o); M.face([tip, nt, br2], mix(C.pale, C.body, .3), o); M.face([tip, bl, un], C.body, o); M.face([tip, un, br2], C.body, o); };
-      const dr = atk ? Math.min(1, A / .15) : 0, R = reach * ex, h = .5 + .42 * reach; for (const n of [-1, 1]) arrow(n * .145, -.03, z + .60 + br(1.4 + n * .1, .012) + (atk && A < .5 ? .05 * dr : 0), 1.05, .15); const top = z + .70;
-      if (!atk || A < .15) arrow(0, .02, top + br(1.5, .012) + .06 * dr, 1.2, .15 + dr * .5); else if (A < .80) { const f = (A - .15) / .65, at = q => [0, .02 + q * R, top + .06 + Math.sin(Math.PI * q) * h - q * (top - .30)]; if (!ghost) for (let i = 1; i < 12; i++) { const q = f - i * .035; if (q > 0) F.spr(W(at(q)), .026, .026, C.lit, .75 * (1 - i / 12), 9, 0, 0, 1); } const p = at(f), n = at(Math.min(1, f + .02)); arrow(0, p[1], p[2], 1.2, clamp((n[2] - p[2]) / Math.max(.001, n[1] - p[1]), -3, 3)); } else arrow(0, .02, top, 1.2 * e3((A - .8) / .2), .15);
+      const dr = atk ? Math.min(1, A / .15) : 0, R = reach * ex, h = .5 + .42 * reach; const lx = lag[0] * .8, ly = lag[1] * .8, lz = lag[2] * .55; for (const n of [-1, 1]) arrow(n * .145 + lx * 1.25, -.03 + ly * 1.25, z + .60 + lz + br(1.4 + n * .1, .012) + (atk && A < .5 ? .05 * dr : 0), 1.05, .15); const top = z + .70;
+      if (!atk || A < .15) arrow(lx, .02 + ly, top + lz + br(1.5, .012) + .06 * dr, 1.2, .15 + dr * .5); else if (A < .80) { const f = (A - .15) / .65, at = q => [0, .02 + q * R, top + .06 + Math.sin(Math.PI * q) * h - q * (top - .30)]; if (!ghost) for (let i = 1; i < 12; i++) { const q = f - i * .035; if (q > 0) F.spr(W(at(q)), .026, .026, C.lit, .75 * (1 - i / 12), 9, 0, 0, 1); } const p = at(f), n = at(Math.min(1, f + .02)); arrow(0, p[1], p[2], 1.2, clamp((n[2] - p[2]) / Math.max(.001, n[1] - p[1]), -3, 3)); } else arrow(0, .02, top, 1.2 * e3((A - .8) / .2), .15);
     } else if (type === 'bombard') {   // a domed mortar with a ring of spikes; the ring pulls in, then its shell bursts over the target
-      let rr = .34, ra = 1, sp = now * (u.still ? 0 : .25) + ph; if (atk) { if (A < .26) { const q = e3(A / .26); rr = .34 - .10 * q; sp += q * 3; } else if (A < .42) { const q = e3((A - .26) / .16); rr = .24 + .3 * q; ra = 1 - q; sp += 3; } else if (A < .74) ra = 0; else { ra = e3((A - .74) / .26); sp += 3; } }
+      let rr = .34, ra = 1, sp = now * (u.still ? 0 : .25) + ph + (u.spin || 0); rr -= .05 * go; if (atk) { if (A < .26) { const q = e3(A / .26); rr = .34 - .10 * q; sp += q * 3; } else if (A < .42) { const q = e3((A - .26) / .16); rr = .24 + .3 * q; ra = 1 - q; sp += 3; } else if (A < .74) ra = 0; else { ra = e3((A - .74) / .26); sp += 3; } }
       const z = PED; pedestal(.27); const sq = atk ? .06 * clamp(1 - Math.abs(A - .28) / .1) : 0, h = z + .25 - sq; M.revolve(0, 0, [[.20, z], [.185, z + .03], [.175, h - .02], [.20, h]], 18, C.body); M.revolve(0, 0, [[.20, h], [.20, h + .03], [.175, h + .035]], 18, C.pale, { flat: false }); M.revolve(0, 0, [0, .2, .4, .6, .8, 1].map(t => [.175 * Math.cos(t * Math.PI / 2) + .001, h + .03 + .165 * Math.sin(t * Math.PI / 2)]), 18, C.body); orb([0, 0, h + .20], .03 + (atk && A < .3 ? .03 * A / .3 : 0), C.lit, 1.2); emblem({ x0: -.185, x1: .185, y0: -.185, y1: .185, z0: 0, z1: 1, ts: 1, dx: 0, dy: 0, mx: 0, my: 0 }, z + .125, .082);
       if (ra > .05) for (let i = 0; i < 7; i++) { const a = sp + i / 7 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); blade([c * rr, s * rr, z + .15], [c * (rr + .14 * ra), s * (rr + .14 * ra), z + .15], .042 * ra, .042 * ra, { g: .2 }); }
       if (atk && A > .26 && A < .52 && !ghost) { const f = (A - .26) / .26, at = q => [0, reach * ex * q, h + .2 + Math.sin(Math.PI * q) * .85 - q * (h - .05)], p = at(f); orb(p, .075, C.pale, 1.1); glow(p, .3, .7); for (let i = 1; i < 8; i++) { const q = f - i * .05; if (q > 0) F.spr(W(at(q)), .05 - i * .004, .05 - i * .004, C.t, .6 * (1 - i / 8), 0, 0, 0, 1); } }
@@ -2804,25 +2893,102 @@ const World = (() => {
         const col = [C.pale, C.body, C.mid][b.c], T = [[q, 0, -q * .5 + tilt * .3], [-q * .6, q * .8, -q * .4], [-q * .6, -q * .8, -q * .4], [0, 0, q * 1.1]]; for (const [i, j, k] of [[0, 1, 3], [1, 2, 3], [2, 0, 3], [0, 2, 1]]) m.face([T[i], T[j], T[k]], col, { from: [0, 0, 0], g: .5 * (1 - f) }); } m.m = null;
       F.floor(x, y, z0 + .02, .3 + 1.0 * smooth(f * 1.6), C.lit, clamp(1 - f * 1.6), 1, .9, .06 * (1 - f) + .01, 1); F.spr([x, y, z0 + .4], .9 * (1 - f * .5), .9 * (1 - f * .5), C.t, clamp(1 - f * 2.2) * 1.2, 0, 0, 0, 1); });
   }
-  const yawTo = (u, a, t = .14) => { u.yawTo = a; };
+  /* ---------- how each unit carries itself ----------
+     pace: seconds a square. step: 0 glides, 1 comes down on every square. hop: height of a step. up: how high it floats on the way.
+     turn: how round it takes a corner. lean: tips forward with its speed. drag: how far the body trails a change of speed (below 0 it
+     tips into it, like a hovercraft). k, z: how stiff the body is and how fast it settles. sway: rocks from foot to foot. rg: tilts as one solid block */
+  const GAIT = {
+    scout:    { pace: .125, step: 0,   hop: 0,   up: .15, turn: .48, lean: .016, drag: -.0055, k: 17, z: .70, trail: 'wings' },
+    striker:  { pace: .165, step: .80, hop: .06, up: 0,   turn: .34, lean: .040, drag: .0015, k: 15, z: .50, trail: 'one' },
+    lancer:   { pace: .170, step: .45, hop: .04, up: 0,   turn: .34, lean: .028, drag: .0020, k: 15, z: .50, trail: 'one' },
+    raider:   { pace: .140, step: .55, hop: .12, up: 0,   turn: .44, lean: .034, drag: -.0010, k: 17, z: .55, weave: .12, trail: 'one' },
+    grappler: { pace: .215, step: .75, hop: .06, up: 0,   turn: .36, lean: .020, drag: .0025, k: 13, z: .50, sway: .13, rg: .8, trail: 'one' },
+    shade:    { pace: .150, step: 0,   hop: 0,   up: 0,   turn: .48, lean: 0,    drag: .0030, k: 12, z: .45, trail: 'ghost' },
+    hopper:   { pace: .240, step: 1,   hop: .42, up: 0,   turn: 0,   lean: .010, drag: .0012, k: 16, z: .45, trail: 'one' },
+    guard:    { pace: .205, step: .80, hop: .07, up: 0,   turn: .34, lean: .012, drag: .0020, k: 14, z: .50, sway: .25, rg: 1, trail: 'one' },
+    tank:     { pace: .225, step: 0,   hop: 0,   up: .012, turn: .44, lean: -.010, drag: .0058, k: 11, z: .42, rg: 1, trail: 'treads' },
+    bouncer:  { pace: .180, step: 0,   hop: 0,   up: .02, turn: .46, lean: .018, drag: .0060, k: 13, z: .32, rg: .5, trail: 'wide' },
+    mason:    { pace: .215, step: .85, hop: .03, up: 0,   turn: .36, lean: .006, drag: .0030, k: 13, z: .45, trail: 'one' },
+    engineer: { pace: .180, step: .35, hop: 0,   up: .06, turn: .42, lean: .014, drag: .0040, k: 13, z: .40, trail: 'one' },
+    jammer:   { pace: .185, step: .30, hop: 0,   up: .03, turn: .42, lean: .010, drag: .0075, k: 10, z: .28, trail: 'one' },
+    trapper:  { pace: .180, step: .75, hop: .08, up: 0,   turn: .40, lean: .018, drag: .0035, k: 13, z: .45, trail: 'one' },
+    sniper:   { pace: .180, step: 0,   hop: 0,   up: .03, turn: .48, lean: .020, drag: .0060, k: 9,  z: .60, trail: 'thin' },
+    archer:   { pace: .190, step: .85, hop: .24, up: 0,   turn: .30, lean: .022, drag: .0025, k: 13, z: .45, trail: 'thin' },
+    bombard:  { pace: .195, step: 0,   hop: 0,   up: .015, turn: .46, lean: .014, drag: .0050, k: 12, z: .40, trail: 'wide' },
+  };
+  // a point on a route, with its corners rounded; every whole number of s is a square of the route. The line on the floor and the walk share it
+  function way(pts, rc, s, turn, soft) {
+    const n = pts.length - 1; s = clamp(s, 0, n); const i = Math.min(n - 1, Math.floor(s)), q = s - i, j = Math.round(s), d = s - j; if (n < 1) return [pts[0][0], pts[0][1], topZ(...rc[0]), 0, 1];
+    const za = topZ(...rc[i]), zb = topZ(...rc[i + 1]), z = za + (zb - za) * (soft ? smooth(q * 1.6 - .3) : q > .5 ? 1 : 0);
+    if (turn > 0 && j > 0 && j < n && Math.abs(d) < turn) { const C = pts[j], P = pts[j - 1], Q = pts[j + 1], u = (d + turn) / (2 * turn), v = 1 - u, A = [C[0] + (P[0] - C[0]) * turn, C[1] + (P[1] - C[1]) * turn], B = [C[0] + (Q[0] - C[0]) * turn, C[1] + (Q[1] - C[1]) * turn];
+      const tx = v * (C[0] - A[0]) + u * (B[0] - C[0]), ty = v * (C[1] - A[1]) + u * (B[1] - C[1]), l = Math.hypot(tx, ty) || 1; return [v * v * A[0] + 2 * u * v * C[0] + u * u * B[0], v * v * A[1] + 2 * u * v * C[1] + u * u * B[1], z, tx / l, ty / l]; }
+    const a = pts[i], b = pts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [a[0] + dx * q, a[1] + dy * q, z, dx / l, dy / l];
+  }
+  // how far along the route it is after some seconds: speeds up, keeps going, slows down; steppers come down on each square
+  const ramp = (x, a) => x <= 0 ? 0 : x >= a ? x - a / 2 : a * (u => u * u * u - u * u * u * u / 2)(x / a);
+  function gone(W, sec) {
+    const f = clamp((sec - W.lead) / W.run), n = W.rc.length - 1; if (W.old) return (f * .55 + smooth(f) * .45) * n;
+    const s = n * (ramp(f, W.a) - (f > 1 - W.b ? (f - 1 + W.b) - (W.b / 2 - ramp(1 - f, W.b)) : 0)) / (1 - W.a / 2 - W.b / 2), q = s - Math.floor(s); return Math.min(n, W.step ? s - Math.sin(2 * Math.PI * q) / (2 * Math.PI) * W.step : s);
+  }
+  function timeAt(W, i) { let a = 0, b = W.dur; for (let k = 0; k < 22; k++) { const m = (a + b) / 2; if (gone(W, m) < i - .002) a = m; else b = m; } return b; }
+  function startWalk(u, rc) {
+    const n = rc.length - 1, G = GAIT[u.type] || GAIT.guard, old = u.type === 'hopper', lead = old ? 0 : .09, run = G.pace * n + (old ? .16 : .20); u.walk = { t0: now(), lead, run, dur: lead + run + (old ? 0 : .03), a: Math.min(.45, .20 / run), b: Math.min(.5, .30 / run), old, step: old ? 0 : G.step, turn: G.turn, rc, path: rc.map(([r, c]) => [X(c), Y(r)]), at: 0 }; u.wake = u.walk;
+    [u.r, u.c] = rc[n]; touch(rc[0][0], rc[0][1], u, .7);
+  }
+  // squares light up under a unit and cool down behind it
+  const warm = new Map(); function touch(r, c, u, a = 1) { warm.set(r * N + c, { t: now(), c: UNITS.palette(teamC(u.owner)).t, a }); }
+  function drawWarm(t) { for (const [k, w] of warm) { const f = (t - w.t) / 1.15; if (f >= 1 || f < 0) { warm.delete(k); continue; } const r = Math.floor(k / N), c = k % N, e = (1 - f) * (1 - f); if (r >= N || isWall(r, c) || isPit(r, c)) continue; fx.floor(X(c), Y(r), topZ(r, c) + .010, .478, w.c, w.a * e, 2, .34 * e, .05, 1); } }
+  // what the floor does as a unit comes down on a square
+  function footfall(u, i, last) {
+    const W = u.walk, [r, c] = W.rc[i], [x, y] = W.path[i], z = topZ(r, c), C = UNITS.palette(teamC(u.owner)).t, k = u.type; touch(r, c, u, last ? 1 : .8);
+    const wave = (r0, r1, d, w = .07, kind = 1) => effect(d, (f, m, F) => F.floor(x, y, z + .018, r0 + (r1 - r0) * (1 - Math.pow(1 - f, 2.2)), mix(C, WHITE, .25), .9 * (1 - f), kind, kind === 6 ? 0 : .88, w * (1 - f) + .012, 1));
+    if (k === 'hopper') { wave(.22, last ? .62 : .50, .42); return; }
+    if (k === 'tank') { if (last) { wave(.40, .80, .5, .09); dust(x, y, z); shake(.45); } return; }
+    if (k === 'jammer') { wave(.10, .58, .55, .05); return; }
+    if (k === 'guard') { wave(.34, .52, .36, .08, 6); u.sqv -= 1.0; return; }
+    if (k === 'engineer') { effect(.20, (f, m, F) => { const sd = Math.floor(now() * 30), p = u.pos || [x, y, z]; for (let j = 0; j < 3; j++) { const a = j * 2.1 + rnd(i, j, sd) * 1.6, e = .30 + rnd(j, sd) * .16; let o = [p[0], p[1], p[2] + .10]; for (let q = 1; q <= 4; q++) { const g = q / 4, n = [p[0] + Math.cos(a) * e * g + (rnd(q, sd, j) - .5) * .10, p[1] + Math.sin(a) * e * g + (rnd(j, q, sd) - .5) * .10, z + .10 * (1 - g) + .015]; F.beam(o, n, .016, mix(UNITS.STUN, WHITE, .3), 1.1 * (1 - f)); o = n; } } }); return; }
+    if (k === 'mason' || k === 'grappler' || k === 'striker') u.sqv -= k === 'mason' ? .8 : 1.1;
+    if (k === 'archer' || k === 'trapper' || k === 'raider' || k === 'lancer' || k === 'grappler' || k === 'mason' || k === 'striker') wave(.16, k === 'archer' ? .46 : .38, .34, .05);
+    if (last && (k === 'bouncer' || k === 'bombard')) wave(.30, .60, .42, .07);
+  }
   function pose(u, t, dt) {   // where the unit is this frame
-    let x = u.x, y = u.y, z = 0, air = 0, sc = 1, hopK = 0, want = u.act ? u.act.yaw : home(u.owner), gx = 0; const W = u.walk;
-    if (W) { const f = clamp((t - W.t0) / W.dur), n = W.path.length - 1, s = (f * .55 + smooth(f) * .45) * n, i = Math.min(n - 1, Math.floor(s)), q = s - i, a = W.path[i], b = W.path[i + 1]; x = a[0] + (b[0] - a[0]) * q; y = a[1] + (b[1] - a[1]) * q; const za = topZ(...W.rc[i]), zb = topZ(...W.rc[i + 1]), step = Math.sin(Math.PI * q);
-      z = za + (zb - za) * smooth(q * 1.6 - .3); hopK = u.type === 'hopper' ? .42 : u.type === 'scout' || u.type === 'shade' ? .03 : u.type === 'tank' ? .035 : .085; z += step * hopK; air = u.type === 'hopper' ? step : 0; if (b[0] !== a[0] || b[1] !== a[1]) want = dirYaw(b[0] - a[0], b[1] - a[1]); u.moving = clamp(Math.sin(Math.PI * f) * 2.2);
-    } else { u.moving = 0; z = topZ(u.r, u.c); }
+    const G = GAIT[u.type] || GAIT.guard; let x = u.x, y = u.y, z = 0, air = 0, sc = 1, want = u.act ? u.act.yaw : home(u.owner), gx = 0, side = 0, tx = 0, ty = 0, go = 0; const W = u.walk;
+    if (W) { const sec = t - W.t0, s = gone(W, sec), n = W.rc.length - 1, q = way(W.path, W.rc, s, W.turn, true), up = Math.abs(Math.sin(Math.PI * s)); [x, y, z, tx, ty] = q; want = dirYaw(tx, ty); u.s = s;
+      z += up * G.hop; air = W.old ? up : 0; go = W.old ? clamp(Math.sin(Math.PI * clamp(sec / W.dur)) * 2.2) : sec < W.lead + W.run - .16 ? 1 : 0; if (G.weave) { const w = G.weave * Math.sin(Math.PI * s); x -= ty * w; y += tx * w; } if (G.sway) side = G.sway * Math.sin(Math.PI * s);
+      while (W.at < n && s >= W.at + 1 - .03) { W.at++; footfall(u, W.at, W.at === n); }
+    } else z = topZ(u.r, u.c);
+    u.go = still ? 0 : (u.go || 0) + (go - (u.go || 0)) * (1 - Math.exp(-dt * (go ? 20 : 11))); if (u.go < .004) u.go = 0; u.moving = u.go; z += G.up * u.go;
     if (u.slide) { const s = u.slide, f = clamp((t - s.t0) / s.dur), k = s.fn(f); x = k[0]; y = k[1]; z += k[2] || 0; sc *= k[3] ?? 1; gx = k[4] || 0; }
     if (u.tele) { const f = (t - u.tele.t0) / .9; if (f < .45) { x = u.tele.from[0]; y = u.tele.from[1]; z = u.tele.from[2] + smooth(f / .45) * .5; sc *= 1 - smooth((f - .12) / .3); } else { z += (1 - smooth((f - .45) / .5)) * .5; sc *= smooth((f - .5) / .35); } }
     const lift = S.selected === u.id && !u.walk && !u.act && !u.slide ? 1 : 0; u.lf = still ? lift : (u.lf || 0) + (lift - (u.lf || 0)) * (1 - Math.exp(-dt * 12)); z += u.lf * .10;
+    if (rt.id === u.id && rt.rc.length > 1 && !u.act && !W) { const q = rt.rc; want = dirYaw(q[1][1] - q[0][1], q[1][0] - q[0][0]); }
     if (u.owner === 'none') want = 0;
-    let d = want - u.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); u.yaw += d * (still ? 1 : 1 - Math.exp(-dt * 16));
+    let d = want - u.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); u.yaw += d * (still ? 1 : 1 - Math.exp(-dt * (W ? 19 : 9)));
     const age = t - u.born; if (age < .5 && !still) { const q = age / .5; z += (1 - smooth(q)) * 1.1; sc *= smooth(q * 1.7); }
     if (u.dying) sc = 0;
-    return { x, y, z, sc, air, tumble: gx };
+    settle(u, G, x, y, z, dt); return { x, y, z, sc, air, tumble: gx, lx: u.lx + (tx * 0 - ty * side) * u.go, ly: u.ly + tx * side * u.go };
+  }
+  // the body follows its base on springs: it tips, squashes and rings a little when the speed changes. Loose parts chase it
+  function settle(u, G, x, y, z, dt) {
+    if (u.px === undefined || still || dt <= 0) { if (u.px === undefined || still) Object.assign(u, { px: x, py: y, pz: z, vx: 0, vy: 0, lx: 0, ly: 0, mx: 0, my: 0, sq: 0, sqv: 0, fx: x, fy: y, fz: z, spin: 0, stir: 0 }); return; }
+    let rx = (x - u.px) / dt, ry = (y - u.py) / dt; const jump = Math.hypot(rx, ry) > 30; if (jump) { rx = ry = 0; u.vx = u.vy = 0; u.fx = x; u.fy = y; } const e = 1 - Math.exp(-dt * 26), nx = u.vx + (rx - u.vx) * e, ny = u.vy + (ry - u.vy) * e, ax = (nx - u.vx) / dt, ay = (ny - u.vy) / dt; u.vx = nx; u.vy = ny;
+    const gx = nx * G.lean - ax * G.drag, gy = ny * G.lean - ay * G.drag, n = Math.max(1, Math.ceil(dt / .008)), h = dt / n, w2 = G.k * G.k; for (let i = 0; i < n; i++) { u.mx += (-w2 * (u.lx - gx) - 2 * G.z * G.k * u.mx) * h; u.my += (-w2 * (u.ly - gy) - 2 * G.z * G.k * u.my) * h; u.lx += u.mx * h; u.ly += u.my * h; u.sqv += (-420 * u.sq - 17 * u.sqv) * h; u.sq += u.sqv * h; }
+    const l = Math.hypot(u.lx, u.ly), M = .42; if (l > M) { u.lx *= M / l; u.ly *= M / l; } u.sq = clamp(u.sq, -.2, .2);
+    const c = 1 - Math.exp(-dt * 13); u.fx += (x - u.fx) * c; u.fy += (y - u.fy) * c; u.fz += (z - u.fz) * c; const q = Math.hypot(u.fx - x, u.fy - y); if (q > .42) { u.fx = x + (u.fx - x) * .42 / q; u.fy = y + (u.fy - y) * .42 / q; }
+    u.spin += Math.hypot(nx, ny) * dt * 2.6; u.px = x; u.py = y; u.pz = z; u.stir = Math.abs(u.mx) + Math.abs(u.my) + Math.abs(u.sqv) + q + u.go;
+  }
+  // the light a unit leaves on the floor behind it
+  function drawTrail(u, t, C, k) {
+    const W = u.wake; if (!W) return; if (t > W.t0 + W.dur + .55 || u.dying) { u.wake = null; return; } const kind = (GAIT[u.type] || {}).trail, L = kind === 'ghost' ? .34 : .46, m = 12, P = []; for (let i = 0; i <= m; i++) { const s = gone(W, t - W.t0 - L * i / m); P.push([...way(W.path, W.rc, s, W.turn, false), s]); }
+    const off = kind === 'treads' ? [-.27, .27] : kind === 'wings' ? [-.20, .20] : [0], wd = kind === 'treads' ? .045 : kind === 'wings' ? .022 : kind === 'wide' ? .22 : kind === 'thin' ? .035 : kind === 'ghost' ? .15 : .10, top = kind === 'wide' ? .30 : kind === 'one' ? .42 : .75;
+    for (const o of off) for (let i = 0; i < m; i++) { const a = P[i], b = P[i + 1]; if (a[5] - b[5] < .004) continue; const fa = 1 - i / m, fb = 1 - (i + 1) / m, wa = wd * (.35 + .65 * fa), wb = wd * (.35 + .65 * fb), z0 = a[2] + .013, z1 = b[2] + .013, e = (p, q, z) => [p[0] - p[4] * q * k, p[1] + p[3] * q * k, z];
+      fx.quad([e(a, o - wa, z0), e(a, o + wa, z0), e(b, o + wb, z1), e(b, o - wb, z1)], Fx.UV, C.t, [fa * fa * top, fa * fa * top, fb * fb * top, fb * fb * top], 7, 0, 0, 1); }
+    if (kind === 'ghost') for (let i = 1; i < 5; i++) { const p = P[i * 2], q = P[0]; if (q[5] - p[5] < .05) continue; const r = .20 * k * (1 - i * .13), v = [[0, r * 1.5], [r, 0], [0, -r * 1.5], [-r, 0]].map(([a, b]) => [p[0] + p[3] * b - p[4] * a, p[1] + p[4] * b + p[3] * a, p[2] + .016]); fx.quad(v, Fx.UV, C.lit, .5 - i * .1, 7, 0, 0, 1); }
   }
 
   /* ---------- read the game after each render ---------- */
   function sync() {
-    if (!ok || !S) return; const t = now(), anim = !fxOff() && !still;
+    if (!ok || !S) return; grip(); const t = now(), anim = !fxOff() && !still;
     const key = [S.terrain, N, S.phase === 'roll' ? 'r' : JSON.stringify(S.core), (S.walls || []).filter(i => !(S.temp || []).some(w => w.i === i)).join(), (S.pits || []).join(), teamOf('white'), teamOf('black')].join('|');
     if (key !== staticKey) { const fresh = staticKey.split('|').slice(0, 5).join() !== key.split('|').slice(0, 5).join(); staticKey = key; letters.length = 0; build(); if (fresh) { if (staticKey.split('|')[1] !== '' + lastN) { units.clear(); cells.clear(); temps.clear(); vtraps.clear(); effects = []; } lastN = N; layout(true); } }
     const live = new Set();
@@ -2852,10 +3018,36 @@ const World = (() => {
     routes.clear(); if (info) refreshInfo(); if (!hold) { const l = $('log').querySelector('li'), e = $('logLast'); if (e) e.textContent = l && S.log.length ? l.textContent : ''; } wake();
   }
   let lastN = 0;
-  const pace = u => ({ scout: .13, tank: .24, hopper: .24, shade: .17 }[u.type] || .185);
-  const timeAt = (W, i) => { const n = W.path.length - 1, s = i / n; let a = 0, b = 1; for (let k = 0; k < 20; k++) { const f = (a + b) / 2; if (f * .55 + smooth(f) * .45 < s) a = f; else b = f; } return a * W.dur; };
-  function startWalk(u, rc) { const n = rc.length - 1; u.walk = { t0: now(), dur: pace(u) * n + .16, rc, path: rc.map(([r, c]) => [X(c), Y(r)]) }; [u.r, u.c] = rc[n]; }
   const route = (id, path) => hints.set(id, { kind: 'walk', path: path.slice() }), tele = (id, r, c) => hints.set(id, { kind: 'tele', path: [[r, c]] });
+
+  /* ---------- the route: a line of light in the floor that grows, bends and pulls back as you draw it ---------- */
+  const rt = { rc: [], pts: [], len: 0, solid: 0, id: null, end: null }; let rtBusy = false, drawing = null, markKey = '', markT = -9;
+  const canTrace = () => ok && S.phase === 'move' && !!S.path && S.moveKind !== 'bounce' && !!S.selected && !locked();
+  function ribbon(pts, rc, s0, s1, turn, C, al, w, t, flow = 1) {
+    const m = Math.max(2, Math.ceil((s1 - s0) * 9)); if (s1 - s0 < .02) return; let a = null, sa = 0; for (let i = 0; i <= m; i++) { const s = s0 + (s1 - s0) * i / m, b = way(pts, rc, s, turn, false);
+      if (a) { const lit = q => { const v = still ? .6 : ((q * .5 - t * .95) % 1 + 1) % 1; return al * (1 - flow * .42 + flow * .75 * Math.pow(v, 5)); }, e = (p, q) => [p[0] - p[4] * q, p[1] + p[3] * q, p[2] + .030], g = (p, q) => [p[0] - p[4] * q, p[1] + p[3] * q, p[2] + .028], A = lit(sa), B = lit(s);
+        for (const n of [-1, 1]) fx.quad([g(a, 0), g(a, n * w * 2.7), g(b, n * w * 2.7), g(b, 0)], Fx.UV, C, [A * .34, 0, 0, B * .34], 7, 0, 0, 1); fx.quad([e(a, -w), e(a, w), e(b, w), e(b, -w)], Fx.UV, mix(C, WHITE, .45), [A, A, B, B], 7, 0, 0, .5); }
+      a = b; sa = s; }
+  }
+  function drawRoute(t, dt, wait) {
+    const p = S.phase === 'move' && S.path && S.reach && S.moveKind !== 'bounce' && S.selected && byId(S.selected); rtBusy = false; rt.end = null;
+    if (!p || wait || !isPlaced(p)) { rt.rc = []; rt.len = 0; rt.id = null; return; }
+    const go = [[p.r, p.c], ...S.path], solid = go.length - 1, hk = drawing ? null : hover ?? focusK, m = hk != null && S.path.length < S.need && marks.get(hk); if (m && m.on && (m.pend || m.reach)) go.push(...(m.pend ? routeOptions().ends[Math.floor(hk / N) + ',' + hk % N] || [] : [[Math.floor(hk / N), hk % N]]));
+    let same = 0; while (same < go.length && same < rt.rc.length && go[same][0] === rt.rc[same][0] && go[same][1] === rt.rc[same][1]) same++; if (rt.id !== p.id) { rt.id = p.id; same = 1; rt.len = 0; }
+    const n = go.length - 1; if (same < go.length || !rt.rc.length) { rt.rc = go; rt.len = Math.min(rt.len, Math.max(0, same - 1)); }   // a new line, or a branch: grow from where they part. Shorter: pull the old one back
+    rt.len += (n - rt.len) * (still ? 1 : 1 - Math.exp(-dt * 17)); if (Math.abs(n - rt.len) < .012) { rt.len = n; rt.rc = go; } else rtBusy = true;
+    rt.pts = rt.rc.map(([r, c]) => [X(c), Y(r)]); const own = rgb(teamC(p.owner)), G = GAIT[p.type], full = go.length - 1 === S.need;
+    // a trap on the way stops the unit there: the line breaks off after it
+    let stop = n; for (let i = 1; i < n; i++) { const [r, c] = go[i], v = vtrapAt(r, c); if (!pieceAt(r, c) && (trapAt(r, c) || (v && v.owner !== p.owner))) { stop = i; break; } }
+    const L = rt.len, s1 = Math.min(L, stop), k1 = Math.min(s1, solid); if (rt.pts.length > 1) { ribbon(rt.pts, rt.rc, .30, k1, G.turn, own, 1, .055, t); ribbon(rt.pts, rt.rc, Math.max(.30, k1), s1, G.turn, own, .72, .040, t); if (L > stop) ribbon(rt.pts, rt.rc, stop + .3, L, G.turn, rgb(TRAPC.dmg), .30, .03, t, 0); }
+    if (n > 0) { const tip = way(rt.pts, rt.rc, s1, G.turn, false), z = tip[2] + .034, C = mix(own, WHITE, .35), [er, ec] = go[stop]; for (let i = 1; i < Math.min(n, L); i++) if (i !== stop) { const q = way(rt.pts, rt.rc, i, G.turn, false); fx.floor(q[0], q[1], q[2] + .034, .058, WHITE, i <= solid ? .95 : .6, 9, 0, 0, .3); }
+      if (full && !rtBusy) {   // where it will stand: its own mark set into the floor
+        const b = still ? 1 : .5 + .5 * Math.sin(t * 4); fx.floor(X(ec), Y(er), z, .46 + .02 * b, C, 1, 1, .90, .05, .8); fx.floor(X(ec), Y(er), z - .004, .44, own, .55, 0, 0, 0, 1); const g = .25, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, d]) => { const P = a * g, Q = d * g; return [X(ec) + P * cam.R[0] - Q * cam.R[1], Y(er) + P * cam.R[1] + Q * cam.R[0], z + .004]; }); fx.glyph(q, p.type, WHITE, 1, .2);
+        const sv = [p.r, p.c]; if (stop === n) { [p.r, p.c] = [er, ec]; let ids = []; try { ids = TYPES[p.type].atk || TYPES[p.type].shove ? adjacentEnemies(p) : []; } finally { [p.r, p.c] = sv; } for (const id of ids) { const e = units.get(id); if (e) { fx.floor(e.x, e.y, topZ(e.r, e.c) + .024, .50 + .02 * b, rgb([255, 66, 84]), 1, 1, .90, .05, .8); fx.floor(e.x, e.y, topZ(e.r, e.c) + .020, .72, rgb([255, 66, 84]), .55, 0, 0, 0, 1); } } }
+      } else { fx.floor(tip[0], tip[1], z, .12, C, 1, 9, 0, 0, .3); fx.floor(tip[0], tip[1], z, .21 + (still ? 0 : .02 * Math.sin(t * 5)), C, .8, 1, .86, .08, 1); }
+      const left = S.need - solid; if (left > 0 && !full && solid > 0) { const q = [tip[0], tip[1], z + .62], u = Math.max(.20, 13 / cam.TW); over.spr(q, u * 1.05, u * 1.05, [.03, .02, .12], .92, 6, 1, 0, 0); over.spr(q, u * 1.18, u * 1.18, own, .9, 6, 0, .10, 1); over.gspr(q, u * .72, String(left), WHITE, 1, 0, .02); }
+    }
+  }
 
   /* ---------- effects ---------- */
   function shake(a) { if (!still) { shakeT = now(); shakeA = a; } }
@@ -2923,13 +3115,14 @@ const World = (() => {
   const lights = [], blobs = [];
   function drawUnit(u, t, dt) {
     const p = pose(u, t, dt), C = UNITS.palette(teamC(u.owner)); u.pos = [p.x, p.y, p.z]; if (p.sc <= .01) return; const k = UNITS.SIZE[u.type] * p.sc * BIG, A = u.act ? actAt(u, t) : null, ca = Math.cos(u.yaw), sa = Math.sin(u.yaw);
-    dyn.m = { x: p.x, y: p.y, z: p.z, c: ca, s: sa, k }; if (p.tumble) dyn.m = tumbled(p, k, ca, sa);
+    dyn.m = { x: p.x, y: p.y, z: p.z, c: ca, s: sa, k, lx: p.lx, ly: p.ly, rg: (GAIT[u.type] || {}).rg || 0, sz: 1 + u.sq * 1.6, sx: 1 - u.sq * .8 }; if (p.tumble) dyn.m = tumbled(p, k, ca, sa);
     const ht = u.hitT ? t - u.hitT : 9, hit = clamp(1 - ht / .30); dyn.tint = ht < .055 ? [1, .93, .88, .85, .30] : hit > 0 ? [1, .80, .74, hit * .30, 0] : u.moved ? [.05, .04, .16, .42, 0] : null; if (hit > 0 && !u.slide) dyn.m.x += Math.sin(t * 74) * .035 * hit; if (u.squash) { const f = (t - u.squash) / .34; if (f < 1) { const q = f < .25 ? smooth(f / .25) : 1 - smooth((f - .25) / .75); dyn.m.sz = 1 - .28 * q; dyn.m.sx = 1 + .14 * q; } else u.squash = 0; }
-    let aim = null; if (u.act && u.type === 'lancer') { const [dx, dy] = u.act.dir; aim = [dx * ca + dy * sa, -dx * sa + dy * ca]; } else if (u.type === 'lancer') { const w = [S2, u.owner === 'white' ? -S2 : S2]; aim = [w[0] * ca + w[1] * sa, -w[0] * sa + w[1] * ca]; }
+    let aim = null; if (u.act && u.type === 'lancer') { const [dx, dy] = u.act.dir; aim = [dx * ca + dy * sa, -dx * sa + dy * ca]; } else if (u.type === 'lancer') { const w = [S2, u.owner === 'white' ? -S2 : S2]; aim = [w[0] * ca + w[1] * sa, -w[0] * sa + w[1] * ca]; if (u.go) { const q = [aim[0] * (1 - u.go), aim[1] * (1 - u.go) + u.go], l = Math.hypot(...q) || 1; aim = [q[0] / l, q[1] / l]; } }
     const out = u.type === 'trapper' ? (S.vtraps || []).filter(v => v.by === u.id).length : 0;
-    dyn.lift = .035; UNITS.draw(dyn, fx, { type: u.type, col: teamC(u.owner), A, hp: u.hp, now: still ? 0 : t, ph: u.ph, aim, dist: u.act ? u.act.dist : 1, use: u.act && u.act.use, out, air: p.air, still }); dyn.lift = 0; dyn.tint = null; dyn.m = null;
-    lights.push({ p: [p.x, p.y, p.z + .22, 1.05], c: mul(C.t, .62 * p.sc) }); blobs.push([p.x, p.y, .33 * k, .68 * clamp(1 - (p.z - topZ(u.r, u.c)) * 1.6)]);
-    if (u.moving > .05) for (let i = 1; i < 5; i++) { const W = u.walk; if (!W) break; const f = clamp((t - i * .045 - W.t0) / W.dur), n = W.path.length - 1, s = (f * .55 + smooth(f) * .45) * n, j = Math.min(n - 1, Math.floor(s)), q = s - j, a = W.path[j], b = W.path[j + 1]; fx.floor(a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, topZ(...W.rc[Math.round(s)]) + .014, .30 * k * (1 - i * .12), C.t, .5 * u.moving * (1 - i * .2), 0, 0, 0, 1); }
+    dyn.lift = .035; UNITS.draw(dyn, fx, { type: u.type, col: teamC(u.owner), A, hp: u.hp, now: still ? 0 : t, ph: u.ph, aim, dist: u.act ? u.act.dist : 1, use: u.act && u.act.use, out, air: p.air, still, go: u.go || 0, s: u.s || 0, spin: u.spin || 0, lag: still ? null : (a => [(a[0] * ca + a[1] * sa) / k, (-a[0] * sa + a[1] * ca) / k, (u.fz - p.z) / k])([u.fx - p.x, u.fy - p.y]) }); dyn.lift = 0; dyn.tint = null; dyn.m = null;
+    lights.push({ p: [p.x, p.y, p.z + .22, 1.05 + .30 * u.go], c: mul(C.t, (.62 + .42 * u.go) * p.sc) }); blobs.push([p.x, p.y, .33 * k, .68 * clamp(1 - (p.z - topZ(u.r, u.c)) * 1.6)]);
+    drawTrail(u, t, C, k);
+    if (u.walk && !u.dying) { const W = u.walk; ribbon(W.path, W.rc, Math.min(W.rc.length - 1, gone(W, t - W.t0) + .42), W.rc.length - 1, W.turn, C.t, .8, .040, t); }
     if (u.dying) return;
     // hit points, held cells, stun and jam marks
     const sc = Math.max(1, Math.min(1.5, 44 / cam.TW)); if (!u.tele && !(u.slide && p.tumble)) {   // health: lights along the front of the base, one for each hit point left
@@ -2960,20 +3153,20 @@ const World = (() => {
   }
   function brick(x, y, z, i, j, l, C, up, s) { const odd = i % 2, a = .40, h = .105, z0 = z + i * h + up, q = odd ? [[j ? 0 : -a, j ? a : 0], [l ? 0 : -a, l ? a : 0]] : [[l ? 0 : -a, l ? a : 0], [j ? 0 : -a, j ? a : 0]], e = .010, sh = odd ? .0 : 0, R = zz => crect(x + q[0][0] * s + e + sh, x + q[0][1] * s - e + sh, y + q[1][0] * s + e, y + q[1][1] * s - e, zz, .012), col = mix(C.body, C.pale, (i * 3 + j + l * 2) % 3 * .14); dyn.loft([R(z0), R(z0 + h - .012)], [mix(col, C.foot, .35)], { bands: true, topCol: mix(col, WHITE, .1) }); }
   function fallBricks(x, y, z, C, f) { for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (let l = 0; l < 2; l++) { const dx = (l ? 1 : -1) * f * .25 * (1 + i * .3), dy = (j ? 1 : -1) * f * .25 * (1 + i * .3), s = 1 - smooth(f); if (s > .03) brick(x + dx, y + dy, z - Math.min(i * .105, f * f * 1.2), i, j, l, C, 0, s); } }
-  function drawMarks(t) {
-    const wait = busy(), B = still ? .9 : .88 + .12 * Math.sin(t * 2.4), acc = MOON, own = mix(rgb(teamC(S.turn)), WHITE, .06), col = { place: acc, reach: acc, pend: acc, path: acc, stay: acc, tele: rgb(CELLC.tele), lay: rgb(TRAPC.trapper), build: hex('#C3CCFF'), shove: rgb([255, 120, 205]), target: rgb([255, 66, 84]) };
-    for (const [k, m] of marks) { const r = Math.floor(k / N), c = k % N, x = X(c), y = Y(r), z = topZ(r, c) + .022, hot = (hover === k || focusK === k) && m.on, h = hot ? 1 : 0; if (wait && !m.log) continue;
+  function drawMarks(t, dt) {
+    const wait = busy(); { const key = S.phase + S.selected + S.turnNo + S.roll + wait; if (key !== markKey) { markKey = key; markT = t; } } const sel = S.selected && units.get(S.selected);
+    const B = still ? .9 : .88 + .12 * Math.sin(t * 2.4), acc = MOON, own = mix(rgb(teamC(S.turn)), WHITE, .06), col = { place: acc, reach: acc, pend: acc, path: acc, stay: acc, tele: rgb(CELLC.tele), lay: rgb(TRAPC.trapper), build: hex('#C3CCFF'), shove: rgb([255, 120, 205]), target: rgb([255, 66, 84]) };
+    for (const [k, m] of marks) { const r = Math.floor(k / N), c = k % N, x = X(c), y = Y(r), z = topZ(r, c) + .022, hot = (hover === k || focusK === k) && m.on, h = hot ? 1 : 0; if (wait && !m.log) continue; const near = sel ? Math.max(Math.abs(sel.r - r), Math.abs(sel.c - c)) : 0, B2 = still ? 1 : smooth((t - markT - near * .045) / .20);
       const plate = (C, fill, e = .045) => fx.floor(x, y, z, .46, C, 1, 2, fill + h * .30, e + h * .02, .55);
       if (m.place) { plate(col.place, .10 * B); } if (m.tele) { fx.floor(x, y, z, .30 + h * .1, col.tele, B, 1, .86, .08, 1); if (h) plate(col.tele, .1); }
-      if (m.pend) fx.floor(x, y, z, .43, own, 1, 2, .05 + h * .22, .030 + h * .02, .9); if (m.reach) { fx.floor(x, y, z, .43, own, 1, 2, .26 * B + h * .25, .055 + h * .02, .9); fx.floor(x, y, z + .002, .075 + .03 * h, WHITE, .95, 9, 0, 0, .4); }
-      if (m.path) { plate(col.path, .42, .05); const g = .24, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, d]) => { const X2 = a * g, Y2 = d * g; return [x + X2 * cam.R[0] + Y2 * -cam.R[1], y + X2 * cam.R[1] + Y2 * cam.R[0], z + .004]; }); if (!unitOn(k)) fx.glyph(q, String(m.path), [.03, .02, .12], 1.0, 0); }
+      if (m.pend || (m.reach && S.phase !== 'move')) { const e = .44 * (.55 + .45 * B2); fx.floor(x, y, z, e, own, B2, 2, .15 + .07 * (1 - B2) + .04 * B + h * .22, .034 + h * .02, .9); }   // it can end here; the squares light up outward from the unit
+      else if (m.reach) fx.floor(x, y, z, .40, own, .55 * B2, 2, .02 + h * .15, .022, .9);
+      if (m.reach) fx.floor(x, y, z + .002, .055 + .03 * h, WHITE, .8 * B2, 9, 0, 0, .4); if (m.path) fx.floor(x, y, z - .006, .46, own, 1, 2, .20 + h * .1, .02, .9);
       if (m.lay) { plate(col.lay, .14 * B); fx.floor(x, y, z + .002, .2, col.lay, .9, 6, .15, .10, 1); } if (m.build) { plate(col.build, .16 * B); fx.floor(x, y, z + .002, .22, col.build, .9, 2, .1, .09, 1); } if (m.shove) { const C = m.dmg ? col.target : col.shove; plate(C, (m.dmg ? .30 : .14) * B); fx.floor(x, y, z + .002, .2, C, .9, 1, .8, .1, 1); }
       const u = unitOn(k), rr = u ? .47 : .46, zz = z; if (m.stay) fx.floor(x, y, zz, rr, acc, B, 1, .93, .045 + .02 * h, 1);
       if (m.mine) { const g = still ? .6 : .5 + .5 * Math.sin(t * 2.6); fx.floor(x, y, zz - .008, .74, own, (h ? .95 : .30 + .30 * g), 0, 0, 0, 1); if (focusK === k) fx.floor(x, y, zz, .54, acc, 1.1, 1, .94, .04, 1); } if (m.sel) fx.floor(x, y, zz - .008, .86, own, 1.0, 0, 0, 0, 1);
       if (m.target) { fx.floor(x, y, zz, .465, col.target, 1, 2, .42 * B + h * .25, .05, .4); fx.floor(x, y, zz - .008, .8, col.target, .6 * B, 0, 0, 0, 1); }
       if (m.log) { fx.floor(x, y, z + .004, .48, WHITE, 1, 2, .22, .06, 1); } }
-    if (!wait && S.phase === 'move' && S.reach && S.path && S.selected) { const p = byId(S.selected), hk = hover ?? focusK, m = hk != null && marks.get(hk), way = [[p.r, p.c], ...S.path]; if (m && m.on && (m.pend || m.reach)) way.push(...(m.pend ? routeOptions().ends[Math.floor(hk / N) + ',' + hk % N] || [] : [[Math.floor(hk / N), hk % N]]));
-      for (let i = 1; i < way.length; i++) { const [a, b] = [way[i - 1], way[i]], A = [X(a[1]), Y(a[0]), topZ(...a) + .032], Q = [X(b[1]), Y(b[0]), topZ(...b) + .032], dx = Q[0] - A[0], dy = Q[1] - A[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * .05, ny = dx / L * .05, s0 = i === 1 ? .42 / L : 0, P = f => [A[0] + dx * f, A[1] + dy * f, A[2] + (Q[2] - A[2]) * f], u0 = P(s0); fx.quad([[u0[0] - nx, u0[1] - ny, u0[2]], [Q[0] - nx, Q[1] - ny, Q[2]], [Q[0] + nx, Q[1] + ny, Q[2]], [u0[0] + nx, u0[1] + ny, u0[2]]], Fx.UV, mix(own, WHITE, .4), .95, 7, 0, 0, .3); fx.floor(Q[0], Q[1], Q[2] + .001, i === way.length - 1 ? .13 : .05, mix(own, WHITE, .4), 1, 9, 0, 0, .3); } }
     if (hover != null && !marks.get(hover)?.on && !busy()) { const r = Math.floor(hover / N), c = hover % N; if (onBoard(r, c) && !isWall(r, c) && !isPit(r, c)) fx.floor(X(c), Y(r), topZ(r, c) + .02, .47, hex('#B9B4FF'), .55, 2, .10, .03, 1); }
     const s = info || preview; if (s && s.id) { const p = byId(s.id), u = units.get(s.id); if (p && isPlaced(p) && u && !u.walk) { for (const [r, c] of threat(p)) { const x = X(c), y = Y(r), z = topZ(r, c) + (isWall(r, c) ? .37 : .026); fx.floor(x, y, z, .455, col.target, .9, 2, .20, .035, .5); } fx.floor(u.x, u.y, topZ(u.r, u.c) + .02, .50, rgb(teamC(u.owner)), .9, 1, .94, .03, 1); } }
   }
@@ -2986,7 +3179,7 @@ const World = (() => {
     if (!ok || !S || inFlight || window.__nodraw) return; const t = now(), dt = clamp(t - prevT, 0, .1); prevT = t; dyn.clear(); fx.clear(); over.clear(); lights.length = 0; blobs.length = 0;
     const e = t - shakeT, sa = e < .4 ? shakeA * 5 * Math.pow(1 - e / .4, 2) * Math.min(1, cam.TW / 60) : 0; cam.shx = Math.sin(e * 62) * sa; cam.shy = Math.cos(e * 51) * sa * .7;
     const used = S.phase === 'select' && !busy() ? new Set(S.used || []) : null; for (const u of units.values()) { u.moved = used && used.has(u.id) && u.owner === S.turn && P().moves > 1; drawUnit(u, t, dt); }
-    drawTraps(t); drawCells(t); drawTemps(t); drawMarks(t); for (const l of letters) fx.glyph([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const p = a * l.s, q = b * l.s; return [l.x + p, l.y + q, l.z]; }), l.key, hex('#E9DFFF'), .62, .0);
+    drawWarm(t); drawTraps(t); drawCells(t); drawTemps(t); drawMarks(t, dt); drawRoute(t, dt, busy()); for (const l of letters) fx.glyph([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const p = a * l.s, q = b * l.s; return [l.x + p, l.y + q, l.z]; }), l.key, hex('#E9DFFF'), .62, .0);
     for (const q of effects) { const f = (t - q.t) / q.dur; if (f >= 0 && f < 1) q.draw(f, dyn, fx); } dyn.m = null;
     // the Core is dark while empty, takes the color of the side standing on it, and turns white when both are there. It waits for walks and blows to finish
     const b = coreBox(), held = side => S.pieces.some(q => q.owner === side && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c)); if (!busy()) { coreMix.w = held('white'); coreMix.k = held('black'); }
@@ -3004,20 +3197,32 @@ const World = (() => {
   let fitCam = null; const view = { z: 1, x: 0, y: 0 };
   function applyView() { const q = view, mx = rect.x + rect.w / 2, my = rect.y + rect.h / 2, lx = rect.w * (q.z - 1) / 2, ly = rect.h * (q.z - 1) / 2; q.x = clamp(q.x, -lx, lx); q.y = clamp(q.y, -ly, ly); cam.TW = fitCam.TW * q.z; cam.cx = mx + (fitCam.cx - mx) * q.z + q.x; cam.cy = my + (fitCam.cy - my) * q.z + q.y; }
   function zoomAt(z, sx, sy) { const q = view, o = q.z, mx = rect.x + rect.w / 2, my = rect.y + rect.h / 2; q.z = clamp(z, 1, 3); if (q.z < 1.04) q.z = 1; const k = q.z / o; q.x = (sx - mx) - ((sx - mx) - q.x) * k; q.y = (sy - my) - ((sy - my) - q.y) * k; }
+  let tapT = -1e9, skip = false; const touching = () => performance.now() - tapT < 900;
+  const grip = () => { const st = $('stage'); if (st) st.style.touchAction = view.z > 1 || (S && S.phase === 'move') ? 'none' : 'pan-y'; };
   function gestures(st) {
     const f = new Map(); let last = null, moved = 0; const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'btn fitbtn'; btn.textContent = 'Whole board'; btn.hidden = true; wrap.appendChild(btn);
-    const upd = () => { applyView(); st.style.touchAction = view.z > 1 ? 'none' : 'pan-y'; btn.hidden = view.z === 1; popsBox.x = pops.getBoundingClientRect().left - canvas.getBoundingClientRect().left; draw(); wake(); }, mid = () => { const p = [...f.values()], r = canvas.getBoundingClientRect(), n = p.length; return { x: p.reduce((s, q) => s + q[0], 0) / n - r.left, y: p.reduce((s, q) => s + q[1], 0) / n - r.top, d: n > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0 }; };
+    const upd = () => { applyView(); grip(); btn.hidden = view.z === 1; popsBox.x = pops.getBoundingClientRect().left - canvas.getBoundingClientRect().left; draw(); wake(); }, mid = () => { const p = [...f.values()], r = canvas.getBoundingClientRect(), n = p.length; return { x: p.reduce((s, q) => s + q[0], 0) / n - r.left, y: p.reduce((s, q) => s + q[1], 0) / n - r.top, d: n > 1 ? Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]) : 0 }; };
+    // press and drag to draw a route
+    const sqAt = (e, cur) => { const cr = canvas.getBoundingClientRect(), g = h => GFX.unproject(e.clientX - cr.left, e.clientY - cr.top, h); let [x, y] = g(0); const [x1, y1] = g(CORE_Z), r1 = Math.floor(y1 + N / 2), c1 = Math.floor(x1 + N / 2); if (onBoard(r1, c1) && isCrown(r1, c1)) { x = x1; y = y1; } if (cur != null && Math.abs(x - X(cur % N)) < .60 && Math.abs(y - Y(Math.floor(cur / N))) < .60) return cur; const r = Math.floor(y + N / 2), c = Math.floor(x + N / 2); return onBoard(r, c) ? r * N + c : null; };
+    const trace = k => { if (k == null || !canTrace()) return; if (traceTo(Math.floor(k / N), k % N)) { if (drawing && drawing.touch && navigator.vibrate) try { navigator.vibrate(6); } catch (e) {} render(); } };
+    st.addEventListener('pointerdown', e => { tapT = e.pointerType === 'touch' ? performance.now() : -1e9; skip = false; if (drawing) { drawing = null; return; } if (e.button || !e.isPrimary || !canTrace()) return; const k = sqAt(e), touch = e.pointerType === 'touch'; if (k == null) return;
+      if (touch && view.z > 1) { const r = Math.floor(k / N), c = k % N, w = [[byId(S.selected).r, byId(S.selected).c], ...S.path], z = w[w.length - 1]; if (!w.some(q => q[0] === r && q[1] === c) && Math.max(Math.abs(z[0] - r), Math.abs(z[1] - c)) > 1) return; }   // zoomed in, a drag that starts away from the line moves the view
+      drawing = { id: e.pointerId, k, from: k, x: e.clientX, y: e.clientY, on: false, touch }; try { st.setPointerCapture(e.pointerId); } catch (e2) {} });
+    st.addEventListener('pointermove', e => { const d = drawing; if (!d || d.id !== e.pointerId) return; if (!canTrace()) { drawing = null; return; } if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < (d.touch ? 10 : 6)) return; d.on = true; setInfo(null); trace(d.from); }
+      const k = sqAt(e, d.k); if (k !== d.k) { d.k = k; trace(k); } wake(); });
+    const drop = e => { const d = drawing; if (!d || d.id !== e.pointerId) return; drawing = null; if (d.on) { skip = true; setTimeout(() => { skip = false; }, 60); const z = S.path && S.path[S.path.length - 1]; if (e.type === 'pointerup' && canTrace() && z && S.path.length === S.need && d.k === z[0] * N + z[1]) { doPathMove(S.path.slice()); hover = null; } render(); } wake(); };
+    st.addEventListener('pointerup', drop); st.addEventListener('pointercancel', drop); st.addEventListener('click', e => { if (skip) { skip = false; e.stopImmediatePropagation(); } }, true);
     st.style.touchAction = 'pan-y'; btn.onclick = () => { view.z = 1; view.x = view.y = 0; upd(); seats(); };
     st.addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; if (!f.size) moved = 0; f.set(e.pointerId, [e.clientX, e.clientY]); last = mid(); });
-    addEventListener('pointermove', e => { if (!f.has(e.pointerId) || !fitCam) return; f.set(e.pointerId, [e.clientX, e.clientY]); const m = mid(); if (f.size > 1 && last.d) { zoomAt(view.z * m.d / last.d, m.x, m.y); moved += 20; } if (view.z > 1) { const dx = m.x - last.x, dy = m.y - last.y; view.x += dx; view.y += dy; moved += Math.abs(dx) + Math.abs(dy); } last = m; if (moved) upd(); });
-    const up = e => { if (f.delete(e.pointerId)) { last = f.size ? mid() : null; if (!f.size) seats(); } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    addEventListener('pointermove', e => { if (!f.has(e.pointerId) || !fitCam) return; f.set(e.pointerId, [e.clientX, e.clientY]); const m = mid(); if (f.size > 1 && last.d) { zoomAt(view.z * m.d / last.d, m.x, m.y); moved += 20; } if (view.z > 1 && !(drawing && f.size < 2)) { const dx = m.x - last.x, dy = m.y - last.y; view.x += dx; view.y += dy; moved += Math.abs(dx) + Math.abs(dy); } last = m; if (moved) upd(); });
+    const up = e => { if (f.delete(e.pointerId)) { last = f.size ? mid() : null; if (!f.size && !drawing) seats(); } }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
     st.addEventListener('click', e => { if (moved > 9) { e.stopImmediatePropagation(); moved = 0; } }, true);
     st.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); const r = canvas.getBoundingClientRect(); zoomAt(view.z * Math.exp(-e.deltaY * .01), e.clientX - r.left, e.clientY - r.top); upd(); seats(); }, { passive: false });
   }
   // keep the real buttons under the squares they stand for, so keyboards and screen readers can use the board
   function seats() { const bd = $('board').getBoundingClientRect(), cr = canvas.getBoundingClientRect(), ox = cr.left - bd.left, oy = cr.top - bd.top, s = cam.TW * .8; for (const e of $('board').children) { const [x, y] = GFX.project([X(+e.dataset.c), Y(+e.dataset.r), 0]); e.style.left = x + ox - s / 2 + 'px'; e.style.top = y + oy - s * .36 + 'px'; e.style.width = s + 'px'; e.style.height = s * .72 + 'px'; } }
   let raf = 0, idleN = 0; const wake = () => { if (!raf && ok) raf = requestAnimationFrame(loop); };
-  function loop() { raf = 0; if (window.__clock != null) return; advance(); idleN++; const quiet = !busy() && !effects.length; if (still) { draw(); return; } if (!(quiet && idleN % 2)) draw(); if (!quiet) pacer(); else lastF = 0; wake(); }
+  function loop() { raf = 0; if (window.__clock != null) return; advance(); idleN++; const quiet = !busy() && !effects.length && !warm.size && ![...units.values()].some(u => u.stir > .03) && !rtBusy; if (still) { draw(); return; } if (!(quiet && idleN % 2)) draw(); if (!quiet) pacer(); else lastF = 0; wake(); }
   // on a slow device, trade a little sharpness for smooth motion; measured only while things are moving
   let lastF = 0, slow = 0, seen = 0, qual = 1; function pacer() { if (window.V) return; const t = performance.now(), d = t - lastF; if (lastF && d < 200) { seen++; slow += d > 24 ? 1 : 0; if (seen >= 45) { if (slow > 24 && qual > .5) { qual *= .82; layout(true); } seen = slow = 0; } } lastF = t; }
 
@@ -3027,6 +3232,9 @@ const World = (() => {
     let body = null, bd = 1e9; for (const u of units.values()) { if (u.dying) continue; const z = topZ(u.r, u.c), a = GFX.project([u.x, u.y, z]), b = GFX.project([u.x, u.y, z + UNITS.TALL[u.type] * UNITS.SIZE[u.type] * BIG]), w = cam.TW * .27; if (Math.abs(sx - (a[0] + b[0]) / 2) < w && sy < a[1] + cam.TW * .1 && sy > b[1]) { const d = Math.abs(sx - a[0]) + (a[1] - sy) * .4; if (d < bd) { bd = d; body = u.r * N + u.c; } } }
     if (k != null && isWall(Math.floor(k / N), k % N) === false) { const kw = tile(.34); if (kw != null && kw !== k && isWall(Math.floor(kw / N), kw % N)) k = kw; } const on = q => q != null && marks.get(q)?.on; if (on(k) && !(body != null && body !== k && on(body) && bd < cam.TW * .2)) return k; if (on(body)) return body; return body ?? k;
   }
+
+  // a finger is wider than a square: when it lands just beside one that can be chosen, take that one
+  function reachFor(ev, k) { if (!touching() || (k != null && marks.get(k)?.on)) return k; const cr = canvas.getBoundingClientRect(), [x, y] = GFX.unproject(ev.clientX - cr.left, ev.clientY - cr.top, 0); let best = k, bd = Math.min(.85, .5 + 12 / cam.TW); for (const [q, m] of marks) if (m.on) { const d = Math.max(Math.abs(x - X(q % N)), Math.abs(y - Y(Math.floor(q / N)))); if (d < bd) { bd = d; best = q; } } return best; }
 
   /* ---------- the info card ---------- */
   const chip = (c, t) => `<span class="chipx" style="--c:${c.join()}">${t}</span>`;
@@ -3041,7 +3249,7 @@ const World = (() => {
   }
   // a small map of the squares it attacks, with the unit in the middle
   function pattern(type) { const T = TYPES[type], on = new Set(), ds = T.diag ? DIAG : DIRS; if (T.near !== false) for (const [a, b] of ds) on.add(a + ',' + b); if (T.far) for (const [a, b] of DIRS) on.add(2 * a + ',' + 2 * b); let h = ''; for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) h += `<rect x="${(c + 2) * 12}" y="${(r + 2) * 12}" width="10.5" height="10.5" rx="2" class="${!r && !c ? 'me' : on.has(r + ',' + c) ? 'on' : ''}"/>`; return `<svg class="pat" viewBox="0 0 58.5 58.5" role="img" aria-label="Squares it ${T.atk ? 'attacks' : 'can shove'}">${h}</svg>`; }
-  let infoHtml = ''; function refreshInfo() { const s = info || preview, el = $('info'), h = s ? card(s) : ''; if (h === infoHtml) return; const open = el.querySelector('details')?.open; infoHtml = h; el.hidden = !h; el.classList.toggle('beside', !!(s && (s.type || s.side))); el.innerHTML = h ? (info ? '<button type="button" class="ic-x" aria-label="Close">&times;</button>' : '') + h : ''; if (open) { const d = el.querySelector('details'); if (d) d.open = true; } if (!h) info = null; }
+  let infoHtml = '', infoFor = ''; function refreshInfo() { const s = info || preview, el = $('info'), h = s ? card(s) : ''; if (h === infoHtml) return; const open = el.querySelector('details')?.open; infoHtml = h; el.hidden = !h; el.classList.toggle('beside', !!(s && (s.type || s.side))); if (!h || infoFor !== JSON.stringify(s)) el.classList.remove('more'); infoFor = JSON.stringify(s); el.innerHTML = h ? (info ? '<button type="button" class="ic-x" aria-label="Close">&times;</button>' : '') + h : ''; if (open) { const d = el.querySelector('details'); if (d) d.open = true; } if (!h) info = null; }
   const setInfo = s => { info = s; preview = null; refreshInfo(); wake(); };
 
   /* ---------- portraits: the same models, photographed ---------- */
@@ -3062,11 +3270,11 @@ const World = (() => {
     try { ok = GFX.init(canvas, GFX.atlas(g), innerWidth < 620); } catch (e) { console.error(e); ok = false; } if (!ok) { document.documentElement.classList.add('flat'); return; } document.documentElement.classList.add('deep');
     GFX.basis(); cam.k = .735; GFX.basis(); if (document.fonts && document.fonts.load) document.fonts.load('700 60px "Oxanium"').then(() => { GFX.setAtlas(GFX.atlas(g)); wake(); }).catch(() => {});
     new ResizeObserver(() => layout()).observe(wrap); addEventListener('resize', () => layout()); addEventListener('orientationchange', () => layout()); canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ok = false; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
-    const st = $('stage'); gestures(st); let hoverT = 0; document.querySelector('.logcard').open = false; document.querySelector('.logcard summary').insertAdjacentHTML('beforeend', '<span id="logLast"></span>'); st.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const k = pick(e); if (k !== hover) { hover = k; st.style.cursor = marks.get(k)?.on ? 'pointer' : subject(k) ? 'help' : 'default'; clearTimeout(hoverT); if (!info) hoverT = setTimeout(() => { preview = subject(k); refreshInfo(); }, 160); wake(); } }); st.addEventListener('pointerleave', () => { hover = null; clearTimeout(hoverT); preview = null; refreshInfo(); wake(); });
-    st.addEventListener('click', e => { const sq = e.target.closest('.sq'), k = sq ? +sq.dataset.r * N + +sq.dataset.c : pick(e); if (k == null) { setInfo(null); return; } const s = subject(k), act2 = marks.get(k)?.on; if (act2) { onSquare(Math.floor(k / N), k % N); setInfo(s && s.id && S.phase === 'select' ? s : null); } else setInfo(s && JSON.stringify(s) !== JSON.stringify(info) ? s : null); });
+    const st = $('stage'); gestures(st); let hoverT = 0; document.querySelector('.logcard').open = innerWidth > 860 && innerHeight > 800; document.querySelector('.logcard summary').insertAdjacentHTML('beforeend', '<span id="logLast"></span>'); st.addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; const k = pick(e); if (k !== hover) { hover = k; st.style.cursor = marks.get(k)?.on ? 'pointer' : subject(k) ? 'help' : 'default'; clearTimeout(hoverT); if (!info) hoverT = setTimeout(() => { preview = drawing || (canTrace() && marks.get(k)?.on) ? null : subject(k); refreshInfo(); }, 160); wake(); } }); st.addEventListener('pointerleave', () => { hover = null; clearTimeout(hoverT); preview = null; refreshInfo(); wake(); });
+    const sqKey = e => e.detail === 0 && e.target.closest('.sq'); st.addEventListener('click', e => { const sq = sqKey(e), k = sq ? +sq.dataset.r * N + +sq.dataset.c : reachFor(e, pick(e)); if (k == null) { setInfo(null); return; } const s = subject(k), act2 = marks.get(k)?.on; if (act2) { const r = Math.floor(k / N), c = k % N; if (canTrace() && !sqKey(e)) { routeTo(r, c, !touching()); render(); } else onSquare(r, c); setInfo(s && s.id && S.phase === 'select' ? s : null); } else setInfo(s && JSON.stringify(s) !== JSON.stringify(info) ? s : null); });
     // pointing at a unit in the panel shows its card too
     const over = e => { if (e.pointerType === 'touch') return; const d = e.target.closest('[data-add], .roster .unit'), s = !d ? null : d.dataset.add ? { type: d.dataset.add } : { id: d.dataset.id, side: true }; if (JSON.stringify(s) !== JSON.stringify(preview) && (d || preview?.type || preview?.side)) { preview = s; refreshInfo(); } }; document.querySelector('.panel').addEventListener('pointerover', over); document.querySelector('.panel').addEventListener('pointerleave', () => { if (preview?.type || preview?.side) { preview = null; refreshInfo(); } });
-    $('board').addEventListener('focusin', e => { const q = e.target.closest('.sq'); focusK = q && q.matches(':focus-visible') ? +q.dataset.r * N + +q.dataset.c : null; wake(); }); $('board').addEventListener('focusout', () => { focusK = null; wake(); }); $('info').addEventListener('click', e => { if (e.target.closest('.ic-x')) setInfo(null); });
+    $('board').addEventListener('focusin', e => { const q = e.target.closest('.sq'); focusK = q && q.matches(':focus-visible') ? +q.dataset.r * N + +q.dataset.c : null; wake(); }); $('board').addEventListener('focusout', () => { focusK = null; wake(); }); $('info').addEventListener('click', e => { if (e.target.closest('.ic-x')) setInfo(null); else if (innerWidth <= 860 && !e.target.closest('details')) $('info').classList.toggle('more'); });
     setInterval(() => { if (window.__clock == null && ok && performance.now() - lastDraw > 400) advance(); }, 250);   // keeps the game moving when the tab is hidden
   }
   // renderBoard hands over which squares are live and how
@@ -3123,7 +3331,8 @@ function renderBoard() {
       const o = routeOptions(), at = (S.path || []).findIndex(([pr, pc]) => pr === r && pc === c);
       if (at >= 0) { cls.push('path', human ? 'clickable' : ''); label += `, step ${at + 1} of your route`; }
       else if (k in o.next) { cls.push('reach', human ? 'clickable' : ''); label += (S.path.length + 1 === S.need ? ', end the move here' : `, step ${S.path.length + 1}`); }
-      else if (k in o.ends) { cls.push('pend', human ? 'clickable' : ''); label += ', finish here by the best route'; }
+      if (at < 0 && World.isOk() && k in o.ends && k in o.next) cls.push('pend');
+      else if (at < 0 && k in o.ends && !(k in o.next)) { cls.push('pend', human ? 'clickable' : ''); label += ', finish here by the best route'; }
       if (p && p.id === sel.id && S.path.length) cls.push(human ? 'clickable' : '');
     }
     if ((S.phase === 'build' || S.phase === 'shove') && S.reach && k in S.reach) {
@@ -3400,7 +3609,7 @@ function renderPanel() {
       const blocked = S.pieces.some(p => p.owner === S.turn && p.hp > 0 && !canMove(p));
       const more = P().moves > 1 && S.used.length ? ` You have ${S.actsLeft} more ${S.actsLeft === 1 ? 'move' : 'moves'} this turn, each with a unit that hasn&rsquo;t moved yet.` : '';
       prompt = (S.used.length ? 'Choose another unit to move.' : 'Click one of your units on the board to choose which one moves this turn.') + more +
-        (blocked ? ' Units with no open square beside them, stunned units, and units that already moved this turn can&rsquo;t be chosen.' : '');
+        (blocked ? World.isOk() ? ' The dimmed ones can&rsquo;t move now.' : ' Units with no open square beside them, stunned units, and units that already moved this turn can&rsquo;t be chosen.' : '');
       btns = `<button class="btn primary" type="button" disabled>Roll to move</button>`;
     }
   } else if (S.phase === 'move') {
@@ -3411,8 +3620,9 @@ function renderPanel() {
       prompt = `You rolled <b>${S.roll}</b>, but your ${nm} only has room to move ${sq(S.moveDist)}. It moves as far as it can: click a highlighted square.`;
     } else if (S.moveKind !== 'bounce' && S.path) {
       const T = TYPES[sel.type], left = S.need - S.path.length;
-      prompt = `You rolled <b>${S.roll}</b>${S.moveKind === 'short' ? `, but there is only room for ${sq(S.need)}` : ''}. Click a bright square to step there${T.diagMove ? ' diagonally' : ''}, or a faint one to go straight to it. ${sq(left)} left.${S.path.length ? ' Click a numbered square to back up.' : ''}`;
-      if (S.path.length) btns = `<button class="btn" type="button" id="clearRoute">Start the route again</button>`;
+      prompt = World.isOk() ? (left ? `<b>Drag</b> from your ${nm} to draw its route${T.diagMove ? ' (diagonals only)' : ''}, or click a lit square to go straight there. It moves exactly ${sq(S.need)}${S.moveKind === 'short' ? ', all it has room for' : ''}.${S.path.length ? ' Drag back over the line to undo.' : ''}` : 'Click <b>Move</b>, or click the end of the line again. Click another lit square to change it.')
+        : `You rolled <b>${S.roll}</b>${S.moveKind === 'short' ? `, but there is only room for ${sq(S.need)}` : ''}. Click a bright square to step there${T.diagMove ? ' diagonally' : ''}, or a faint one to go straight to it. ${sq(left)} left.${S.path.length ? ' Click a numbered square to back up.' : ''}`;
+      if (S.path.length) btns = (left ? '' : '<button class="btn primary" type="button" id="goBtn">Move</button>') + `<button class="btn" type="button" id="clearRoute">${World.isOk() ? 'Clear' : 'Start the route again'}</button>`;
     } else {
       const T = TYPES[sel.type];
       prompt = `You rolled <b>${S.roll}</b>. Your ${nm} must move exactly ${sq(S.roll)} (${T.diagMove ? 'diagonally' : 'no diagonals'}, no square twice). ${T.hop ? 'It can hop over units and pits. ' : ''}Click a highlighted square. ${T.diag ? 'Landing <b>diagonally</b> next to an enemy starts an attack.' : T.near === false ? 'Landing <b>exactly 2 squares</b> from an enemy in a straight line, with no unit or barrier between (pits are fine), starts an attack. It can&rsquo;t attack an enemy right beside it.' : T.far ? 'Landing next to an enemy, or 2 squares from one in a straight line with no unit between (it shoots over barriers and pits), starts an attack.' : 'Landing next to an enemy starts an attack.'}${T.splash ? ' Its blast also hits units beside the target, friends included.' : ''}${T.raid ? ' After attacking it may step 1 square away.' : ''} Ending on a power cell picks it up.`;
@@ -3442,6 +3652,7 @@ function renderPanel() {
       : `${cap(S.winner)} has removed all of ${cap(other(S.winner))}'s units.`;
     btns = `<button class="btn primary" type="button" id="againBtn">Play again</button>`;
   }
+  document.documentElement.dataset.phase = S.phase;
   $('prompt').innerHTML = tapWords(prompt);
   const docked = World.isOk() && S.phase !== 'draft';
   $('buttons').innerHTML = docked ? '' : btns; setDock(docked ? btns : null);
@@ -3459,6 +3670,7 @@ function renderPanel() {
   on('draftRnd', draftRandom);
   on('passBtn', passTurn);
   on('clearRoute', () => { if (!locked() && S.path) { S.path.length = 0; render(); } });
+  on('goBtn', () => { if (!locked() && S.path && S.path.length === S.need) { doPathMove(S.path.slice()); render(); } });
   on('stayBtn', () => { const p = byId(S.selected); if (p && !locked()) onSquare(p.r, p.c); });
   on('quitBtn', () => { if (locked()) return; quitAsk = true; render(); $('quitNo').focus({ preventScroll: true }); });
   on('quitNo', () => { quitAsk = false; render(); });
@@ -3466,7 +3678,20 @@ function renderPanel() {
   on('againBtn', () => openDialog(true));
 }
 
+/* ---------- the scoreboard: always on screen, over the board ---------- */
+// score, whose turn it is, moves left, units standing and who holds the Core, in one strip
+function renderHud() {
+  const el = $('hud'); if (!World.isOk()) return; const live = !['roll', 'draft'].includes(S.phase), t = S.phase === 'over' ? S.winner : S.turn, goal = winPoints(), all = P().moves, left = S.phase === 'over' ? 0 : S.phase === 'place' ? 0 : Math.max(0, S.actsLeft || 1);
+  document.documentElement.classList.toggle('playing', live); if (!live) { setHTML(el, ''); return; }
+  const on = side => S.pieces.some(q => q.owner === side && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c)), w = on('white'), b = on('black'), hold = w && b ? 'both' : w ? 'white' : b ? 'black' : '';
+  const name = side => S.mode === 'cpu' ? (isCpu(side) ? 'CPU' : 'You') : cap(side);
+  const box = side => { const us = S.pieces.filter(p => p.owner === side), up = us.filter(p => p.hp > 0).length, pts = S.points[side], me = side === t;
+    return `<div class="hs ${side}${me ? ' now' : ''}" aria-label="${name(side)}: ${pts} of ${goal} points, ${up} of ${us.length} units left${me ? (S.phase === 'over' ? ', winner' : ', to play') : ''}"><span class="hn">${name(side)}</span><span class="hu" aria-hidden="true">${us.map((p, i) => `<i class="${i < up ? 'on' : ''}"></i>`).join('')}</span><b class="hp-n">${segs(pts)}</b><span class="hbar" aria-hidden="true"><i style="width:${Math.min(100, pts / goal * 100).toFixed(1)}%"></i></span></div>`; };
+  setHTML(el, box('white') + `<div class="hc ${hold} ${t}" aria-label="First to ${goal} points. ${hold === 'both' ? 'Both sides are on the Core' : hold ? name(hold) + ' holds the Core' : 'The Core is empty'}. ${left} ${left === 1 ? 'move' : 'moves'} left this turn"><span class="hg"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z"/><path class="in" d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg><b>${goal}</b></span><span class="hm" aria-hidden="true">${all > 1 ? Array.from({ length: all }, (_, i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('') : ''}</span></div>` + box('black'));
+}
+
 function renderRosters() {
+  renderHud();
   for (const owner of ['white', 'black']) {
     const units = S.pieces.filter(p => p.owner === owner);
     const left = units.filter(p => p.hp > 0).length;
@@ -3480,14 +3705,15 @@ function renderRosters() {
       const active = (S.phase === 'place' && p.owner === S.turn && S.placeId === p.id) || S.selected === p.id;
       const where = out ? 'out' : !isPlaced(p) ? 'not placed'
         : coord(p.r, p.c) + (isStunned(p) ? ' &middot; stunned' : stunPending(p) ? ' &middot; stunned next turn' : S.phase === 'select' && p.owner === S.turn && !notUsed(p) ? ' &middot; moved' : S.phase === 'select' && !canMove(p) ? ' &middot; blocked' : firstGuardMove(p) ? ' &middot; 2 dice first move' : '');
-      html += `<button type="button" class="unit${can ? ' can' : ''}${active ? ' active' : ''}${out ? ' out' : ''}" aria-label="${labelOf(p)}, ${where.replace(/&middot;/g, ',')}, ${Math.max(p.hp, 0)} of ${hpMax(p)} health" data-id="${p.id}" ${can ? '' : 'tabindex="-1"'}>
-        ${pic(p.type, owner)}
+      html += `<button type="button" class="unit${can ? ' can' : ''}${active ? ' active' : ''}${out ? ' out' : ''}${!out && S.phase === 'select' && p.owner === S.turn && !can && !busy ? ' done' : ''}" aria-label="${labelOf(p)}, ${where.replace(/&middot;/g, ',')}, ${Math.max(p.hp, 0)} of ${hpMax(p)} health" data-id="${p.id}" ${can ? '' : 'tabindex="-1"'}>
+        ${pic(p.type, owner)}${World.isOk() && !out ? `<span class="tags" aria-hidden="true">${stunPending(p) ? '<i class="tz"><svg viewBox="0 0 24 24"><path d="M13.5 3 L6.5 13.5 H11.5 L10.5 21 L17.5 10.5 H12.5 Z"/></svg></i>' : ''}${HELD.filter(k => bufOf(p)[k]).map(k => `<i class="cell-${k}"><svg viewBox="0 0 24 24">${CELLS[k].icon}</svg></i>`).join('')}</span>` : ''}
         <span class="nm">${labelOf(p)}<span class="where">${where}</span></span>${World.isOk() ? `<span class="hpb" role="img" aria-label="${Math.max(p.hp, 0)} of ${hpMax(p)} health">${Array.from({ length: hpMax(p) }, (_, i) => `<i class="${i < p.hp ? 'on' : ''}"></i>`).join('')}</span>` : ''}
         <span class="st"><span>MOV <b${bufOf(p).mv ? ' class="up cell-mv"' : ''}>${moveDiceFor(p)}</b></span><span>ATK <b${bufOf(p).atk ? ' class="up cell-atk"' : ''}>${atkDiceFor(p)}</b></span><span>DEF <b${bufOf(p).def ? ' class="up cell-def"' : ''}>${defDiceFor(p)}</b></span><span class="hpv">HP <b>${Math.max(p.hp, 0)}</b>/${hpMax(p)}</span></span>
       </button>`;
     }
     $('roster-' + owner).innerHTML = html;
   }
+  document.querySelector('.rosters').classList.toggle('few', teamSize() <= 4);
 }
 document.querySelector('.rosters').addEventListener('click', e => {
   const u = e.target.closest('.unit');
