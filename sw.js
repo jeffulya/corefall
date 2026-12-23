@@ -1,6 +1,6 @@
 // Offline support for Corefall. scripts/build-app.py bumps VERSION on every build,
 // so phones fetch the new game the next time they open it online.
-const VERSION = '6585ba5f62';
+const VERSION = 'b4c68dcee7';
 const CACHE = 'corefall-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // The fonts come from Google. Save the stylesheet and the Latin files up front, so the first offline game already has them.
