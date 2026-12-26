@@ -239,6 +239,8 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   color: rgb(var(--cc)); background: radial-gradient(circle, rgba(var(--cc), .22), rgba(var(--cc), .04) 70%); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 14px rgba(var(--cc), .6);
   animation: cellpulse 2.2s ease-in-out infinite; }
 .sq .cell svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-skin="holo"] .sq.cellsq.cell-tele { background: radial-gradient(circle at 50% 50%, rgba(var(--cc), .85), rgba(var(--cc), .42) 75%); box-shadow: inset 0 0 0 2.5px rgb(var(--cc)), 0 0 16px rgba(var(--cc), .6); }
+.sq.cell-tele .cell { width: 26%; height: 26%; border-radius: 2px; rotate: 45deg; background: #fff; box-shadow: 0 0 10px #fff; animation: none; } .sq.cell-tele .cell svg { display: none; }
 @keyframes cellpulse { 50% { box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 24px rgba(var(--cc), .85); } }
 .token.stunned > svg { opacity: .55; }
 .token.stunned { box-shadow: 0 0 0 2px rgba(255, 214, 64, .85), 0 0 14px rgba(255, 214, 64, .55) !important; }
@@ -251,12 +253,12 @@ h1 small { display: block; font-family: var(--f-body); font-weight: 500; font-si
   filter: drop-shadow(0 0 6px rgb(255, 214, 64)); animation: zap .55s steps(5) forwards; }
 @keyframes zap { 0% { transform: scale(.4) rotate(0); opacity: 1; } 60% { opacity: 1; } 100% { transform: scale(1.15) rotate(70deg); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .token .stunb { animation: none; } }
-.sq.lay::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 2px dashed rgb(255, 140, 40); box-shadow: 0 0 10px rgba(255, 140, 40, .6); pointer-events: none; }
+.sq.lay::after { content: ""; position: absolute; inset: 14%; border-radius: 50%; border: 2px dashed var(--accent); box-shadow: 0 0 10px var(--accent); pointer-events: none; }
 .sq .trap { position: absolute; inset: 22%; display: grid; place-items: center; border-radius: 50%; pointer-events: none;
   border: 2px dashed rgba(var(--trap), .9); background: radial-gradient(circle, rgba(var(--trap), .28), rgba(var(--trap), .06) 70%); }
 .sq .trap svg { width: 62%; height: 62%; fill: none; stroke: rgb(var(--trap)); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 3px rgb(var(--trap))); }
 .sq.trap-stun { --trap: 255, 214, 64; } .sq.trap-stun .trap svg { fill: rgb(var(--trap)); stroke: none; }
-.sq.trap-dmg { --trap: 255, 84, 84; } .sq.trap-trapper { --trap: 255, 140, 40; }
+.sq.trap-dmg { --trap: 255, 84, 84; } .sq.trap-trapper.by-white { --trap: var(--w-rgb); } .sq.trap-trapper.by-black { --trap: var(--b-rgb); }
 .sq.trapsq { box-shadow: inset 0 0 0 2px rgba(var(--trap), .55); }
 .token .buffs { position: absolute; top: -9%; right: -9%; display: flex; gap: 2px; }
 .token .buffs i { width: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); height: max(calc(14px * var(--bs, 1)), calc(3.2cqw * var(--bs, 1))); border-radius: 50%; background: #05050D; color: rgb(var(--cc)); box-shadow: 0 0 0 1.5px rgb(var(--cc)), 0 0 8px rgba(var(--cc), .7); display: grid; place-items: center; }
@@ -836,7 +838,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>Pits:</b> pits are dark holes, also split evenly between the halves. Units can&rsquo;t move through or onto them (the Hopper can jump over them), but shots pass over them. A unit knocked back into a pit takes <b>2 extra damage</b> on top of the hit (3 in all, or 4 from a Sniper) and climbs back out where it stood.</li>
           <li><b>Dice:</b> movement uses four-sided dice (1–4). Attack and defense use six-sided dice (1–6).</li>
           <li><b>Turn:</b> pick one unit and roll its movement dice. It must move exactly that many squares up, down, left or right (the Shade moves diagonally instead). It can turn corners but can't pass through other units or step on the same square twice.</li>
-          <li><b>Pick your route:</b> after rolling, drag from your unit to draw its path, and drag back to undo (or click a lit square to go straight there by the best route). On a touch screen, a tap draws the route and <b>Move</b> confirms it. <b>Power cells you pass over are picked up</b> along the way (except the gold teleport cell, which you must land on). <b>A trap on your route stops you</b> on that square and goes off; then the unit can still attack from there. Your own side&rsquo;s Trapper traps don&rsquo;t stop you.</li>
+          <li><b>Pick your route:</b> after rolling, drag from your unit to draw its path, and drag back to undo (or click a lit square to go straight there by the best route). On a touch screen, a tap draws the route and <b>Move</b> confirms it. <b>Power cells you pass over are picked up</b> along the way (but a glowing gold <b>teleport tile</b> works only if you land on it). <b>A trap on your route stops you</b> on that square and goes off; then the unit can still attack from there. Your own side&rsquo;s Trapper traps don&rsquo;t stop you.</li>
           <li><b>More moves on bigger maps:</b> on Medium and Large you move 2 units each turn, and on Extra large 3. Each move must use a different unit. The Core is scored once, at the end of your whole turn.</li>
           <li><b>Moving is mandatory.</b> If any of your units can move, you must move one.</li>
           <li><b>Pinned:</b> if none of your units can move at the start of your turn, a unit with an enemy in attack range (beside it, or 2 squares away for the Sniper and Archer) may attack from where it stands. If none has one, the turn passes.</li>
@@ -847,9 +849,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
           <li><b>The Core:</b> the raised center squares (see the table). It is dark while empty, lights up in a side&rsquo;s color when only that side has units on it, and turns white when both sides do. On Medium, <b>barriers always stand on both sides</b> of the Core, so it is entered from the top or bottom. On Extra large, <b>two Core squares</b> are barriers or pits, always opposite each other so both players face the same Core. On Large, one Core square is a barrier or a pit; its 3&times;3 Core sits one row closer to the second player, and the blocked square is always in that closest row, which evens it out. End your turn with a unit on the Core and no enemy on it: <b>+1 point</b>. Destroying an enemy unit scores 2 points.</li>
           <li><b>Units:</b> Striker (Move 1, Attack 2, Defense 1), Scout (Move 2, Attack 1, Defense 1), Guard (Move 1, Attack 1, Defense 2), Lancer (Move 1, Attack 2, Defense 1, attacks diagonally only), Shade (Move 1, Attack 2, Defense 1, moves only diagonally but attacks straight like most units), Tank (Move 1, Attack 1, Defense 1, 5 hit points). The other units are described below. All units have 3 hit points except the Tank (5), the Grappler (4), the Bouncer (4), the Mason (4), the Sniper (2) and the Trapper (2).</li>
           <li><b>Sniper</b> (Move 1, Attack 2, Defense 1, <b>2 hit points</b>): attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A Sniper hit does <b>2 damage</b> (plus knockback as usual).</li>
-          <li><b>Archer</b> (Move 1, Attack 1, Defense 1): attacks an enemy beside it, or 2 squares away in a straight line. It <b>shoots over barriers</b> and pits, but not over a unit.</li>
+          <li><b>Archer</b> (Move 1, Attack 1, Defense 1): attacks an enemy beside it, or 2 squares away in a straight line. It <b>shoots over barriers, pits and other units</b>, friend or enemy.</li>
           <li><b>Grappler</b> (Move 1, Attack 2, Defense 1, <b>4 hit points</b>): when it hits, it <b>flips the enemy over first</b>: the enemy lands on the Grappler&rsquo;s square and the Grappler takes the enemy&rsquo;s square (setting off any traps there). <b>Then</b> the damage lands. It takes the square even when the hit destroys the enemy, so it&rsquo;s good for throwing a unit off the Core. No knockback.</li>
-          <li><b>Trapper</b> (Move 1, Attack 1, Defense 1, <b>2 hit points</b>): after it moves, it may place a <b>trap</b> on any empty square next to where it landed (diagonals count). <b>Then</b> it attacks if an enemy is beside it. Its traps are visible (orange) and hit only enemies: an enemy that ends on one, by moving or being knocked back, takes 1 damage and the trap is used up. Your own units can stand on them safely. Each Trapper keeps <b>at most 2 traps</b> on the board; placing a third removes its oldest.</li>
+          <li><b>Trapper</b> (Move 1, Attack 1, Defense 1, <b>2 hit points</b>): after it moves, it may place a <b>trap</b> on any empty square next to where it landed (diagonals count). <b>Then</b> it attacks if an enemy is beside it. Its traps glow in its team&rsquo;s color, so you can tell whose they are, and hit only enemies: an enemy that ends on one, by moving or being knocked back, takes 1 damage and the trap is used up. Your own units can stand on them safely. Each Trapper keeps <b>at most 2 traps</b> on the board; placing a third removes its oldest.</li>
           <li><b>Engineer</b> (Move 1, Attack 1, Defense 1): every unit it attacks is <b>stunned</b>, whether the attack hits or is blocked (a hit also does damage and knockback as usual). A stunned unit can&rsquo;t move or attack on its side&rsquo;s next turn; it is marked with a yellow lightning badge. A stunned unit standing on the Core still counts there.</li>
           <li><b>Bombard</b> (Move 1, Attack 2, Defense 1): its blast also hits the squares straight beside the target (not the Bombard&rsquo;s own square), <b>friends included</b>. Everyone in the blast rolls their own defense against the same attack total. A blast hit does 1 damage with no knockback. If the blast destroys one of your own units, the other side scores the 2 points.</li>
           <li><b>Hopper</b> (Move 1, Attack 2, Defense 1): can move over other units and pits, counting them as squares, but must end on an empty square. It can&rsquo;t cross barriers. If no empty square fits its roll (say it rolls 1 while boxed in by units), it stays put and the move is used up.</li>
@@ -862,9 +864,9 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
             <b class="cc cell-def">blue, +1 defense die</b> the next time it is attacked. It works just like the red one: the extra die is <b>added to the total</b>;
             <b class="cc cell-mv">green, +1 movement die</b> on its next move;
             <b class="cc cell-phase">violet, phase</b>: its next move can pass through barriers and pits (it can&rsquo;t end on one);
-            <b class="cc cell-tele">gold, teleport</b>: right away, move the unit to any empty square that isn&rsquo;t on the Core, then it can attack from there;
             <b class="cc cell-heal">pink, repair</b>: right away, the unit gets back 1 hit point.
             A unit can hold one of each lasting kind (red, blue, green, violet).</li>
+          <li><b class="cc cell-tele">Teleport tiles:</b> a whole square glowing gold. <b>End your move on it</b> to use it: move the unit right away to any empty square that isn&rsquo;t on the Core, then it can attack from there. Passing over it does nothing. They take the place of some of the power cells, and a new tile or cell appears when one is used.</li>
           <li><b>Guard&rsquo;s first move:</b> the first time one of your Guards moves, it rolls 2 movement dice instead of 1. If you have 2 Guards, only the first one to move gets this.</li>
           <li><b>Win:</b> be the first to the points target, or remove all enemy units. You can also <b>surrender</b> on your turn, which gives the other side the win.</li>
         </ul>
@@ -897,7 +899,7 @@ const TYPES = {
   shade:   { name: 'Shade',   move: 1, atk: 2, def: 1, diagMove: true, icon: '<path d="M12 3 L21 12 L12 21 L3 12 Z"/>' },
   tank:    { name: 'Tank',    move: 1, atk: 1, def: 1, hp: 5, icon: '<rect x="4" y="7" width="16" height="10" rx="2"/>' },
   sniper:  { name: 'Sniper',  move: 1, atk: 2, def: 1, hp: 2, dmg: 2, near: false, far: true, farBlock: 'wu', icon: '<circle cx="12" cy="12" r="7"/>' },
-  archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, far: true, farBlock: 'u', icon: '<path d="M6 4 C14 8 14 16 6 20 M6 4 V20 M4 12 H20"/>' },
+  archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, far: true, farBlock: '', icon: '<path d="M6 4 C14 8 14 16 6 20 M6 4 V20 M4 12 H20"/>' },
   trapper: { name: 'Trapper', move: 1, atk: 1, def: 1, hp: 2, layTrap: true },
   engineer:{ name: 'Engineer', move: 1, atk: 1, def: 1, stun: true, icon: '<path d="M13 3 L6 13 H11 L10 21 L18 10 H13 Z"/>' },
   grappler:{ name: 'Grappler', move: 1, atk: 2, def: 1, hp: 4, swap: true, icon: '<path d="M5 9 H17 L14 6 M19 15 H7 L10 18"/>' },
@@ -922,7 +924,7 @@ const P = () => PRESETS[S && S.size] || PRESETS.small;
 let N = 8;   // board width and height for the current game
 const teamSize = () => P().team, winPoints = () => P().win;
 const onBoard = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
-const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over barriers', grappler: 'Flips enemies behind it', engineer: 'Stuns what it attacks', trapper: 'Sets traps, then attacks',
+const BLURB = { striker: 'Hits hard', scout: 'Moves 2 dice', guard: 'Tough to hit', lancer: 'Attacks diagonally', shade: 'Moves diagonally', tank: '5 hit points', sniper: '2 away only, 2 damage', archer: 'Shoots over walls and units', grappler: 'Flips enemies behind it', engineer: 'Stuns what it attacks', trapper: 'Sets traps, then attacks',
   bombard: 'Blast hits around target', hopper: 'Jumps units and pits', raider: 'Hits, then steps away',
   bouncer: 'Shoves, never attacks', mason: 'Builds a short-lived wall', jammer: 'Weakens enemies beside it' };
 // Strong, varied teams from the playtests; the computer picks one of these at random.
@@ -1354,6 +1356,7 @@ function traceTo(r, c) {
 // Walk the chosen route: collect power cells on the way; a trap on the way stops the unit there.
 function doPathMove(path) {
   const p = byId(S.selected), from = coord(p.r, p.c);
+  const hadPhase = bufOf(p).phase > 0, hops = !!TYPES[p.type].hop;
   bufOf(p).phase = 0;   // the phase cell is used up by this move (not earlier: picking the route still needs it)
   let stop = path.length - 1;
   for (let i = 0; i < path.length - 1; i++) {
@@ -1361,16 +1364,17 @@ function doPathMove(path) {
     if (!pieceAt(r, c) && (trapAt(r, c) || (v && v.owner !== p.owner))) { stop = i; break; }
   }
   const route = path.slice(0, stop + 1), [er, ec] = route[route.length - 1];
+  const phasing = hadPhase ? route.findIndex(([r, c]) => isWall(r, c) || (isPit(r, c) && !hops)) : -1;   // the first barrier or pit it goes through
   S.moved = route.length; S.path = null; S.reach = null; S.need = null; p.hasMoved = true;
   const charge = S.moved >= CHARGE_MIN ? ' Charging: +1 attack die.' : '';
   log(`${unitName(p)} rolled ${S.roll}${S.moveKind === 'short' ? ` but only had room for ${S.moveDist}` : ''}, moved ${from} → ${route.map(([r, c]) => coord(r, c)).join(' → ')}.` +
-    (stop < path.length - 1 ? ` A trap on ${coord(er, ec)} stops it there.` : '') + charge, p.owner);
+    (stop < path.length - 1 ? ` A trap on ${coord(er, ec)} stops it there.` : '') + (phasing >= 0 ? ' Its violet phase cell let it pass through barriers and pits this once.' : '') + charge, p.owner);
   for (const [r, c] of route.slice(0, -1)) {
     if (pieceAt(r, c)) continue;
     const x = cellAt(r, c);
     if (x && x.type !== 'tele') { p.r = r; p.c = c; pickUpCell(p); }
   }
-  p.r = er; p.c = ec; World.route(p.id, route);
+  p.r = er; p.c = ec; World.route(p.id, route, phasing);
   if (landTrap(p)) return;
   if (pickUpCell(p) === 'tele') { startTeleport(p, 'attack'); return; }
   afterLanding(p);
@@ -1378,7 +1382,7 @@ function doPathMove(path) {
 
 // Enemies this unit can attack from where it stands: beside it (diagonally for the Lancer; not at all for the Sniper),
 // and for ranged units also 2 squares away in a straight line. farBlock says what in the square between stops the shot:
-// 'w' a barrier, 'u' a unit. Pits never block shots. Sniper: 'wu'; Archer: 'u' (it shoots over barriers).
+// 'w' a barrier, 'u' a unit. Pits never block shots. Sniper: 'wu'; Archer: '' (it shoots over barriers and units).
 function adjacentEnemies(p) {
   const T = TYPES[p.type];
   if (!T.atk) return [];   // the Bouncer never attacks
@@ -1414,7 +1418,7 @@ function pickUpCell(p) {
     log(`${unitName(p)} picked up a repair cell${full ? ' but was already at full strength' : `: +1 hit point (${p.hp}/${hpMax(p)})`}.`, p.owner);
     return null;
   }
-  if (x.type === 'tele') { log(`${unitName(p)} picked up a teleport cell.`, p.owner); return 'tele'; }
+  if (x.type === 'tele') { log(`${unitName(p)} landed on a teleport tile.`, p.owner); return 'tele'; }
   const b = bufOf(p), had = b[x.type] > 0;
   b[x.type] = 1;   // one of each kind at most
   log(`${unitName(p)} picked up a power cell: ${CELLS[x.type].name}${had ? ' (it already had one, so nothing changes)' : ''}.`, p.owner);
@@ -2706,9 +2710,9 @@ const INFO = (() => {
     sniper:  { name: 'Sniper',  move: 1, atk: 2, def: 1, hp: 2, group: 'Ranged attacker', role: 'Picks off enemies from exactly 2 squares away.',
       special: 'Only 2 hit points, but its hits do 2 damage.',
       attacks: 'Attacks <b>only</b> an enemy exactly 2 squares away in a straight line, never one right beside it. The square between must hold no unit or barrier; it shoots over pits. A hit does 2 damage plus the usual knockback. Moving 3 or more squares first adds 1 attack die.' },
-    archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, hp: 3, group: 'Ranged attacker', role: 'Shoots over barriers, near or 2 squares away.',
-      special: 'The only unit whose shots pass over barriers.',
-      attacks: 'Attacks an enemy beside it, or 2 squares away in a straight line. It shoots over barriers and pits, but not over a unit. A hit does 1 damage and knocks the enemy back 1 square. Moving 3 or more squares first adds 1 attack die.' },
+    archer:  { name: 'Archer',  move: 1, atk: 1, def: 1, hp: 3, group: 'Ranged attacker', role: 'Shoots over barriers and units, near or 2 squares away.',
+      special: 'The only unit whose shots pass over barriers and other units.',
+      attacks: 'Attacks an enemy beside it, or 2 squares away in a straight line. It shoots over barriers, pits and other units, friend or enemy. A hit does 1 damage and knocks the enemy back 1 square. Moving 3 or more squares first adds 1 attack die.' },
     bombard: { name: 'Bombard', move: 1, atk: 2, def: 1, hp: 3, group: 'Ranged attacker', role: 'Its blast hits the target and the squares around it.',
       special: 'Rolls 2 attack dice, and the blast also hits the squares straight beside the target, friends included.',
       attacks: 'Attacks an enemy straight beside it. Its blast also hits the squares straight beside the target (not the Bombard\u2019s own square), friends included. Everyone in the blast rolls their own defense against the same attack total. A blast hit does 1 damage with no knockback. If the blast destroys one of your own units, the other side scores 2 points.' },
@@ -2749,8 +2753,8 @@ const INFO = (() => {
       text: 'Gives <b>+1 movement die</b> on the unit\u2019s next move. Held until used.' },
     phase: { name: 'Phase cell', tag: 'Power cell \u00b7 violet',
       text: 'The unit\u2019s next move can <b>pass through barriers and pits</b> (it can\u2019t end on one). Held until used.' },
-    tele:  { name: 'Teleport cell', tag: 'Power cell \u00b7 gold',
-      text: 'Used right away: move the unit to <b>any empty square</b> not on the Core, then it can attack from there. Passing over it doesn\u2019t pick it up; you must end on it.' },
+    tele:  { name: 'Teleport tile', tag: 'Land on it to use it',
+      text: 'Used right away: move the unit to <b>any empty square</b> not on the Core, then it can attack from there. It works only if the unit <b>ends its move here</b>; passing over does nothing.' },
     heal:  { name: 'Repair cell', tag: 'Power cell \u00b7 pink',
       text: 'Used right away: the unit gets back <b>1 hit point</b>.' },
   };
@@ -2760,7 +2764,7 @@ const INFO = (() => {
     dmg:  { name: 'Damage trap', tag: 'Trap \u00b7 both sides can see it',
       text: 'A unit that ends here, or whose route crosses it, is stopped and <b>takes 1 damage</b> (if that destroys it, the other side scores). It stays on the board and goes off again.' },
     set:  { name: 'Trapper\u2019s trap', tag: 'Set by a Trapper \u00b7 visible',
-      text: 'Hits <b>only enemies</b> of the Trapper that set it. An enemy that ends here, or whose route crosses it, is stopped, takes <b>1 damage</b>, and the trap is used up. Each Trapper keeps at most 2; a third removes its oldest.' },
+      text: 'Lit in the color of the team that set it, and hits <b>only its enemies</b>. An enemy that ends here, or whose route crosses it, is stopped, takes <b>1 damage</b>, and the trap is used up. Each Trapper keeps at most 2; a third removes its oldest.' },
   };
   const GROUND = {
     built:  { name: 'Mason\u2019s wall', tag: 'Built by a Mason \u00b7 temporary', text: 'Works like a barrier until the start of the Mason\u2019s next turn, then crumbles.' },
@@ -2782,7 +2786,7 @@ const World = (() => {
   let BIG = 1.28; const still = reduceMotion, CORE_Z = .09, GOLD = [255, 176, 84], MOON = hex('#E9E3FF');
   const now = () => window.__clock ?? performance.now() / 1000;
   const CELLC = { atk: [255, 84, 104], def: [77, 163, 255], mv: [61, 255, 160], phase: [186, 120, 255], tele: [255, 204, 64], heal: [255, 112, 196] };
-  const TRAPC = { stun: [255, 214, 64], dmg: [255, 74, 84], trapper: [255, 140, 40] };
+  const TRAPC = { stun: [255, 214, 64], dmg: [255, 74, 84] };
   let ok = false, canvas, wrap, pops, stat = new Mesh(60000), dyn = new Mesh(60000), fx = new Fx(), over = new Fx();
   const units = new Map(), cells = new Map(), temps = new Map(), vtraps = new Map(); let marks = new Map(), hover = null, focusK = null, info = null, preview = null;
   let effects = [], line = [], waiting = [], routes = new Map(), hints = new Map(), locks = 0, staticKey = '', shakeT = -9, shakeA = 0, pulse = -9, pulseCol = null, rect = { x: 0, y: 0, w: 1, h: 1 }, vw = 1, vh = 1, dpr = 1, inFlight = false, coreMix = { c: MOON, on: 0, w: false, k: false }, camFit = null, small = false, wasBusy = false, born = -9, lastDraw = 0;
@@ -2999,7 +3003,7 @@ const World = (() => {
       live.add(p.id); if (u.walk || u.tele) { if (dead) u.deadNext = true; continue; }
       if (h && anim) { hints.delete(p.id); const last = h.path[h.path.length - 1];
         if (h.kind === 'tele') { u.tele = { t0: t, from: [u.x, u.y, topZ(u.r, u.c)] }; teleFx(u.x, u.y, topZ(u.r, u.c), 0); u.r = last[0]; u.c = last[1]; u.x = X(u.c); u.y = Y(u.r); teleFx(u.x, u.y, topZ(u.r, u.c), .38); if (dead) at(1, () => kill(u)); }
-        else { const rc = [[u.r, u.c], ...h.path]; startWalk(u, rc); if (dead) u.deadNext = true; } continue; }
+        else { const rc = [[u.r, u.c], ...h.path]; startWalk(u, rc); if (h.ph >= 0) { u.walk.phase = true; } if (dead) u.deadNext = true; } continue; }
       hints.delete(p.id);
       if (dead) { if (anim) kill(u); else units.delete(p.id); continue; }
       if (u.r !== p.r || u.c !== p.c) { if (anim) startWalk(u, [[u.r, u.c], [p.r, p.c]]); else { u.r = p.r; u.c = p.c; u.x = X(p.c); u.y = Y(p.r); } }
@@ -3018,7 +3022,7 @@ const World = (() => {
     routes.clear(); if (info) refreshInfo(); if (!hold) { const l = $('log').querySelector('li'), e = $('logLast'); if (e) e.textContent = l && S.log.length ? l.textContent : ''; } wake();
   }
   let lastN = 0;
-  const route = (id, path) => hints.set(id, { kind: 'walk', path: path.slice() }), tele = (id, r, c) => hints.set(id, { kind: 'tele', path: [[r, c]] });
+  const route = (id, path, ph = -1) => hints.set(id, { kind: 'walk', path: path.slice(), ph }), tele = (id, r, c) => hints.set(id, { kind: 'tele', path: [[r, c]] });
 
   /* ---------- the route: a line of light in the floor that grows, bends and pulls back as you draw it ---------- */
   const rt = { rc: [], pts: [], len: 0, solid: 0, id: null, end: null }; let rtBusy = false, drawing = null, markKey = '', markT = -9;
@@ -3123,6 +3127,7 @@ const World = (() => {
     lights.push({ p: [p.x, p.y, p.z + .22, 1.05 + .30 * u.go], c: mul(C.t, (.62 + .42 * u.go) * p.sc) }); blobs.push([p.x, p.y, .33 * k, .68 * clamp(1 - (p.z - topZ(u.r, u.c)) * 1.6)]);
     drawTrail(u, t, C, k);
     if (u.walk && !u.dying) { const W = u.walk; ribbon(W.path, W.rc, Math.min(W.rc.length - 1, gone(W, t - W.t0) + .42), W.rc.length - 1, W.turn, C.t, .8, .040, t); }
+    if (u.walk && u.walk.phase) { const c = rgb(CELLC.phase); fx.spr([p.x, p.y, p.z + .40], 1.5, 1.7, c, .95, 0, 0, 0, 1); for (let i = 0; i < 3; i++) fx.floor(p.x, p.y, p.z + .10 + i * .30, .50 - i * .06, mix(c, WHITE, .25), .95, 1, .92, .05, 1); }   // phasing: wrapped in violet light
     if (u.dying) return;
     // hit points, held cells, stun and jam marks
     const sc = Math.max(1, Math.min(1.5, 44 / cam.TW)); if (!u.tele && !(u.slide && p.tumble)) {   // health: lights along the front of the base, one for each hit point left
@@ -3135,8 +3140,20 @@ const World = (() => {
   }
   const S2 = Math.SQRT1_2;
   function tumbled(p, k, c, s) { const a = p.tumble, h = .4; return { x: p.x, y: p.y, z: p.z + h - Math.cos(a) * h, c, s, k, sz: Math.cos(a), lx: Math.sin(a) * .8, ly: 0, sx: .75 + .25 * Math.abs(Math.cos(a)) }; }
+  // Teleport is a place to land on, not a thing to pick up: the whole tile is lit, light stands along its edges and
+  // squares of light sink to the middle. No floating orb (power cells) and no dark plate (traps).
+  function drawTelePad(k, o, t) {
+    const a = clamp((t - o.born) / .5); if (a <= 0) return; const x = X(o.c), y = Y(o.r), z = topZ(o.r, o.c), c = rgb(CELLC.tele), pale = mix(c, WHITE, .45);
+    let al = smooth(a), up = 1; if (o.gone && t > o.gone) { const f = (t - o.gone) / .5; if (f >= 1) { cells.delete(k); return; } al = 1 - f * f; up = 1 + 2.2 * smooth(f); }   // used: the light shoots up and the tile goes dark
+    const b = still ? .9 : .86 + .14 * Math.sin(t * 2.1 + o.c + o.r), H = .30 * up * (still ? 1 : .9 + .1 * Math.sin(t * 2.1 + o.c + o.r)), R = .465;
+    fx.floor(x, y, z + .010, R, c, al * b, 2, .78, .05, .55); fx.floor(x, y, z + .012, .82, c, al * b * .55, 0, 0, 0, 1);
+    for (let i = 0; i < 2; i++) { const f = still ? .35 + i * .3 : (t * .42 + i * .5) % 1, q = R * (.96 - .62 * f); fx.floor(x, y, z + .013, q, pale, al * .85 * Math.sin(Math.PI * clamp(f * .9 + .1)), 2, 0, .035 * R / q, .8); }
+    fx.floor(x, y, z + .016, .115, WHITE, al * b, 2, .75, .10, .6, Math.PI / 4);
+    const P4 = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([p, q]) => [x + p * R, y + q * R]); for (let i = 0; i < 4; i++) { const p = P4[i], q = P4[(i + 1) % 4]; fx.quad([[p[0], p[1], z + .01], [q[0], q[1], z + .01], [q[0], q[1], z + H], [p[0], p[1], z + H]], [[0, 0], [1, 0], [1, 1], [0, 1]], c, al * b * .75, 10, 0, 0, 1); }
+    lights.push({ p: [x, y, z + .35, 1.35], c: mul(c, .34 * al * b) });
+  }
   function drawCells(t) {
-    for (const [k, o] of cells) { const a = clamp((t - o.born) / .5), x = X(o.c), y = Y(o.r), c = rgb(CELLC[o.type]), z = topZ(o.r, o.c); if (a <= 0) continue; let px = x, py = y, pz = z + .36 + (still ? 0 : .035 * Math.sin(t * 1.7 + o.c * 1.3 + o.r)), s = smooth(a), al = 1;
+    for (const [k, o] of cells) { if (o.type === 'tele') { drawTelePad(k, o, t); continue; } const a = clamp((t - o.born) / .5), x = X(o.c), y = Y(o.r), c = rgb(CELLC[o.type]), z = topZ(o.r, o.c); if (a <= 0) continue; let px = x, py = y, pz = z + .36 + (still ? 0 : .035 * Math.sin(t * 1.7 + o.c * 1.3 + o.r)), s = smooth(a), al = 1;
       if (o.gone && t > o.gone) { const f = (t - o.gone) / .34; if (f >= 1) { cells.delete(k); continue; } if (o.by) { const q = o.by.pos || [x, y, z], e = smooth(f); px += (q[0] - px) * e; py += (q[1] - py) * e; pz += (q[2] + .5 - pz) * e + Math.sin(Math.PI * f) * .3; s *= 1 - .7 * f; } else { s *= 1 - f; } al = 1 - f; }
       const R = .20 * s; dyn.revolve(px, py, [[.001, -1], [.42, -.9], [.78, -.62], [.97, -.22], [.97, .22], [.78, .62], [.42, .9], [.001, 1]].map(([q, w]) => [q * R, pz + w * R]), 16, mix(hex('#D9CBEE'), c, .10), { g: .12 }); fx.gspr([px, py, pz], .20 * s, 'c-' + o.type, mix(mul(c, .42), [.03, .015, .12], .30), 1 * al, 0, .20);
       if (!o.gone) { fx.floor(x, y, z + .012, .31 * s, c, .62, 1, .92, .045, 1); lights.push({ p: [x, y, z + .4, 1.0], c: mul(c, .22 * s) }); blobs.push([x, y, .2, .4]); } }
@@ -3145,7 +3162,7 @@ const World = (() => {
     const plate = (r, c, col, key, s, own) => { const x = X(c), y = Y(r), z = topZ(r, c), C = rgb(col), b = still ? .8 : .76 + .06 * Math.sin(t * 1.3 + c * 2 + r); const o = ngon(8, .40 * s, z + .010, Math.PI / 8, x, y), i = ngon(8, .365 * s, z + .010, Math.PI / 8, x, y); dyn.face(o, mix(mul(C, .05), [.022, .012, .075], .6), { n: [0, 0, 1], ao: .8 }); for (let j = 0; j < 8; j++) { const n = (j + 1) % 8; dyn.face([[o[j][0], o[j][1], z + .013], [o[n][0], o[n][1], z + .013], [i[n][0], i[n][1], z + .013], [i[j][0], i[j][1], z + .013]], mul(C, .55), { n: [0, 0, 1], g: .30 * b }); }
       const g = .26 * s, q = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, d]) => [x + a * g, y + d * g, z + .018]); if (key) fx.glyph(q, key, mix(C, WHITE, .1), .85 * b, .15); lights.push({ p: [x, y, z + .15, .8], c: mul(C, .10 * b) }); return [x, y, z, C]; };
     for (const q of S.traps || []) { if (q.kind === 'stun') plate(q.r, q.c, TRAPC.stun, 'stun', 1); else { const [x, y, z, C] = plate(q.r, q.c, TRAPC.dmg, null, 1); for (let i = 0; i < 5; i++) { const a = i * 1.5708 + .785, r = i === 4 ? 0 : .17, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r, b = ngon(4, .062, z + .012, a, px, py), tip = [px, py, z + (i === 4 ? .20 : .15)]; for (let k = 0; k < 4; k++) dyn.face([b[k], b[(k + 1) % 4], tip], [C, C, mix(C, WHITE, .35)], { from: [px, py, z], g: .10 }); } } }
-    for (const [k, v] of vtraps) { let s = smooth((t - v.t0) / .25); if (v.end && t > v.end) { s = 1 - (t - v.end) / .25; if (s <= 0) { vtraps.delete(k); continue; } } if (s <= .01) continue; const [x, y, z, C] = plate(v.r, v.c, TRAPC.trapper, null, s), T = rgb(teamC(v.owner)); fx.floor(x, y, z + .02, .45 * s, T, 1, 1, .95, .035, 1); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, px = x + Math.cos(a) * .15 * s, py = y + Math.sin(a) * .15 * s, b = ngon(4, .075 * s, z + .012, a, px, py), tip = [x + Math.cos(a) * .10 * s, y + Math.sin(a) * .10 * s, z + .20 * s]; for (let q = 0; q < 4; q++) dyn.face([b[q], b[(q + 1) % 4], tip], [C, C, mix(C, WHITE, .5)], { from: [px, py, z], g: .30 }); } }
+    for (const [k, v] of vtraps) { let s = smooth((t - v.t0) / .25); if (v.end && t > v.end) { s = 1 - (t - v.end) / .25; if (s <= 0) { vtraps.delete(k); continue; } } if (s <= .01) continue; const [x, y, z, C] = plate(v.r, v.c, teamC(v.owner), null, s); fx.floor(x, y, z + .016, .40 * s, C, .34, 9, 0, 0, .3); fx.floor(x, y, z + .02, .45 * s, C, 1, 1, .95, .035, 1); for (let i = 0; i < 3; i++) { const a = i * 2.094 + .5, px = x + Math.cos(a) * .15 * s, py = y + Math.sin(a) * .15 * s, b = ngon(4, .075 * s, z + .012, a, px, py), tip = [x + Math.cos(a) * .10 * s, y + Math.sin(a) * .10 * s, z + .20 * s]; for (let q = 0; q < 4; q++) dyn.face([b[q], b[(q + 1) % 4], tip], [C, C, mix(C, WHITE, .5)], { from: [px, py, z], g: .30 }); } }
   }
   function drawTemps(t) {
     for (const [k, w] of temps) { const x = X(w.c), y = Y(w.r), z = topZ(w.r, w.c), C = UNITS.palette(teamC(w.owner)); let g = (t - w.t0) / .7; if (w.end) { const f = (t - w.end) / .6; if (f >= 1) { temps.delete(k); continue; } g = 1; fallBricks(x, y, z, C, f); continue; }
@@ -3155,7 +3172,7 @@ const World = (() => {
   function fallBricks(x, y, z, C, f) { for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (let l = 0; l < 2; l++) { const dx = (l ? 1 : -1) * f * .25 * (1 + i * .3), dy = (j ? 1 : -1) * f * .25 * (1 + i * .3), s = 1 - smooth(f); if (s > .03) brick(x + dx, y + dy, z - Math.min(i * .105, f * f * 1.2), i, j, l, C, 0, s); } }
   function drawMarks(t, dt) {
     const wait = busy(); { const key = S.phase + S.selected + S.turnNo + S.roll + wait; if (key !== markKey) { markKey = key; markT = t; } } const sel = S.selected && units.get(S.selected);
-    const B = still ? .9 : .88 + .12 * Math.sin(t * 2.4), acc = MOON, own = mix(rgb(teamC(S.turn)), WHITE, .06), col = { place: acc, reach: acc, pend: acc, path: acc, stay: acc, tele: rgb(CELLC.tele), lay: rgb(TRAPC.trapper), build: hex('#C3CCFF'), shove: rgb([255, 120, 205]), target: rgb([255, 66, 84]) };
+    const B = still ? .9 : .88 + .12 * Math.sin(t * 2.4), acc = MOON, own = mix(rgb(teamC(S.turn)), WHITE, .06), col = { place: acc, reach: acc, pend: acc, path: acc, stay: acc, tele: rgb(CELLC.tele), lay: own, build: hex('#C3CCFF'), shove: rgb([255, 120, 205]), target: rgb([255, 66, 84]) };
     for (const [k, m] of marks) { const r = Math.floor(k / N), c = k % N, x = X(c), y = Y(r), z = topZ(r, c) + .022, hot = (hover === k || focusK === k) && m.on, h = hot ? 1 : 0; if (wait && !m.log) continue; const near = sel ? Math.max(Math.abs(sel.r - r), Math.abs(sel.c - c)) : 0, B2 = still ? 1 : smooth((t - markT - near * .045) / .20);
       const plate = (C, fill, e = .045) => fx.floor(x, y, z, .46, C, 1, 2, fill + h * .30, e + h * .02, .55);
       if (m.place) { plate(col.place, .10 * B); } if (m.tele) { fx.floor(x, y, z, .30 + h * .1, col.tele, B, 1, .86, .08, 1); if (h) plate(col.tele, .1); }
@@ -3245,7 +3262,7 @@ const World = (() => {
       return `<div class="ic-top">${portrait(p.type, p.owner)}<div><h3>${labelOf(p)}</h3><p class="tag">${cap(p.owner)} &middot; ${I.group}</p></div>${pattern(p.type)}</div><p>${I.role}</p><div class="stats">${box('Move', moveDiceFor(p) + 'd4', b.mv)}${box('Attack', T.atk ? atkDiceFor(p) + 'd6' : '&ndash;', b.atk)}${box('Defense', defDiceFor(p) + 'd6', b.def)}${box('Health', Math.max(0, p.hp) + '/' + hpMax(p))}</div>` +
         (stunPending(p) ? `<p class="warn stun">Stunned: it can&rsquo;t move or attack ${isStunned(p) ? 'this turn' : 'on its next turn'}.</p>` : '') + (jam ? '<p class="warn jam">Jammed: an enemy Jammer beside it takes away 1 attack die.</p>' : '') + (HELD.some(q => b[q]) ? `<p class="holds">Holding ${HELD.filter(q => b[q]).map(q => chip(CELLC[q], INFO.CELLS[q].name)).join(' ')}</p>` : '') +
         `<p>${I.special}</p><details><summary>How it moves and attacks</summary><p><b>Moves.</b> Rolls ${T.move === 1 ? '1 movement die (1 to 4 squares)' : '2 movement dice (2 to 8 squares)'}. ${I.moves || INFO.MOVE_COMMON}</p><p><b>Attacks.</b> ${I.attacks || INFO.ATK_COMMON}</p></details><p class="hint">Red squares on the board: where it ${T.atk ? 'can attack' : 'can shove'} from here.</p>`; }
-    const I = s.cell ? INFO.CELLS[s.cell] : s.trap ? INFO.TRAPS[s.trap] : INFO.GROUND[s.ground], c = s.cell ? CELLC[s.cell] : s.trap ? TRAPC[s.trap === 'set' ? 'trapper' : s.trap] : GOLD; return `<div class="ic-top"><span class="dot${s.trap ? ' trap' : s.cell ? ' cell' : ''}" style="--c:${c.join()}"></span><div><h3>${I.name}</h3><p class="tag">${s.owner ? 'Set by ' + cap(s.owner) + ' &middot; visible' : I.tag}</p></div></div><p>${I.text}</p>${s.cell ? '<p class="hint">When one is picked up, a new one appears somewhere else.</p>' : ''}${s.ground === 'core' ? `<p>First to <b>${winPoints()}</b> points wins on this map.</p>` : ''}`;
+    const I = s.cell ? INFO.CELLS[s.cell] : s.trap ? INFO.TRAPS[s.trap] : INFO.GROUND[s.ground], c = s.cell ? CELLC[s.cell] : s.trap ? (s.trap === 'set' ? teamC(s.owner) : TRAPC[s.trap]) : GOLD; return `<div class="ic-top"><span class="dot${s.trap ? ' trap' : s.cell ? ' cell' : ''}" style="--c:${c.join()}"></span><div><h3>${I.name}</h3><p class="tag">${s.owner ? 'Set by ' + cap(s.owner) + ' &middot; visible' : I.tag}</p></div></div><p>${I.text}</p>${s.cell ? `<p class="hint">When one is ${s.cell === 'tele' ? 'used' : 'picked up'}, a new ${s.cell === 'tele' ? 'tile or power cell' : 'one'} appears somewhere else.</p>` : ''}${s.ground === 'core' ? `<p>First to <b>${winPoints()}</b> points wins on this map.</p>` : ''}`;
   }
   // a small map of the squares it attacks, with the unit in the middle
   function pattern(type) { const T = TYPES[type], on = new Set(), ds = T.diag ? DIAG : DIRS; if (T.near !== false) for (const [a, b] of ds) on.add(a + ',' + b); if (T.far) for (const [a, b] of DIRS) on.add(2 * a + ',' + 2 * b); let h = ''; for (let r = -2; r <= 2; r++) for (let c = -2; c <= 2; c++) h += `<rect x="${(c + 2) * 12}" y="${(r + 2) * 12}" width="10.5" height="10.5" rx="2" class="${!r && !c ? 'me' : on.has(r + ',' + c) ? 'on' : ''}"/>`; return `<svg class="pat" viewBox="0 0 58.5 58.5" role="img" aria-label="Squares it ${T.atk ? 'attacks' : 'can shove'}">${h}</svg>`; }
@@ -3347,11 +3364,11 @@ function renderBoard() {
     if ((S.temp || []).some(w => w.i === r * N + c)) { cls.push('temp'); label += ', Mason wall (lasts 1 round)'; }
     if (isCrown(r, c) && !p && !isWall(r, c) && !isPit(r, c)) inner += `<svg class="crownmark" viewBox="0 0 24 24" aria-hidden="true">${CROWN_ICON}</svg>`;
     const tr = trapAt(r, c), vt = vtrapAt(r, c), shown = vt ? 'trapper' : tr ? tr.kind : null;
-    if (shown) { cls.push('trapsq', 'trap-' + shown); label += shown === 'trapper' ? `, ${cap(vt.owner)} Trapper trap` : shown === 'stun' ? ', stun trap' : ', damage trap'; }
+    if (shown) { cls.push('trapsq', 'trap-' + shown); if (vt) cls.push('by-' + vt.owner); label += shown === 'trapper' ? `, ${cap(vt.owner)} Trapper trap` : shown === 'stun' ? ', stun trap' : ', damage trap'; }
     if (shown && !p) inner += `<span class="trap" aria-hidden="true"><svg viewBox="0 0 24 24">${shown === 'stun' ? TRAP_STUN : TRAP_DMG}</svg></span>`;
     const cell = cellAt(r, c);
     if (cell) cls.push('cellsq', 'cell-' + cell.type);
-    if (cell && !p) { inner += `<span class="cell"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[cell.type].icon}</svg></span>`; label += `, power cell: ${CELLS[cell.type].name}`; }
+    if (cell && !p) { inner += `<span class="cell"><svg viewBox="0 0 24 24" aria-hidden="true">${CELLS[cell.type].icon}</svg></span>`; label += cell.type === 'tele' ? ', teleport tile' : `, power cell: ${CELLS[cell.type].name}`; }
     if (c === 0) inner += `<span class="lbl rank">${N - r}</span>`;
     if (r === N - 1) inner += `<span class="lbl file">${FILES[c]}</span>`;
     if (p) {
@@ -3625,7 +3642,7 @@ function renderPanel() {
       if (S.path.length) btns = (left ? '' : '<button class="btn primary" type="button" id="goBtn">Move</button>') + `<button class="btn" type="button" id="clearRoute">${World.isOk() ? 'Clear' : 'Start the route again'}</button>`;
     } else {
       const T = TYPES[sel.type];
-      prompt = `You rolled <b>${S.roll}</b>. Your ${nm} must move exactly ${sq(S.roll)} (${T.diagMove ? 'diagonally' : 'no diagonals'}, no square twice). ${T.hop ? 'It can hop over units and pits. ' : ''}Click a highlighted square. ${T.diag ? 'Landing <b>diagonally</b> next to an enemy starts an attack.' : T.near === false ? 'Landing <b>exactly 2 squares</b> from an enemy in a straight line, with no unit or barrier between (pits are fine), starts an attack. It can&rsquo;t attack an enemy right beside it.' : T.far ? 'Landing next to an enemy, or 2 squares from one in a straight line with no unit between (it shoots over barriers and pits), starts an attack.' : 'Landing next to an enemy starts an attack.'}${T.splash ? ' Its blast also hits units beside the target, friends included.' : ''}${T.raid ? ' After attacking it may step 1 square away.' : ''} Ending on a power cell picks it up.`;
+      prompt = `You rolled <b>${S.roll}</b>. Your ${nm} must move exactly ${sq(S.roll)} (${T.diagMove ? 'diagonally' : 'no diagonals'}, no square twice). ${T.hop ? 'It can hop over units and pits. ' : ''}Click a highlighted square. ${T.diag ? 'Landing <b>diagonally</b> next to an enemy starts an attack.' : T.near === false ? 'Landing <b>exactly 2 squares</b> from an enemy in a straight line, with no unit or barrier between (pits are fine), starts an attack. It can&rsquo;t attack an enemy right beside it.' : T.far ? 'Landing next to an enemy, or 2 squares from one in a straight line (it shoots over barriers, pits and other units), starts an attack.' : 'Landing next to an enemy starts an attack.'}${T.splash ? ' Its blast also hits units beside the target, friends included.' : ''}${T.raid ? ' After attacking it may step 1 square away.' : ''} Ending on a power cell picks it up.`;
     }
     const dist = S.moveKind === 'short' ? S.moveDist : S.roll;
     if (dist >= CHARGE_MIN && S.moveKind !== 'bounce') prompt += ` <b>Charge:</b> +1 attack die if it ends next to an enemy.`;
@@ -3633,7 +3650,7 @@ function renderPanel() {
   } else if (S.phase === 'teleport') {
     prompt = `<span class="cc cell-tele">Teleport:</span> click any square marked in gold to move your <b>${TYPES[sel.type].name}</b> there. It can attack from its new square.`;
   } else if (S.phase === 'lay') {
-    prompt = `Your <b>Trapper</b> can place a trap on any square marked in orange (next to it, diagonals count). An enemy that ends there takes 1 damage; your own units are safe. ${adjacentEnemies(sel).length ? 'Then it attacks. ' : ''}Click the Trapper itself to skip.`;
+    prompt = `Your <b>Trapper</b> can place a trap on any lit square (next to it, diagonals count). An enemy that ends there takes 1 damage; your own units are safe. ${adjacentEnemies(sel).length ? 'Then it attacks. ' : ''}Click the Trapper itself to skip.`;
     btns = `<button class="btn" type="button" id="stayBtn">Don’t place</button>`;
   } else if (S.phase === 'build') {
     prompt = `Your <b>Mason</b> can build a wall on any marked square (next to it, diagonals count). The wall blocks movement and shots, and a unit knocked into it takes the extra damage. It lasts until your next turn. ${adjacentEnemies(sel).length ? 'Then it attacks. ' : ''}Click the Mason itself to skip.`;
