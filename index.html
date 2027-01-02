@@ -706,6 +706,21 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 @media (pointer: coarse), (max-width: 860px) { .dock kbd { display: none; } }
 :root.deep .dice.duo { display: grid; grid-template-columns: 1fr 1fr; } :root.deep .dice.duo:empty { display: none; } .dice.duo .verdict { grid-column: 1 / -1; }
 
+/* ---------- lessons ---------- */
+.learn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 13px 16px; border: 0; border-radius: 13px; background: rgba(120, 100, 210, .18); cursor: pointer; }
+.learn:hover { background: rgba(140, 118, 235, .32); } .learn svg { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: rgba(184, 255, 217, .16); fill: #B8FFD9; }
+.learn b { display: block; font: 600 20px/1.2 var(--f-display); } .learn span span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.learn.first { background: linear-gradient(#C9FFE2, #7BE8B5); color: #06281A; } .learn.first svg { background: #06281A; } .learn.first span span { color: #11492F; }
+.coach { padding: 14px 16px 15px; } .coach .cs { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); }
+.coach .cs button { border: 0; background: none; padding: 8px 0 8px 12px; margin: -8px 0; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; } .coach .cs button:hover { color: var(--ink); }
+.coach h2 { margin: 4px 0 0; font: 600 21px/1.2 var(--f-display); } .coach p { margin: 7px 0 0; font-size: 15px; line-height: 1.5; } .coach p.do { padding: 9px 12px; border-radius: 9px; background: rgba(184, 255, 217, .12); color: #D3FFE8; font-weight: 500; }
+.coach p.no { background: rgba(255, 176, 84, .16); color: #FFE0B5; } .coach.ok h2 { color: #B8FFD9; }
+.coach .cs > span { white-space: nowrap; } .coach .dots { flex: 1; display: flex; justify-content: center; gap: 1px; } .coach .cs .dots button { flex: 1; max-width: 26px; margin: 0; height: 24px; padding: 0 2px; border: 0; background: none; cursor: pointer; display: grid; align-items: center; } .coach .dots i { display: block; height: 5px; border-radius: 3px; background: rgba(150, 130, 240, .30); } .coach .dots .past i { background: rgba(184, 255, 217, .55); } .coach .dots .here i { background: #B8FFD9; } .coach .dots button:hover i { background: #fff; }
+:root.learning #prompt, :root.learning .rosters, :root.learning .giveup, :root.learning .logcard, :root.learning .turn, :root.learning .info { display: none !important; }
+:root.deep.learning .panel > .coach { order: 0; } .sq.goal { outline: 3px solid #B8FFD9; outline-offset: -4px; }
+@media (max-width: 860px) { .coach { padding: 11px 13px 12px; } .coach h2 { font-size: 19px; } }
+@media (max-width: 860px) and (max-height: 760px) { :root.deep.learning .panel > .coach { margin-top: -50px; position: relative; z-index: 6; } .coach p { font-size: 14.5px; line-height: 1.42; } }
+
 /* ---------- the scoreboard ---------- */
 .hud { display: none; } .hdr-btns svg { display: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 :root.deep .hud:not(:empty) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 0; }
@@ -783,6 +798,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
     </section>
 
     <aside class="panel" id="panel">
+      <div class="card coach" id="coach" aria-live="polite" hidden></div>
       <div class="turn" id="turn"></div>
       <div class="card score" id="score"></div>
 
@@ -819,6 +835,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       <button class="btn" id="dlgClose" type="button">Close</button>
     </div>
     <p class="dlg-intro">Each side picks a team, then the two sides take turns moving and fighting. Win by reaching the <b>points target</b> or by wiping out the other side. Pick a map size when you start: bigger maps mean bigger teams and longer games.</p>
+    <button class="learn" id="learnBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2 18.5 12 8 18.8Z"/></svg><span><b>Learn to play</b><span>10 short lessons on a real board, about 5 minutes.</span></span></button>
     <details class="rulesbox" id="rulesBox" open><summary>How to play</summary>
     <div class="sizes-wrap"><table class="sizes">
       <thead><tr><th>Map</th><th>Board</th><th>Team</th><th>Moves a turn</th><th>Core</th><th>Win at</th><th>Barriers</th><th>Pits</th><th>Traps</th><th>About</th></tr></thead>
@@ -831,7 +848,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
     </table></div>
     <ul class="rules-list">
           <li><b>Who goes first:</b> each side rolls one six-sided die and the higher roll goes first (ties roll again). The map appears after the roll.</li>
-          <li><b>Pick your team:</b> choose your units from the 17 types below, with at most 2 of any type. The team size depends on the map (see the table). The first player picks first, then the second player picks after seeing that team.</li>
+          <li><b>Pick your team:</b> choose your units from the 17 types below, with at most 2 of any type. The team size depends on the map (see the table). The first player picks first, then the second player. Neither side sees the other&rsquo;s team until both teams are picked; then both are revealed and placement starts.</li>
           <li><b>Setup:</b> players take turns placing their units on their back row, the first player first.</li>
           <li><b>Barriers:</b> barriers sit in random places, split evenly between the two halves of the board (one half gets one more when the number is odd). Units can&rsquo;t move through or onto them, shots can&rsquo;t pass them (except the Archer&rsquo;s), and a unit knocked back into one takes 1 extra damage.</li>
           <li><b>Traps:</b> each map has traps (see the table), split between the two halves and never on back rows, the Core, barriers or pits. Both players can see them from the start: yellow lightning is a stun trap, red spikes a damage trap. A unit that ends on one (by moving, teleporting, stepping away, a swap or being knocked back) sets it off. A <b>stun trap</b> means it is stunned (the unit can&rsquo;t move or attack on its side&rsquo;s next turn); a <b>damage trap</b> does 1 damage, which can destroy it (the other side scores the points). A unit whose route crosses a trap is stopped there and sets it off. A sprung trap stays and goes off again for the next unit, so you can knock enemies onto one.</li>
@@ -918,6 +935,7 @@ const PRESETS = {
   small:  { name: 'Small',       n: 8,  team: 4, moves: 1, core: [2, 2], win: 15, walls: 4,  pits: 4,  cells: 3, traps: 3,  time: 'about 6 min' },
   medium: { name: 'Medium',      n: 10, team: 5, moves: 2, core: [2, 2], flank: true, win: 16, walls: 9,  pits: 5,  cells: 5, traps: 5,  time: 'about 11 min' },
   large:  { name: 'Large',       n: 12, team: 7, moves: 2, core: [3, 3], coreObs: 1, win: 22, walls: 10, pits: 6,  cells: 7, traps: 5,  time: 'about 17 min' },
+  learn:  { name: 'Lessons', hidden: true, n: 6, team: 4, moves: 1, core: [2, 2], win: 15, walls: 0, pits: 0, cells: 0, traps: 0, time: '' },   // the board the lessons are played on
   xl:     { name: 'Extra large', n: 14, team: 9, moves: 3, core: [4, 4], corePairs: 1, win: 22, walls: 15, pits: 10, cells: 9, traps: 10, time: 'about 24 min' },
 };
 const P = () => PRESETS[S && S.size] || PRESETS.small;
@@ -1355,6 +1373,7 @@ function traceTo(r, c) {
 }
 // Walk the chosen route: collect power cells on the way; a trap on the way stops the unit there.
 function doPathMove(path) {
+  if (Learn.veto('move', path)) { if (S.path) S.path.length = 0; return; }
   const p = byId(S.selected), from = coord(p.r, p.c);
   const hadPhase = bufOf(p).phase > 0, hops = !!TYPES[p.type].hop;
   bufOf(p).phase = 0;   // the phase cell is used up by this move (not earlier: picking the route still needs it)
@@ -1399,6 +1418,7 @@ function adjacentEnemies(p) {
 
 const cellAt = (r, c) => (S.cells || []).find(x => x.r === r && x.c === c);
 function spawnCell() {
+  if (S.tut) return;
   const open = [];
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
     if (isCellSquare(r, c) && freeEnd(r, c) && !cellAt(r, c) && !trapAt(r, c) && !vtrapAt(r, c)) open.push([r, c]);
@@ -1441,9 +1461,9 @@ const cpuTurn = () => isCpu(S.turn) && S.phase !== 'over';
 const locked = () => busy || animating || World.busy() || (cpuTurn() && !cpuActing) || dialogOpen();
 function rollDice(groups, done) {
   // groups: [{label, n}]
-  const final = groups.map(g => Array.from({ length: g.n }, () => rollDie(g.sides)));
+  if (!reduceMotion && World.busy()) { busy = true; World.whenIdle(() => { busy = false; rollDice(groups, done); }); return; }   // let the walk finish first
+  const final = groups.map(g => (S.tut && S.tut.dice.shift()) || Array.from({ length: g.n }, () => rollDie(g.sides)));   // lessons have their rolls set in advance
   if (reduceMotion) { done(final); return; }
-  if (World.busy()) { busy = true; World.whenIdle(() => { busy = false; rollDice(groups, done); }); return; }   // let the walk finish first
   busy = true;
   let ticks = 0;
   const iv = setInterval(() => {
@@ -1483,7 +1503,7 @@ function neonDice(el, groups, verdict) {
 function setDock(btns) { dockHad = $('dock').contains(document.activeElement); dockBtns = btns; drawDock(); }
 function dockFocus() { if (dockHad) { const f = $('dock').querySelector('button:not(:disabled)'); if (f) f.focus({ preventScroll: true }); else dockHad = false; } }
 function drawDock() {
-  const d = $('dock'); d.className = 'dock ' + (S.phase === 'roll' ? '' : S.phase === 'over' ? S.winner : S.turn);
+  const d = $('dock'); d.className = 'dock ' + (S.phase === 'roll' ? '' : S.phase === 'over' ? S.winner : S.tut && S.tut.state !== 'play' ? 'white' : S.turn);
   d.setAttribute('aria-busy', anim ? 'true' : 'false');
   if (dockBtns === null) { setHTML(d, ''); return; }
   if (!dockDice && /primary/.test(dockBtns) && !/disabled/.test(dockBtns)) d.className += ' go';
@@ -1613,10 +1633,13 @@ function draftRandom() {
 function draftConfirm() {
   const side = S.turn;
   if (S.phase !== 'draft' || S.draft[side].length !== teamSize()) return;
-  buildTeam(side, S.draft[side]);
-  log(`${cap(side)} picked ${S.draft[side].slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(t => TYPES[t].name).join(', ')}.`, side);
-  if (side === firstSide()) S.turn = other(side);
-  else { S.phase = 'place'; S.turn = firstSide(); S.placeId = S.pieces.find(q => q.owner === S.turn).id; log(`Teams are set. ${cap(S.turn)} places first.`); }
+  // Teams stay hidden until both are picked: neither side (nor the computer) sees the other's team before the game starts.
+  if (side === firstSide()) { S.turn = other(side); log(`${cap(side)} picked a team. It stays hidden until both teams are picked.`, side); return; }
+  for (const s of [firstSide(), side]) {
+    if (!S.pieces.some(q => q.owner === s)) buildTeam(s, S.draft[s]);
+    log(`${cap(s)} picked ${S.draft[s].slice().sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)).map(t => TYPES[t].name).join(', ')}.`, s);
+  }
+  S.phase = 'place'; S.turn = firstSide(); S.placeId = S.pieces.find(q => q.owner === S.turn).id; log(`Both teams are revealed. ${cap(S.turn)} places first.`);
 }
 $('prompt').addEventListener('click', e => {
   const a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
@@ -1783,6 +1806,7 @@ function startLay(p) {
   S.phase = 'lay'; S.reach = spots;
 }
 function doLay(r, c) {
+  if (Learn.veto('lay', [[r, c]])) return;
   const p = byId(S.selected);
   S.reach = null;
   if (r === p.r && c === p.c) log(`${unitName(p)} doesn’t place a trap.`, p.owner);
@@ -1801,6 +1825,7 @@ function startTeleport(p, next) {
   S.phase = 'teleport'; S.reach = spots; S.teleNext = next;
 }
 function doTeleport(r, c) {
+  if (Learn.veto('teleport', [[r, c]])) return;
   const p = byId(S.selected), from = coord(p.r, p.c);
   p.r = r; p.c = c; S.reach = null; World.tele(p.id, r, c);
   log(`${unitName(p)} teleported ${from} → ${coord(r, c)}.`, p.owner);
@@ -1929,6 +1954,7 @@ function doAttack(target) {
 }
 
 function gameOver(winner, how) {
+  if (S.tut) return;   // a lesson goes on after the last enemy is out
   S.phase = 'over'; S.winner = winner; S.winBy = how; S.selected = null; S.targets = null; S.reach = null;
   log(how === 'surrender' ? `${cap(other(winner))} surrenders. ${cap(winner)} wins!` : how === 'points' ? `${cap(winner)} reaches ${winPoints()} points and wins!` : `${cap(winner)} wins by wiping out the other side!`, winner);
 }
@@ -1953,8 +1979,9 @@ function endTurn() {
 const dialogOpen = () => !$('overlay').hidden;
 const inProgress = () => S.log.length > 0 && S.phase !== 'over';
 function openDialog(withStart) {
+  Learn.fresher();
   $('dlgStart').hidden = !withStart; $('rulesBox').open = !withStart || !World.isOk(); $('overlay').classList.toggle('starting', withStart);
-  $('dlgWarn').hidden = !(withStart && inProgress());
+  $('dlgWarn').hidden = !(withStart && inProgress() && !S.tut);
   // Close is offered whenever there is a game to go back to.
   const canClose = !withStart || S.log.length > 0;
   $('dlgClose').hidden = !canClose;
@@ -1989,7 +2016,7 @@ function rollFirst() {
     if (w === b) { log(`Opening roll: ${w} each. Roll again.`); render(); return; }
     S.first = S.turn = w > b ? 'white' : 'black';
     log(`Opening roll: ${cap('white')} ${w}, ${cap('black')} ${b}. ${cap(S.first)} goes first.`);
-    buildMap(); S.phase = 'draft'; render();
+    buildMap(); S.phase = 'draft'; if (S.starter) S.draft.white = STARTER.slice(); render();
   });
   render();
 }
@@ -2005,7 +2032,7 @@ function buildMap() {
 let sizePick = 'small';
 try { const v = localStorage.getItem('cf-size'); if (PRESETS[v]) sizePick = v; } catch (e) {}
 function renderSizes() {
-  $('sizeBtns').innerHTML = Object.entries(PRESETS).map(([k, pr]) =>
+  $('sizeBtns').innerHTML = Object.entries(PRESETS).filter(([, pr]) => !pr.hidden).map(([k, pr]) =>
     `<button type="button" class="size" data-size="${k}" aria-pressed="${k === sizePick}"><b>${pr.name}</b><span>${pr.n}&times;${pr.n} &middot; ${pr.team} units</span><span>${pr.moves === 1 ? '1 move' : pr.moves + ' moves'} a turn</span><span>${pr.time}</span></button>`).join('');
 }
 $('sizeBtns').addEventListener('click', e => {
@@ -2020,6 +2047,121 @@ $('dlgClose').addEventListener('click', closeDialog);
 document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => newGame(b.dataset.mode)));
 $('overlay').addEventListener('click', e => { if (e.target === $('overlay') && !$('dlgClose').hidden) closeDialog(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && dialogOpen() && !$('dlgClose').hidden) closeDialog(); });
+
+/* ---------- lessons ---------- */
+// Ten short lessons played with the real rules on a 6x6 board. Each sets up a position with its dice decided in advance, asks for
+// one thing, and says what happened. S.tut = { i: lesson, state: 'play' | 'ok' | 'no', dice: rolls still to come, hint, foe }.
+// Map letters: # barrier, o pit, ! damage trap, ~ stun trap, C Core, a red power cell, t teleport tile.
+const STARTER = ['striker', 'scout', 'tank', 'archer'];
+const Learn = (() => {
+  const at = (p, r, c) => p[0] === r && p[1] === c, last = a => a[a.length - 1];
+  const foe = () => S.pieces.find(p => p.owner === 'black'), me = () => S.pieces.find(p => p.owner === 'white');
+  const L = [
+    { name: 'Move', map: ['......', '......', '.a....', '......', '......', '......'], us: ['scout', 4, 1], dice: [[1, 3]],
+      say: 'You move <b>one unit a turn</b>. The dice decide how far, and it must go exactly that many squares: up, down or sideways.',
+      pick: 'Click your Scout, the glowing unit.', move: 'You rolled 4. Go through the <b>red orb</b> to the green beacon: drag a path from the Scout, or click the beacon.',
+      goal: [[1, 2]], want: p => !at(last(p), 1, 2) ? 'Finish on the green beacon.' : p.some(q => at(q, 2, 1)) ? '' : 'Good aim, but pass through the red orb on the way.',
+      done: 'The orb is a <b>power cell</b>. Units pick them up just by passing over. Red gives one extra attack die in the next fight; other colors do other things.' },
+    { name: 'Attack', map: ['......', '......', '......', '......', '......', '......'], us: ['striker', 4, 2], them: ['scout', 2, 2], dice: [[1], [5, 3], [4]],
+      say: 'End your move <b>right beside an enemy</b> and your unit attacks by itself. Diagonal doesn&rsquo;t count for most units.',
+      pick: 'Click your Striker.', move: 'Move next to the enemy, onto the beacon.', goal: [[3, 2]], want: p => at(last(p), 3, 2) ? '' : 'That square isn&rsquo;t beside the enemy. Use the beacon.',
+      done: 'Your attack dice <b>add up</b>: 5 + 3 = 8. That beats the defender&rsquo;s 4, so it loses 1 hit point and is <b>knocked back</b> a square. A tie is a block. The small lights on a unit&rsquo;s base are its hit points.' },
+    { name: 'Hold the Core', map: ['......', '......', '..CC..', '..CC..', '......', '......'], us: ['tank', 5, 2], them: ['scout', 0, 5], dice: [[2]],
+      say: 'The glowing middle is the <b>Core</b>. End your turn with a unit on it, and no enemy on it, to score <b>1 point</b>.',
+      pick: 'Click your Tank.', move: 'Move onto the Core.', goal: [[3, 2]], want: p => isCrown(...last(p)) ? '' : 'That&rsquo;s not on the Core yet. Use the beacon.',
+      done: '<b>+1 point.</b> You score again every turn you still hold it. In a small game, the first to 15 points wins.' },
+    { name: 'Walls and pits', map: ['......', '......', '....o.', '...#..', '......', '......'], us: ['striker', 4, 2], them: ['guard', 2, 3], dice: [[2], [6, 4], [3, 2]],
+      say: 'Units can&rsquo;t cross <b>walls</b> or <b>pits</b>. But you can knock an enemy into one. A hit always pushes it <b>straight away from you</b>.',
+      pick: 'Click your Striker.', move: 'Attack from the side, so the push sends the Guard into the pit.', goal: [[2, 2]], want: p => at(last(p), 2, 2) ? '' : 'From there you wouldn&rsquo;t push it into the pit. Use the beacon.',
+      done: 'Knocked into a pit: <b>3 damage</b> instead of 1, and the Guard is out. Destroying a unit scores <b>2 points</b>. Knocking one into a wall, the edge or another unit does 2 damage.' },
+    { name: 'Traps', map: ['......', '......', '......', '.~!...', '......', '......'], us: ['scout', 4, 2], dice: [[2, 2]],
+      say: 'The dark plates are <b>traps</b>. Stepping on one <b>stops your unit there</b>, whoever you are. <b>Red spikes</b> cost 1 hit point. <b>Yellow lightning</b> makes it miss its next turn.',
+      pick: 'Click your Scout.', move: 'You rolled 4, so there is time to go <b>around</b> the traps to the beacon.', goal: [[2, 2]],
+      want: p => at(last(p), 2, 2) || p.some(q => trapAt(...q)) ? '' : 'Finish on the green beacon.', test: () => me().r === 2 && me().c === 2,
+      fail: 'That was a trap. It stopped your Scout and did its damage. Try a path that goes around it.',
+      done: 'Nicely avoided. Click any trap, unit or orb during a game to see what it does.' },
+    { name: 'Use a trap', map: ['......', '..~...', '......', '......', '......', '......'], us: ['striker', 4, 2], them: ['tank', 2, 2], dice: [[1], [4, 5], [3]],
+      say: 'Traps hurt enemies too. There&rsquo;s a <b>yellow trap right behind</b> this Tank, and you know what a hit does.',
+      pick: 'Click your Striker.', move: 'Attack so the Tank is pushed back onto the trap.', goal: [[3, 2]], want: p => at(last(p), 3, 2) ? '' : 'The push has to go straight up the board. Use the beacon.',
+      done: 'The hit cost it 1 hit point, and the trap <b>stunned</b> it: it can&rsquo;t move or attack on its next turn.' },
+    { name: 'Lay your own trap', map: ['......', '......', '......', '......', '......', '......'], us: ['trapper', 4, 2], them: ['striker', 0, 3], dice: [[1]], walk: [[1, 3], [2, 3], [3, 3]],
+      say: 'The <b>Trapper</b> sets a trap beside it after it moves. It lights up in <b>your team&rsquo;s color</b>, and only enemies set it off. Your own units are safe.',
+      pick: 'Click your Trapper.', move: 'Move it up to the beacon.', lay: 'Now set the trap in the enemy&rsquo;s way, on the beacon.', wait: 'Now watch the enemy walk in.',
+      goal: [[3, 2]], layGoal: [[2, 3]], want: p => at(last(p), 3, 2) ? '' : 'Move to the beacon first.',
+      done: 'It was stopped and lost <b>1 hit point</b>, and the trap is used up. Real opponents can see your traps too, so use them to block a path, or push enemies onto them.' },
+    { name: 'Teleport', map: ['......', '......', '......', '.t....', '......', '......'], us: ['striker', 4, 0], them: ['scout', 1, 4, 1], dice: [[2], [5, 4], [3]],
+      say: 'A whole square glowing gold is a <b>teleport tile</b>. It works only if you <b>end your move on it</b>. Passing over it does nothing.',
+      pick: 'Click your Striker.', move: 'Land on the gold tile.', teleport: 'Now jump anywhere off the Core. Pick a square <b>beside the enemy</b>.', goal: [[3, 1]], teleGoal: [[2, 4], [1, 3], [0, 4], [1, 5]],
+      want: p => at(last(p), 3, 1) ? '' : 'End the move on the gold tile itself.',
+      done: 'A unit can attack straight after teleporting. That Scout had 1 hit point left, so it&rsquo;s out: <b>2 points</b>.' },
+    { name: 'The Archer', map: ['......', '......', '..#...', '......', '......', '......'], us: ['archer', 4, 1], them: ['striker', 1, 2], dice: [[2], [5], [2]],
+      say: 'Some units break the usual rules. The <b>Archer</b> also hits enemies <b>2 squares away</b> in a straight line, over walls, pits and other units.',
+      pick: 'Click your Archer.', move: 'Stop behind the wall, 2 squares from the enemy.', goal: [[3, 2]], want: p => at(last(p), 3, 2) ? '' : 'You need to be in line with it, 2 squares away. Use the beacon.',
+      done: 'Right over the wall, and the enemy couldn&rsquo;t have hit back from there. The <b>Sniper</b> hits harder at 2 squares, but walls and units block its shot.' },
+    { name: 'The Hopper', map: ['......', '......', '......', 'oooooo', '......', '......'], us: ['hopper', 4, 2], them: ['scout', 1, 2], dice: [[2], [6, 2], [5]],
+      say: 'The <b>Hopper</b> jumps over pits and other units, though not walls. Nobody else could cross this gap without help.',
+      pick: 'Click your Hopper.', move: 'Jump the pits and land beside the enemy.', goal: [[2, 2]], want: p => at(last(p), 2, 2) ? '' : 'Jump across to the beacon.',
+      done: 'There are <b>17 kinds of unit</b>, each with its own trick. You don&rsquo;t need to learn them all: click any unit during a game to see what it does.' },
+  ];
+  let kept = null, timer = null;
+  const cur = () => S && S.tut && L[S.tut.i];
+  function load(i) {
+    clearTimeout(timer); timer = null; clearTimeout(cpuTimer); cpuTimer = null; anim = null;
+    const l = L[i], f = fresh(), n = Date.now().toString(36); S = f; S.size = 'learn'; N = P().n; S.mode = 'cpu'; S.phase = 'select'; S.first = 'white'; S.vtraps = []; S.colors = { white: 'cyan', black: 'pink' }; S.terrain = 4242; S.core = { r: -9, c: -9, h: 0, w: 0 };
+    S.tut = { i, state: 'play', dice: l.dice.map(d => d.slice()), hint: '', foe: false };
+    l.map.forEach((row, r) => [...row].forEach((ch, c) => { const k = r * N + c; if (ch === '#') S.walls.push(k); if (ch === 'o') S.pits.push(k); if (ch === '!' || ch === '~') S.traps.push({ r, c, kind: ch === '!' ? 'dmg' : 'stun' }); if (ch === 'a' || ch === 't') S.cells.push({ r, c, type: ch === 'a' ? 'atk' : 'tele' }); if (ch === 'C' && S.core.h === 0) S.core = { r, c, h: 2, w: 2 }; }));
+    for (const [owner, u] of [['white', l.us], ['black', l.them]]) if (u) S.pieces.push({ id: `${owner}-${u[0]}-${i}${n}`, owner, type: u[0], label: TYPES[u[0]].name, r: u[1], c: u[2], hp: u[3] || TYPES[u[0]].hp || MAXHP, buf: noBuf() });
+    S.guardUsed = { white: true, black: true }; drawTerrain(S.terrain);
+  }
+  function begin() {
+    if (!S.tut) kept = inProgress() ? S : null;   // a game in progress waits until the lessons are closed
+    load(0); closeDialog(); window.scrollTo(0, 0);
+  }
+  function leave() {
+    clearTimeout(timer); timer = null; S = kept || fresh(); kept = null; N = P().n; if (!S.terrain) S.terrain = 4242; drawTerrain(S.terrain); render(); openDialog(true);
+  }
+  function play() {   // straight from the last lesson into a small game with units it covered
+    try { localStorage.setItem('cf-learned', '1'); } catch (e) {} kept = null; sizePick = 'small'; renderSizes(); newGame('cpu'); S.starter = true;
+  }
+  const go = i => { if (busy || animating || World.busy()) return; if (i >= L.length) { S.tut.end = true; try { localStorage.setItem('cf-learned', '1'); } catch (e) {} } else load(i); render(); };
+  // Says no to a move that would miss the point of the lesson, with a hint, and leaves the turn as it was.
+  function veto(kind, path) {
+    const l = cur(); if (!l || S.turn !== 'white') return false;
+    const why = kind === 'move' ? l.want(path) : kind === 'lay' ? (at(path[0], ...l.layGoal[0]) ? '' : 'Put it on the beacon, where the enemy is heading.') : l.teleGoal.some(g => at(path[0], ...g)) ? '' : 'Pick one of the beacons beside the enemy.';
+    S.tut.hint = why; return !!why;
+  }
+  function goals() {
+    const l = cur(); if (!l || S.tut.state !== 'play' || S.turn !== 'white') return [];
+    return S.phase === 'move' ? l.goal : S.phase === 'lay' ? l.layGoal : S.phase === 'teleport' ? l.teleGoal : S.phase === 'select' ? l.goal : [];
+  }
+  function tick() {   // after each render, and whenever the board comes to rest
+    const l = cur(); clearTimeout(timer); timer = null; if (!l || S.tut.state !== 'play' || S.turnNo < 1 || dialogOpen()) return;
+    timer = setTimeout(() => {
+      timer = null; if (cur() !== l || S.tut.state !== 'play') return; if (busy || animating || World.busy()) { tick(); return; }
+      if (l.walk && !S.tut.foe) { S.tut.foe = true; const p = foe(); S.selected = p.id; S.used.push(p.id); S.roll = l.walk.length; S.moveKind = 'exact'; S.phase = 'move'; S.path = []; doPathMove(l.walk.map(q => q.slice())); render(); return; }
+      S.tut.state = !l.test || l.test() ? 'ok' : 'no'; render();
+    }, l.walk && !S.tut.foe ? 800 : 350);
+  }
+  function panel(btns) {
+    const box = $('coach'), l = cur(), T = S.tut; document.documentElement.classList.toggle('learning', !!l); box.hidden = !l; if (!l) return btns;
+    const touch = matchMedia('(pointer: coarse)').matches, dots = `<div class="dots">${L.map((x, i) => `<button type="button" data-lesson="${i}" class="${i === T.i && !T.end ? 'here' : i < T.i || T.end ? 'past' : ''}" aria-label="Lesson ${i + 1}: ${x.name}" title="${x.name}"><i></i></button>`).join('')}</div>`;
+    const head = `<div class="cs"><span>${T.end ? 'All done' : `Lesson ${T.i + 1} of ${L.length}`}</span>${dots}<button type="button" id="tutLeave">Leave</button></div>`;
+    box.className = 'card coach' + (T.end || T.state === 'ok' ? ' ok' : ''); let body, out = btns;
+    if (T.end) { body = `<h2>You&rsquo;re ready to play</h2><p><b>To win:</b> hold the Core for points, or wipe out the other team. That&rsquo;s the whole game.</p><p>Start with a small game against the computer, about 6 minutes. We&rsquo;ll suggest a team of units you can handle.</p>`; out = '<button class="btn primary" type="button" id="tutPlay">Play a small game</button>'; }
+    else if (T.state === 'ok') { body = `<h2>${l.name}: done</h2><p>${l.done}</p>`; out = `<button class="btn primary" type="button" id="tutNext">${T.i + 1 < L.length ? 'Next lesson' : 'Finish'}</button>`; }
+    else if (T.state === 'no') { body = `<h2>${l.name}</h2><p class="do no">${l.fail}</p>`; out = '<button class="btn primary" type="button" id="tutAgain">Try again</button>'; }
+    else { const mine = S.turn === 'white', now = !mine ? l.wait || '' : busy ? '' : S.phase === 'select' ? (S.selected ? 'Now roll the dice.' : l.pick) : S.phase === 'move' ? (S.path && S.path.length === S.need ? 'Looks good. Click <b>Move</b> to go.' : l.move) : l[S.phase] || '';
+      body = (t => `<h2>${l.name}</h2>` + (S.phase === 'select' && mine && !S.selected ? `<p>${l.say}</p>${t}` : `${t}<p>${l.say}</p>`))(T.hint && mine ? `<p class="do no">${T.hint}</p>` : now ? `<p class="do">${now}</p>` : ''); }
+    setHTML(box, tapWords(head + body)); return out;
+  }
+  function wire(on) {
+    if (!S.tut) return; on('tutLeave', leave); on('tutNext', () => go(S.tut.i + 1)); on('tutAgain', () => go(S.tut.i)); on('tutPlay', play);
+  }
+  $('coach').addEventListener('click', e => { const b = e.target.closest('[data-lesson]'); if (b) go(+b.dataset.lesson); });
+  $('learnBtn').addEventListener('click', begin);
+  const fresher = () => { let d = false; try { d = !!localStorage.getItem('cf-learned'); } catch (e) {} $('learnBtn').classList.toggle('first', !d); };
+  return { veto, goals, tick, panel, wire, load, fresher, count: L.length, L };
+})();
 
 /* ---------- computer player ---------- */
 // Chance that `a` attack dice (added up) beat the best of `d` defense dice plus `e` added cell dice.
@@ -2229,6 +2371,7 @@ function cpuStep() {
   }
 }
 function scheduleCpu() {
+  if (S.tut) { Learn.tick(); return; }
   if (!cpuTurn() || busy || animating || World.busy() || cpuTimer || dialogOpen()) return;
   const wait = S.phase === 'draft' ? 900 : S.phase === 'place' ? 450 : S.phase === 'select' && !S.selected ? 700 : 650;
   cpuTimer = setTimeout(() => {
@@ -3170,7 +3313,13 @@ const World = (() => {
   }
   function brick(x, y, z, i, j, l, C, up, s) { const odd = i % 2, a = .40, h = .105, z0 = z + i * h + up, q = odd ? [[j ? 0 : -a, j ? a : 0], [l ? 0 : -a, l ? a : 0]] : [[l ? 0 : -a, l ? a : 0], [j ? 0 : -a, j ? a : 0]], e = .010, sh = odd ? .0 : 0, R = zz => crect(x + q[0][0] * s + e + sh, x + q[0][1] * s - e + sh, y + q[1][0] * s + e, y + q[1][1] * s - e, zz, .012), col = mix(C.body, C.pale, (i * 3 + j + l * 2) % 3 * .14); dyn.loft([R(z0), R(z0 + h - .012)], [mix(col, C.foot, .35)], { bands: true, topCol: mix(col, WHITE, .1) }); }
   function fallBricks(x, y, z, C, f) { for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (let l = 0; l < 2; l++) { const dx = (l ? 1 : -1) * f * .25 * (1 + i * .3), dy = (j ? 1 : -1) * f * .25 * (1 + i * .3), s = 1 - smooth(f); if (s > .03) brick(x + dx, y + dy, z - Math.min(i * .105, f * f * 1.2), i, j, l, C, 0, s); } }
+  // lessons: a beacon stands on the square to aim for
+  function drawGoals(t) {
+    if (!S.tut || busy()) return; const c = mix(hex('#5CFFA6'), WHITE, .08), b = still ? 1 : .85 + .15 * Math.sin(t * 3.2);
+    for (const [r, q] of Learn.goals()) { const x = X(q), y = Y(r), z = topZ(r, q) + .028, f = still ? .5 : (t * .8) % 1; fx.floor(x, y, z, .47, c, b * 1.3, 2, .30, .075, 1); fx.floor(x, y, z + .002, .18 + .30 * f, c, 1.2 * (1 - f), 1, .86, .07, 1); fx.spr([x, y, z + .55], .55, 1.4, c, .95 * b, 0, 0, 0, 1); }
+  }
   function drawMarks(t, dt) {
+    drawGoals(t);
     const wait = busy(); { const key = S.phase + S.selected + S.turnNo + S.roll + wait; if (key !== markKey) { markKey = key; markT = t; } } const sel = S.selected && units.get(S.selected);
     const B = still ? .9 : .88 + .12 * Math.sin(t * 2.4), acc = MOON, own = mix(rgb(teamC(S.turn)), WHITE, .06), col = { place: acc, reach: acc, pend: acc, path: acc, stay: acc, tele: rgb(CELLC.tele), lay: own, build: hex('#C3CCFF'), shove: rgb([255, 120, 205]), target: rgb([255, 66, 84]) };
     for (const [k, m] of marks) { const r = Math.floor(k / N), c = k % N, x = X(c), y = Y(r), z = topZ(r, c) + .022, hot = (hover === k || focusK === k) && m.on, h = hot ? 1 : 0; if (wait && !m.log) continue; const near = sel ? Math.max(Math.abs(sel.r - r), Math.abs(sel.c - c)) : 0, B2 = still ? 1 : smooth((t - markT - near * .045) / .20);
@@ -3332,7 +3481,7 @@ function renderBoard() {
     if (isWall(r, c)) cls.push('wall');
     if (isPit(r, c)) cls.push('pit');
     let label = coord(r, c) + (isCrown(r, c) ? ', Core square' : '') + (isWall(r, c) ? ', barrier' : '') + (isPit(r, c) ? ', pit' : '');
-    const human = !cpuTurn();
+    const human = !cpuTurn(); if (Learn.goals().some(g => g[0] === r && g[1] === c)) cls.push('goal');
     if (human && S.phase === 'place' && r === backRow(S.turn) && !p) cls.push('place', 'clickable');
     if (human && S.phase === 'select' && p && choosable(p)) cls.push('mine', 'clickable');
     if (sel && p && p.id === sel.id) cls.push('sel');
@@ -3588,15 +3737,15 @@ function renderPanel() {
   if (busy) {
     prompt = 'Rolling…';
   } else if (S.phase === 'roll') {
-    prompt = `Each side rolls one die. The higher roll picks a team, places and moves first; the other side picks after seeing that team${P().core[0] % 2 ? ', and the Core sits one row closer to it' : ''}. The map appears after the roll.`;
+    prompt = `Each side rolls one die. The higher roll picks a team, places and moves first; the other side picks second, and neither sees the other&rsquo;s team until both are picked${P().core[0] % 2 ? ', and the Core sits one row closer to it' : ''}. The map appears after the roll.`;
     btns = `<button class="btn primary" type="button" id="firstBtn">${S.lastRoll ? 'Roll again' : 'Roll for first move'}</button>`;
   } else if (cpuTurn()) {
     prompt = `<span class="thinking">${S.phase === 'draft' ? 'The computer is picking its team' : `The computer is taking its turn${sel ? ` with its ${labelOf(sel)}` : ''}`}…</span>`;
   } else if (S.phase === 'draft') {
     const mine = S.draft[S.turn], full = mine.length === teamSize();
-    const foe = other(S.turn), theirs = S.turn !== firstSide() && S.draft[foe].length === teamSize()
-      ? `<div class="draft-note">${cap(foe)} picked: ${S.draft[foe].map(t => TYPES[t].name).join(', ')}.</div>` : '';
-    prompt = `Pick <b>${teamSize()} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
+    const foe = other(S.turn), theirs = S.turn !== firstSide()
+      ? `<div class="draft-note">${isCpu(foe) ? 'The computer has' : cap(foe) + ' has'} picked a team. It stays hidden until you confirm yours, and yours stays hidden from ${isCpu(foe) ? 'the computer' : 'them'} too.</div>` : '';
+    prompt = (S.starter ? '<b>Here are four units from the lessons.</b> Confirm the team, or swap any of them. ' : '') + `Pick <b>${teamSize()} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
       `<div class="team-slots">${Array.from({ length: teamSize() }, (_, i) => mine[i]
         ? `<button type="button" class="slot" data-del="${i}" aria-label="Remove ${TYPES[mine[i]].name}">${pic(mine[i], S.turn)}${TYPES[mine[i]].name} &times;</button>`
         : `<span class="slot empty">Empty</span>`).join('')}</div>` +
@@ -3670,11 +3819,12 @@ function renderPanel() {
     btns = `<button class="btn primary" type="button" id="againBtn">Play again</button>`;
   }
   document.documentElement.dataset.phase = S.phase;
+  btns = Learn.panel(btns);
   $('prompt').innerHTML = tapWords(prompt);
   const docked = World.isOk() && S.phase !== 'draft';
   $('buttons').innerHTML = docked ? '' : btns; setDock(docked ? btns : null);
   // Surrender: whoever's turn it is can give up (the human only, against the computer), after a second click to confirm
-  const canQuit = !['roll', 'draft', 'over'].includes(S.phase) && !cpuTurn();
+  const canQuit = !['roll', 'draft', 'over'].includes(S.phase) && !cpuTurn() && !S.tut;
   if (!canQuit) quitAsk = false;
   $('giveup').innerHTML = !canQuit ? '' : quitAsk
     ? `<span>Surrender? ${S.mode === 'cpu' ? 'The computer' : `<b>${cap(other(S.turn))}</b>`} wins the game right away.</span><button class="btn" type="button" id="quitYes">Yes, surrender</button><button class="btn" type="button" id="quitNo">Keep playing</button>`
@@ -3693,12 +3843,13 @@ function renderPanel() {
   on('quitNo', () => { quitAsk = false; render(); });
   on('quitYes', () => { if (locked() || S.phase === 'over') return; quitAsk = false; gameOver(other(S.turn), 'surrender'); render(); });
   on('againBtn', () => openDialog(true));
+  Learn.wire(on);
 }
 
 /* ---------- the scoreboard: always on screen, over the board ---------- */
 // score, whose turn it is, moves left, units standing and who holds the Core, in one strip
 function renderHud() {
-  const el = $('hud'); if (!World.isOk()) return; const live = !['roll', 'draft'].includes(S.phase), t = S.phase === 'over' ? S.winner : S.turn, goal = winPoints(), all = P().moves, left = S.phase === 'over' ? 0 : S.phase === 'place' ? 0 : Math.max(0, S.actsLeft || 1);
+  const el = $('hud'); if (!World.isOk()) return; const live = !['roll', 'draft'].includes(S.phase), t = S.phase === 'over' ? S.winner : S.tut && S.tut.state !== 'play' ? 'white' : S.turn, goal = winPoints(), all = P().moves, left = S.phase === 'over' ? 0 : S.phase === 'place' ? 0 : Math.max(0, S.actsLeft || 1);
   document.documentElement.classList.toggle('playing', live); if (!live) { setHTML(el, ''); return; }
   const on = side => S.pieces.some(q => q.owner === side && q.hp > 0 && isPlaced(q) && isCrown(q.r, q.c)), w = on('white'), b = on('black'), hold = w && b ? 'both' : w ? 'white' : b ? 'black' : '';
   const name = side => S.mode === 'cpu' ? (isCpu(side) ? 'CPU' : 'You') : cap(side);
@@ -3713,7 +3864,7 @@ function renderRosters() {
     const units = S.pieces.filter(p => p.owner === owner);
     const left = units.filter(p => p.hp > 0).length;
     let html = `<h3>${cap(owner)}<span class="count">${units.length ? `${left}/${units.length} left` : 'picking'}</span></h3>`;
-    if (!units.length) html += `<p class="where" style="margin:6px 0 0;font-size:13px;color:var(--muted)">${S.phase === 'draft' && S.turn === owner ? 'Choosing a team…' : S.phase === 'roll' ? 'Waiting for the opening roll' : 'Waiting to pick'}</p>`;
+    if (!units.length) html += `<p class="where" style="margin:6px 0 0;font-size:13px;color:var(--muted)">${S.phase === 'draft' && S.turn === owner ? 'Choosing a team…' : S.phase === 'draft' && owner === firstSide() && S.turn !== owner ? 'Team picked, hidden until both teams are picked' : S.phase === 'roll' ? 'Waiting for the opening roll' : 'Waiting to pick'}</p>`;
     for (const p of units) {
       const T = TYPES[p.type];
       const out = p.hp <= 0;
@@ -3802,7 +3953,17 @@ try {
 } catch (e) { start({}); }
 </script>
 <script>
-if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// Keeps the app up to date by itself: it looks for a new version each time it is opened or brought back to the screen, and
+// switches to it at once, unless a game or a lesson is being played. Then it waits until that is over.
+if ('serviceWorker' in navigator) addEventListener('load', async () => {
+  const sw = navigator.serviceWorker; let had = !!sw.controller, due = false, reg = null;
+  const playing = () => { try { return !!S.tut || (inProgress() && S.phase !== 'roll'); } catch (e) { return false; } };
+  const swap = () => { if (due && !playing()) { due = false; location.reload(); } };
+  sw.addEventListener('controllerchange', () => { if (had) { due = true; swap(); } had = true; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; swap(); if (reg) reg.update().catch(() => {}); });
+  setInterval(swap, 4000);
+  try { reg = await sw.register('sw.js', { updateViaCache: 'none' }); } catch (e) {}
+});
 </script>
 </body>
 </html>
