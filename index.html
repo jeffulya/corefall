@@ -706,6 +706,17 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
 @media (pointer: coarse), (max-width: 860px) { .dock kbd { display: none; } }
 :root.deep .dice.duo { display: grid; grid-template-columns: 1fr 1fr; } :root.deep .dice.duo:empty { display: none; } .dice.duo .verdict { grid-column: 1 / -1; }
 
+/* ---------- game options ---------- */
+:root .level-btns { grid-template-columns: repeat(3, minmax(0, 1fr)); } :root .level-btns .size span { white-space: normal; }
+.opts { border-radius: 13px; background: rgba(120, 100, 210, .18); } :root.deep .opts summary { display: flex; align-items: center; gap: 4px; padding: 13px 16px; cursor: pointer; }
+.opts summary b { display: block; font: 600 19px/1.2 var(--f-display); } .opts summary span span { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--muted); } .opts.changed summary span span { color: #FFD79A; }
+.opt-rows { display: grid; gap: 6px; padding: 2px 12px 0; } .opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; padding: 10px 12px; min-height: 52px; border: 0; border-radius: 10px; background: rgba(10, 7, 40, .45); cursor: pointer; }
+.opt b { display: block; font-weight: 600; font-size: 15px; } .opt span span { display: block; font-size: 13px; line-height: 1.35; color: var(--muted); } .opt > i { flex: none; position: relative; width: 46px; height: 26px; border-radius: 13px; background: rgba(150, 130, 240, .30); transition: background .15s; } .opt > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #B9AEE8; transition: transform .15s; } .opt[aria-checked="true"] > i { background: #7BE8B5; } .opt[aria-checked="true"] > i::after { transform: translateX(20px); background: #06281A; }
+.opts h4 { margin: 16px 16px 8px; font: 600 15px/1.3 var(--f-display); } .opts h4 small { display: block; margin-top: 2px; font: 400 13px/1.35 var(--f-body); color: var(--muted); }
+.opt-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 6px; padding: 0 12px; } .ou { display: grid; justify-items: center; gap: 5px; padding: 8px 2px 7px; border: 0; border-radius: 10px; background: rgba(123, 232, 181, .14); box-shadow: inset 0 0 0 1.5px rgba(123, 232, 181, .55); cursor: pointer; font-size: 12.5px; line-height: 1.1; } .ou .pic { width: 42px; height: 42px; } .ou .mini { width: 30px; height: 30px; }
+.ou[aria-pressed="false"] { background: rgba(10, 7, 40, .45); box-shadow: none; color: var(--muted); } .ou[aria-pressed="false"] span:last-child { text-decoration: line-through; } .ou[aria-pressed="false"] .pic, .ou[aria-pressed="false"] .mini { opacity: .28; filter: grayscale(1); }
+.opts #optReset { margin: 12px 12px 14px; } .opts .opt-units { padding-bottom: 14px; } .opts.changed .opt-units { padding-bottom: 0; } .mode:disabled { opacity: .45; cursor: not-allowed; }
+
 /* ---------- lessons ---------- */
 .learn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 13px 16px; border: 0; border-radius: 13px; background: rgba(120, 100, 210, .18); cursor: pointer; }
 .learn:hover { background: rgba(140, 118, 235, .32); } .learn svg { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: rgba(184, 255, 217, .16); fill: #B8FFD9; }
@@ -885,6 +896,8 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
             A unit can hold one of each lasting kind (red, blue, green, violet).</li>
           <li><b class="cc cell-tele">Teleport tiles:</b> a whole square glowing gold. <b>End your move on it</b> to use it: move the unit right away to any empty square that isn&rsquo;t on the Core, then it can attack from there. Passing over it does nothing. They take the place of some of the power cells, and a new tile or cell appears when one is used.</li>
           <li><b>Guard&rsquo;s first move:</b> the first time one of your Guards moves, it rolls 2 movement dice instead of 1. If you have 2 Guards, only the first one to move gets this.</li>
+          <li><b>Computer difficulty:</b> Easy makes mistakes, Normal is the standard game, and Hard plans around what you could do next. The dice are fair on every level.</li>
+          <li><b>Game options:</b> before a game you can turn off walls and pits, traps or power-ups, and leave units out. Whatever is off is off for both sides.</li>
           <li><b>Win:</b> be the first to the points target, or remove all enemy units. You can also <b>surrender</b> on your turn, which gives the other side the win.</li>
         </ul>
     </details>
@@ -897,6 +910,15 @@ details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
       </div>
       <h3>Map size</h3>
       <div class="size-btns" id="sizeBtns" role="group" aria-label="Map size"></div>
+      <details class="opts" id="optsBox"><summary><span><b>Game options</b><span id="optsSum">Everything is on</span></span></summary>
+        <div class="opt-rows" id="optRows"></div>
+        <h4>Units <small>Tap one to leave it out of the game, for both sides</small></h4>
+        <div class="opt-units" id="optUnits" role="group" aria-label="Units in the game"></div>
+        <button type="button" class="btn" id="optReset">Turn everything back on</button>
+      </details>
+      <p class="dlg-warn" id="optWarn" role="status" hidden></p>
+      <h3>Computer difficulty</h3>
+      <div class="size-btns level-btns" id="levelBtns" role="group" aria-label="Computer difficulty"></div>
       <h3>Choose your opponent</h3>
       <div class="mode-btns">
         <button class="mode" type="button" data-mode="cpu"><b>Play the computer</b><span>You against the computer. An opening roll decides who goes first.</span></button>
@@ -952,9 +974,11 @@ const CPU_TEAMS = [['scout','scout','shade','sniper'], ['shade','tank','tank','s
 // Bigger teams start from one of the teams above and fill up from the stronger types.
 const CPU_FILL = ['scout', 'shade', 'striker', 'lancer', 'tank', 'bombard', 'hopper', 'raider', 'sniper', 'archer', 'grappler', 'engineer', 'trapper', 'bouncer', 'mason', 'jammer'];
 function cpuTeam() {
-  const t = CPU_TEAMS[Math.floor(Math.random() * CPU_TEAMS.length)].slice();
-  for (let i = 0; t.length < teamSize() && i < 500; i++) { const k = CPU_FILL[Math.floor(Math.random() * CPU_FILL.length)]; if (countOf(t, k) < MAX_SAME) t.push(k); }
-  for (const k of ORDER) while (t.length < teamSize() && countOf(t, k) < MAX_SAME) t.push(k);   // safety net
+  // a tested team without any excluded unit if there is one; otherwise one with the excluded units replaced
+  const whole = CPU_TEAMS.filter(x => x.every(unitIn)), from = whole.length ? whole : CPU_TEAMS, fill = CPU_FILL.filter(unitIn);
+  const t = from[Math.floor(Math.random() * from.length)].filter(unitIn);
+  for (let i = 0; fill.length && t.length < teamSize() && i < 500; i++) { const k = fill[Math.floor(Math.random() * fill.length)]; if (countOf(t, k) < MAX_SAME) t.push(k); }
+  for (const k of ORDER.filter(unitIn)) while (t.length < teamSize() && countOf(t, k) < MAX_SAME) t.push(k);   // safety net
   return t;
 }
 const MAXHP = 3;   // default; the Tank has 5
@@ -1418,7 +1442,7 @@ function adjacentEnemies(p) {
 
 const cellAt = (r, c) => (S.cells || []).find(x => x.r === r && x.c === c);
 function spawnCell() {
-  if (S.tut) return;
+  if (S.tut || !optOn('cells')) return;
   const open = [];
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++)
     if (isCellSquare(r, c) && freeEnd(r, c) && !cellAt(r, c) && !trapAt(r, c) && !vtrapAt(r, c)) open.push([r, c]);
@@ -1621,13 +1645,13 @@ function onSquare(r, c) {
 
 /* ---------- team picking ---------- */
 const countOf = (list, t) => list.filter(x => x === t).length;
-const canAdd = (side, t) => S.draft[side].length < teamSize() && countOf(S.draft[side], t) < MAX_SAME;
+const canAdd = (side, t) => unitIn(t) && S.draft[side].length < teamSize() && countOf(S.draft[side], t) < MAX_SAME;
 function draftAdd(t) { if (locked() || S.phase !== 'draft' || !canAdd(S.turn, t)) return; S.draft[S.turn].push(t); render(); }
 function draftRemove(i) { if (locked() || S.phase !== 'draft') return; S.draft[S.turn].splice(i, 1); render(); }
 function draftRandom() {
   if (locked() || S.phase !== 'draft') return;
   const pick = [];
-  while (pick.length < teamSize()) { const t = ORDER[Math.floor(Math.random() * ORDER.length)]; if (countOf(pick, t) < MAX_SAME) pick.push(t); }
+  while (pick.length < teamSize()) { const all = ORDER.filter(unitIn), t = all[Math.floor(Math.random() * all.length)]; if (countOf(pick, t) < MAX_SAME) pick.push(t); }
   S.draft[S.turn] = pick; render();
 }
 function draftConfirm() {
@@ -1979,7 +2003,7 @@ function endTurn() {
 const dialogOpen = () => !$('overlay').hidden;
 const inProgress = () => S.log.length > 0 && S.phase !== 'over';
 function openDialog(withStart) {
-  Learn.fresher();
+  Learn.fresher(); if (withStart) { renderOpts(); renderLevels(); }
   $('dlgStart').hidden = !withStart; $('rulesBox').open = !withStart || !World.isOk(); $('overlay').classList.toggle('starting', withStart);
   $('dlgWarn').hidden = !(withStart && inProgress() && !S.tut);
   // Close is offered whenever there is a game to go back to.
@@ -1995,9 +2019,9 @@ function closeDialog() {
   $('overlay').hidden = true;
   render();   // lets the computer continue if it is its turn
 }
-function newGame(mode) {
+function newGame(mode, opts = gameOpts, level = levelPick) {
   clearTimeout(cpuTimer); cpuTimer = null;
-  S = fresh(); S.mode = mode; S.size = sizePick; N = P().n; S.actsLeft = P().moves;
+  S = fresh(); S.mode = mode; S.size = sizePick; if (mode === 'cpu') S.level = level; S.opts = { terrain: opts.terrain, traps: opts.traps, cells: opts.cells, out: opts.out.slice() }; N = P().n; S.actsLeft = P().moves;
   const w = pick.white !== 'random' ? pick.white : randomColor(pick.black !== 'random' ? pick.black : null);
   const b = pick.black !== 'random' && pick.black !== w ? pick.black : randomColor(w);
   S.colors = { white: w, black: b };
@@ -2005,7 +2029,7 @@ function newGame(mode) {
   drawTerrain(S.terrain);
   S.phase = 'roll'; S.core = { r: -9, c: -9, h: 0, w: 0 };   // the map appears once the opening roll has decided who goes first
   log((mode === 'cpu' ? `New game against the computer. You are ${cap('white')}; the computer is ${cap('black')}.` : 'New game for two players.') +
-    ` ${P().name} map: ${N}×${N}, teams of ${P().team}, ${P().moves === 1 ? '1 move' : P().moves + ' moves'} a turn, first to ${P().win} points.`);
+    ` ${P().name} map: ${N}×${N}, teams of ${P().team}, ${P().moves === 1 ? '1 move' : P().moves + ' moves'} a turn, first to ${P().win} points.${S.level ? ` Difficulty: ${LEVELS[S.level][0]}.` : ''}${optNote(S.opts) ? ` Options: ${optNote(S.opts)}.` : ''}`);
   closeDialog();
 }
 // Opening roll: one six-sided die each, the higher goes first; ties roll again.
@@ -2024,10 +2048,44 @@ function buildMap() {
   const [ch, cw] = P().core, r = (N - ch) / 2;
   // an odd number of rows can't be centered: the Core sits one row nearer the second player
   S.core = { r: firstSide() === 'white' ? Math.floor(r) : Math.ceil(r), c: Math.floor((N - cw) / 2), h: ch, w: cw };
-  Object.assign(S, makeTerrain());
-  S.traps = makeTraps();
+  Object.assign(S, optOn('terrain') ? makeTerrain() : { walls: [], pits: [] });
+  S.traps = optOn('traps') ? makeTraps() : [];
   for (let i = 0; i < P().cells; i++) spawnCell();
 }
+// Game options in the New game dialog (remembered between visits). Everything is on unless someone turns it off, and a choice counts for both sides.
+const OPTS_ALL = { terrain: true, traps: true, cells: true, out: [] };
+let gameOpts = { terrain: true, traps: true, cells: true, out: [] };
+try { const v = JSON.parse(localStorage.getItem('cf-opts') || 'null'); if (v && Array.isArray(v.out)) gameOpts = { terrain: v.terrain !== false, traps: v.traps !== false, cells: v.cells !== false, out: ORDER.filter(t => v.out.includes(t)) }; } catch (e) {}
+const optOn = k => !S.opts || S.opts[k] !== false;            // games saved before options have everything on
+const unitIn = t => !(S.opts && S.opts.out && S.opts.out.includes(t));
+const nameList = ts => ts.map(t => TYPES[t].name).join(', ');
+const OPT_ROWS = [['terrain', 'Walls and pits', 'Barriers and pits on the board'], ['traps', 'Traps', 'Red and yellow traps on the board. A Trapper still sets its own'], ['cells', 'Power-ups', 'Power cells and teleport tiles']];
+const optNote = o => [...OPT_ROWS.filter(([k]) => !o[k]).map(([, n]) => 'no ' + n.toLowerCase()), ...(o.out.length ? ['no ' + (o.out.length > 4 ? o.out.length + ' of the units' : nameList(o.out).replace(/, ([^,]*)$/, ' or $1'))] : [])].join(', ');
+const kindsNeeded = () => Math.ceil(PRESETS[sizePick].team / MAX_SAME), kindsShort = () => Math.max(0, kindsNeeded() - (ORDER.length - gameOpts.out.length));
+function renderOpts() {
+  const note = optNote(gameOpts), short = kindsShort();
+  $('optsSum').textContent = note ? note[0].toUpperCase() + note.slice(1) : 'Everything is on';
+  $('optsBox').classList.toggle('changed', !!note);
+  $('optRows').innerHTML = OPT_ROWS.map(([k, n, d]) => `<button type="button" class="opt" role="switch" aria-checked="${gameOpts[k]}" data-opt="${k}"><span><b>${n}</b><span>${d}</span></span><i aria-hidden="true"></i></button>`).join('');
+  $('optUnits').innerHTML = ORDER.map(t => { const on = !gameOpts.out.includes(t); return `<button type="button" class="ou" aria-pressed="${on}" data-unit="${t}" aria-label="${TYPES[t].name}, ${on ? 'in the game' : 'left out'}">${pic(t, 'white')}<span>${TYPES[t].name}</span></button>`; }).join('');
+  $('optWarn').hidden = !short; $('optWarn').textContent = short ? `${sizePick === 'xl' ? 'An' : 'A'} ${PRESETS[sizePick].name.toLowerCase()} game needs at least ${kindsNeeded()} kinds of unit. Turn ${short} more back on.` : '';
+  $('optReset').hidden = !note;
+  document.querySelectorAll('.mode').forEach(b => { b.disabled = short > 0; });
+}
+// Computer difficulty (remembered between visits; Normal unless someone changes it)
+let levelPick = 'normal';
+try { const v = localStorage.getItem('cf-level'); if (['easy', 'normal', 'hard'].includes(v)) levelPick = v; } catch (e) {}
+function renderLevels() { $('levelBtns').innerHTML = Object.entries(LEVELS).map(([k, [n, d]]) => `<button type="button" class="size" data-level="${k}" aria-pressed="${k === levelPick}"><b>${n}</b><span>${d}</span></button>`).join(''); }
+$('levelBtns').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b) return; levelPick = b.dataset.level; try { localStorage.setItem('cf-level', levelPick); } catch (err) {} renderLevels(); $('levelBtns').querySelector(`[data-level="${levelPick}"]`).focus({ preventScroll: true }); });
+function setOpts(o) { gameOpts = o; try { localStorage.setItem('cf-opts', JSON.stringify(o)); } catch (e) {} renderOpts(); }
+$('optsBox').addEventListener('click', e => {
+  const a = e.target.closest('[data-opt]'), u = e.target.closest('[data-unit]'); if (!a && !u && !e.target.closest('#optReset')) return;
+  const sel = a ? `[data-opt="${a.dataset.opt}"]` : u ? `[data-unit="${u.dataset.unit}"]` : 'summary';
+  if (a) setOpts({ ...gameOpts, [a.dataset.opt]: !gameOpts[a.dataset.opt] });
+  else if (u) { const t = u.dataset.unit; setOpts({ ...gameOpts, out: ORDER.filter(x => x === t ? !gameOpts.out.includes(t) : gameOpts.out.includes(x)) }); }
+  else setOpts({ ...OPTS_ALL, out: [] });
+  const f = $('optsBox').querySelector(sel); if (f) f.focus({ preventScroll: true });
+});
 // Map size picker in the New game dialog (remembered between visits)
 let sizePick = 'small';
 try { const v = localStorage.getItem('cf-size'); if (PRESETS[v]) sizePick = v; } catch (e) {}
@@ -2039,7 +2097,7 @@ $('sizeBtns').addEventListener('click', e => {
   const b = e.target.closest('.size'); if (!b) return;
   sizePick = b.dataset.size;
   try { localStorage.setItem('cf-size', sizePick); } catch (err) {}
-  renderSizes();
+  renderSizes(); renderOpts();
 });
 $('rulesBtn').addEventListener('click', () => openDialog(false));
 $('newGame').addEventListener('click', () => openDialog(true));
@@ -2121,7 +2179,7 @@ const Learn = (() => {
     clearTimeout(timer); timer = null; S = kept || fresh(); kept = null; N = P().n; if (!S.terrain) S.terrain = 4242; drawTerrain(S.terrain); render(); openDialog(true);
   }
   function play() {   // straight from the last lesson into a small game with units it covered
-    try { localStorage.setItem('cf-learned', '1'); } catch (e) {} kept = null; sizePick = 'small'; renderSizes(); newGame('cpu'); S.starter = true;
+    try { localStorage.setItem('cf-learned', '1'); } catch (e) {} kept = null; sizePick = 'small'; renderSizes(); newGame('cpu', OPTS_ALL, 'easy'); S.starter = true;
   }
   const go = i => { if (busy || animating || World.busy()) return; if (i >= L.length) { S.tut.end = true; try { localStorage.setItem('cf-learned', '1'); } catch (e) {} } else load(i); render(); };
   // Says no to a move that would miss the point of the lesson, with a hint, and leaves the turn as it was.
@@ -2147,7 +2205,7 @@ const Learn = (() => {
     const touch = matchMedia('(pointer: coarse)').matches, dots = `<div class="dots">${L.map((x, i) => `<button type="button" data-lesson="${i}" class="${i === T.i && !T.end ? 'here' : i < T.i || T.end ? 'past' : ''}" aria-label="Lesson ${i + 1}: ${x.name}" title="${x.name}"><i></i></button>`).join('')}</div>`;
     const head = `<div class="cs"><span>${T.end ? 'All done' : `Lesson ${T.i + 1} of ${L.length}`}</span>${dots}<button type="button" id="tutLeave">Leave</button></div>`;
     box.className = 'card coach' + (T.end || T.state === 'ok' ? ' ok' : ''); let body, out = btns;
-    if (T.end) { body = `<h2>You&rsquo;re ready to play</h2><p><b>To win:</b> hold the Core for points, or wipe out the other team. That&rsquo;s the whole game.</p><p>Start with a small game against the computer, about 6 minutes. We&rsquo;ll suggest a team of units you can handle.</p>`; out = '<button class="btn primary" type="button" id="tutPlay">Play a small game</button>'; }
+    if (T.end) { body = `<h2>You&rsquo;re ready to play</h2><p><b>To win:</b> hold the Core for points, or wipe out the other team. That&rsquo;s the whole game.</p><p>Start with a small game against the computer on Easy, about 6 minutes. We&rsquo;ll suggest a team of units you can handle.</p>`; out = '<button class="btn primary" type="button" id="tutPlay">Play a small game</button>'; }
     else if (T.state === 'ok') { body = `<h2>${l.name}: done</h2><p>${l.done}</p>`; out = `<button class="btn primary" type="button" id="tutNext">${T.i + 1 < L.length ? 'Next lesson' : 'Finish'}</button>`; }
     else if (T.state === 'no') { body = `<h2>${l.name}</h2><p class="do no">${l.fail}</p>`; out = '<button class="btn primary" type="button" id="tutAgain">Try again</button>'; }
     else { const mine = S.turn === 'white', now = !mine ? l.wait || '' : busy ? '' : S.phase === 'select' ? (S.selected ? 'Now roll the dice.' : l.pick) : S.phase === 'move' ? (S.path && S.path.length === S.need ? 'Looks good. Click <b>Move</b> to go.' : l.move) : l[S.phase] || '';
@@ -2276,11 +2334,86 @@ function cellValue(p, type) {
   if (type === 'def') return 3.4;   // worth as much as the attack cell
   return type === 'atk' && p.type !== 'guard' ? 3.4 : 2.9;
 }
+/* ---------- difficulty: how the computer chooses ---------- */
+// Easy picks with a lot of noise, Normal is the game's original computer, and Hard plans: for each move it weighs the attack landing and
+// missing, then the best reply the other side could make from there. It plays by the same rules, dice and hidden picks as everyone else.
+const LEVELS = { easy: ['Easy', 'Makes mistakes'], normal: ['Normal', 'Standard game'], hard: ['Hard', 'Plans ahead'] };
+const levelOf = () => S.level || 'normal';   // whichever level the side being played by the computer has
+const EASY_NOISE = 5;
+const Hard = (() => {
+  const W = { unit: 1.6, hp: [0, 1.5, 2.6, 3.5, 4.2, 4.8], dist: .22, core: .9, kill: 2, hold: 1, reply: .65, stun: 1, cell: .9, top: 6, route: .3 };
+  const ROLLS = (() => { const out = {}; let d = { 0: 1 }; for (let n = 1; n <= 5; n++) { const x = {}; for (const t in d) for (let a = 1; a <= MOVE_SIDES; a++) x[+t + a] = (x[+t + a] || 0) + d[t] / MOVE_SIDES; d = x; out[n] = Object.entries(d).map(([k, v]) => [+k, v]); } return out; })();
+  const live = side => S.pieces.filter(q => q.owner === side && q.hp > 0 && isPlaced(q));
+  const place = (q, r, c) => (isCrown(r, c) ? W.core + (q.hp > 2 ? .2 : 0) : 0) - W.dist * crownDist(r, c);
+  const worth = q => W.unit + W.hp[Math.min(5, q.hp)];
+  const holding = side => live(side).some(q => isCrown(q.r, q.c)) && !live(other(side)).some(q => isCrown(q.r, q.c));
+  // What a hit by p (standing where it is) does to t: damage and where t ends up
+  function blow(p, t) {
+    const T = TYPES[p.type]; let dmg = T.dmg || 1, r = t.r, c = t.c;
+    if (T.swap) { r = p.r; c = p.c; }
+    else if (t.hp > dmg && !T.splash) { const nr = t.r + Math.sign(t.r - p.r), nc = t.c + Math.sign(t.c - p.c); if (onBoard(nr, nc) && isPit(nr, nc)) dmg += 2; else if (!freeEnd(nr, nc)) dmg += 1; else { r = nr; c = nc; } }
+    let stunned = !!T.stun;
+    if ((r !== t.r || c !== t.c) && knownTrapAt(r, c, t.owner)) { if (vtrapAt(r, c) || trapAt(r, c).kind === 'dmg') dmg += 1; else stunned = true; }
+    return { hp: Math.max(0, t.hp - dmg), r, c, stunned };
+  }
+  const blowGain = (p, t) => { const b = blow(p, t); return b.hp <= 0 ? W.kill + worth(t) + place(t, t.r, t.c) : worth(t) - W.unit - W.hp[Math.min(5, b.hp)] + place(t, t.r, t.c) - place(t, b.r, b.c) + (b.stunned && !TYPES[p.type].stun ? W.stun : 0); };
+  function aim(p, moved) {   // the best target from here
+    let best = null, bv = 0; const charge = moved >= CHARGE_MIN;
+    for (const id of adjacentEnemies(p)) { const t = byId(id), ph = hitOdds(p, t, charge); let v = ph * blowGain(p, t) + (TYPES[p.type].stun ? W.stun : 0);
+      for (const q of blastVictims(p, t)) v += (q.owner === p.owner ? -1 : 1) * hitOdds(p, q, charge) * (q.hp <= 1 ? W.kill + worth(q) : worth(q) - W.unit - W.hp[q.hp - 1]);
+      if (v > bv) { bv = v; best = { t, ph }; } }
+    return { best, v: bv };
+  }
+  const cellGain = (p, type) => type === 'heal' ? (p.hp < hpMax(p) ? W.hp[Math.min(5, p.hp + 1)] - W.hp[Math.min(5, p.hp)] : 0) : type === 'tele' ? W.cell * 1.6 : bufOf(p)[type] ? 0 : type === 'phase' || type === 'mv' ? W.cell * .6 : W.cell;
+  // Gain for p's side from p ending on (r, c), without looking further. act: may it attack from there?
+  function gain(p, r, c, moved, act = true) {
+    const or = p.r, oc = p.c, from = place(p, or, oc), x = act && cellAt(r, c), buf = bufOf(p), T = TYPES[p.type]; p.r = r; p.c = c;
+    const boost = x && x.type === 'atk' && !buf.atk; let v = place(p, r, c) - from + (x ? cellGain(p, x.type) : 0); if (boost) buf.atk = 1;
+    const a = act && !(x && x.type === 'tele') ? aim(p, moved) : { best: null, v: 0 }; v += a.v; if (boost) { buf.atk = 0; if (a.best) v -= W.cell * .8; }
+    if (T.shove && act) v += .45 * bestShove(p); if (T.jam) v += .35 * live(other(p.owner)).filter(q => TYPES[q.type].atk && Math.abs(q.r - r) + Math.abs(q.c - c) === 1).length;
+    if ((r !== or || c !== oc) && knownTrapAt(r, c, p.owner)) v -= vtrapAt(r, c) || trapAt(r, c).kind === 'dmg' ? (p.hp <= 1 ? W.kill + worth(p) : W.hp[Math.min(5, p.hp)] - W.hp[Math.min(5, p.hp - 1)]) : W.stun * 1.5;
+    const mine = live(p.owner).some(q => isCrown(q.r, q.c)); if (mine) { const on = live(other(p.owner)).filter(q => isCrown(q.r, q.c)); if (!on.length) v += W.hold; else if (on.length === 1 && a.best && a.best.t === on[0]) { const b = blow(p, on[0]); if (b.hp <= 0 || !isCrown(b.r, b.c)) v += W.hold * a.best.ph; } }
+    p.r = or; p.c = oc; return { v, best: a.best };
+  }
+  // Squares p could finish on, by step count (a quick stand-in for every route)
+  function steps(p, max) {
+    const f = passFlags(p), adj = TYPES[p.type].diagMove ? DIAG : DIRS, seen = new Map([[p.r * N + p.c, 0]]), Q = [[p.r, p.c]], out = [];
+    for (let h = 0; h < Q.length; h++) { const [r, c] = Q[h], d = seen.get(r * N + c); if (d >= max || (d && knownTrapAt(r, c, p.owner))) continue;
+      for (const [a, b] of adj) { const nr = r + a, nc = c + b, k = nr * N + nc; if (seen.has(k) || !canPass(f, nr, nc)) continue; seen.set(k, d + 1); Q.push([nr, nc]); if (freeEnd(nr, nc)) out.push([nr, nc, d + 1]); } }
+    return out;
+  }
+  const rollsOf = p => ROLLS[Math.max(1, Math.min(5, moveDiceFor(p)))];
+  function average(p, score) {   // the best it can do with each roll, averaged
+    const R = rollsOf(p), sq = steps(p, R[R.length - 1][0]), val = new Map(); let ev = 0; if (!sq.length) return -Infinity;
+    for (const [n, pr] of R) { let b = -Infinity; const fits = sq.filter(([, , d]) => d <= n && (n - d) % 2 === 0), use = fits.length ? fits : sq; for (const [r, c] of score.pick(p, use, n)) { const k = r * N + c + (n >= CHARGE_MIN ? 1000 : 0); let v = val.get(k); if (v === undefined) val.set(k, v = score.of(p, r, c, n)); if (v > b) b = v; } ev += pr * b; }
+    return ev;
+  }
+  const plain = { pick: (p, l) => l, of: (p, r, c, n) => gain(p, r, c, n).v };
+  function reply(me) {   // the most the other side can expect from its next turn
+    const g = []; for (const q of live(other(me))) if (!stunPending(q)) g.push(average(q, plain)); g.sort((a, b) => b - a);
+    const n = Math.min(P().moves, g.length); let v = 0; for (let i = 0; i < n; i++) if (g[i] > -99) v += i ? Math.max(0, g[i]) * .7 : g[i]; return v;
+  }
+  function plan(p, r, c, moved, act = true) {
+    const g = gain(p, r, c, moved, act), or = p.r, oc = p.c, t = g.best && g.best.t; p.r = r; p.c = c; let back;
+    if (!t) back = reply(p.owner);
+    else { const miss = g.best.ph < .97 ? reply(p.owner) : 0, b = blow(p, t), o = [t.hp, t.r, t.c, t.stunUntil]; if (TYPES[p.type].swap) { p.r = t.r; p.c = t.c; } t.hp = b.hp; t.r = b.r; t.c = b.c; if (b.stunned) t.stunUntil = (S.turnNo || 0) + 1; const hit = reply(p.owner); [t.hp, t.r, t.c, t.stunUntil] = o; if (o[3] === undefined) delete t.stunUntil; back = g.best.ph * hit + (1 - g.best.ph) * miss; }
+    p.r = or; p.c = oc; return g.v - W.reply * back;
+  }
+  const deep = { pick: (p, l, n) => l.length <= 3 ? l : l.map(q => [q, gain(p, q[0], q[1], n).v]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]), of: (p, r, c, n) => plan(p, r, c, n) };
+  const unit = p => average(p, deep) + (firstGuardMove(p) ? .5 : 0);
+  function spot(p, reach, moved, bonus, act = true) {   // the best of the squares it can really finish on
+    const l = Object.keys(reach).map(k => { const [r, c] = k.split(',').map(Number), m = moved(k), b = W.route * (bonus && bonus[k] || 0); return [r, c, m, b, gain(p, r, c, m, act).v + b]; }).sort((a, b) => b[4] - a[4]).slice(0, W.top);
+    let best = null, bv = -Infinity; for (const [r, c, m, b] of l) { const v = plan(p, r, c, m, act) + b + Math.random() * .02; if (v > bv) { bv = v; best = [r, c]; } } return { spot: best, value: bv };
+  }
+  return { W, unit, spot, target: p => { const a = aim(p, S.moved).best; return a && a.t; } };
+})();
+
 function bestSpot(p, reach, moved, bonus) {
+  const lv = levelOf(); if (lv === 'hard') return Hard.spot(p, reach, moved, bonus);
   let best = null, bv = -Infinity;
   for (const k in reach) {
     const [r, c] = k.split(',').map(Number);
-    const v = spotValue(p, r, c, moved(k)) + Math.random() * 0.15 + (bonus && bonus[k] || 0);
+    const v = spotValue(p, r, c, moved(k)) + Math.random() * (lv === 'easy' ? EASY_NOISE : 0.15) + (bonus && bonus[k] || 0);
     if (v > bv) { bv = v; best = [r, c]; }
   }
   return { spot: best, value: bv };
@@ -2308,6 +2441,7 @@ function unitValue(p) {
   return ev + boost - spotValue(p, p.r, p.c, 0) * 0.5;
 }
 function bestTarget(p) {
+  const h = levelOf() === 'hard' && Hard.target(p); if (h && S.targets.includes(h.id)) return h;
   return S.targets.map(byId).sort((x, y) => attackValue(p, y, S.moved) - attackValue(p, x, S.moved))[0];
 }
 function cpuStep() {
@@ -2328,7 +2462,7 @@ function cpuStep() {
       else passTurn();
       return;
     }
-    const pick = movers.map(p => [p, unitValue(p) + Math.random() * 0.3]).sort((a, b) => b[1] - a[1])[0][0];
+    const pick = movers.map(p => [p, levelOf() === 'hard' ? Hard.unit(p) : unitValue(p) + Math.random() * (levelOf() === 'easy' ? EASY_NOISE : 0.3)]).sort((a, b) => b[1] - a[1])[0][0];
     S.selected = pick.id; render();
   } else if (S.phase === 'move') {
     const p = byId(S.selected), moved = S.moveKind === 'short' ? S.moveDist : S.roll;
@@ -2361,6 +2495,7 @@ function cpuStep() {
   } else if (S.phase === 'teleport' || S.phase === 'raid') {
     // teleport: the best square anywhere; raid: step away only if it beats staying
     const p = byId(S.selected);
+    if (levelOf() === 'hard') { const { spot } = Hard.spot(p, S.reach, () => 0, null, S.phase === 'teleport'); onSquare(spot[0], spot[1]); return; }
     let best = null, bv = -Infinity;
     for (const k in S.reach) {
       const [r, c] = k.split(',').map(Number);
@@ -3745,11 +3880,11 @@ function renderPanel() {
     const mine = S.draft[S.turn], full = mine.length === teamSize();
     const foe = other(S.turn), theirs = S.turn !== firstSide()
       ? `<div class="draft-note">${isCpu(foe) ? 'The computer has' : cap(foe) + ' has'} picked a team. It stays hidden until you confirm yours, and yours stays hidden from ${isCpu(foe) ? 'the computer' : 'them'} too.</div>` : '';
-    prompt = (S.starter ? '<b>Here are four units from the lessons.</b> Confirm the team, or swap any of them. ' : '') + `Pick <b>${teamSize()} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${theirs}` +
+    prompt = (S.starter ? '<b>Here are four units from the lessons.</b> Confirm the team, or swap any of them. ' : '') + `Pick <b>${teamSize()} units</b> for your team, at most ${MAX_SAME} of any type. Click a unit in your team to remove it.${S.opts && S.opts.out.length ? ` Not in this game: ${nameList(S.opts.out)}.` : ''}${theirs}` +
       `<div class="team-slots">${Array.from({ length: teamSize() }, (_, i) => mine[i]
         ? `<button type="button" class="slot" data-del="${i}" aria-label="Remove ${TYPES[mine[i]].name}">${pic(mine[i], S.turn)}${TYPES[mine[i]].name} &times;</button>`
         : `<span class="slot empty">Empty</span>`).join('')}</div>` +
-      `<div class="draft">${ORDER.map(t => { const T = TYPES[t], n = countOf(mine, t), ok = canAdd(S.turn, t);
+      `<div class="draft">${ORDER.filter(unitIn).map(t => { const T = TYPES[t], n = countOf(mine, t), ok = canAdd(S.turn, t);
         return `<button type="button" class="unit${ok ? ' can' : ''}" data-add="${t}" ${ok ? '' : 'disabled'}>
           ${pic(t, S.turn)}
           <span class="nm">${T.name}<span class="where">${BLURB[t]}</span>${n ? `<span class="cnt">&times;${n}</span>` : ''}</span>
